@@ -1873,6 +1873,23 @@ a.sh-act{text-decoration:none}
 .rp-sw i{position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .35s var(--spring)}
 .rp-turns.on .rp-sw{background:var(--green)}
 .rp-turns.on .rp-sw i{transform:translateX(18px)}
+
+/* ---------- the room sheet: Invite up top, Room settings beside Close room ---------- */
+#dlgRoom .dlg-head{gap:10px}
+#dlgRoom .dlg-head h2{flex:1;min-width:0}
+.rp-invite{height:36px;padding:0 14px;gap:7px;font-size:13px;flex:none}
+.rp-invite svg{width:16px;height:16px}
+#rpSettings{gap:8px;height:48px}
+#rpSettings svg{width:17px;height:17px}
+@media (max-width:1079px) and (orientation:portrait),(max-width:1079px) and (min-height:541px){
+  #dlgRoom #rpLink{display:none}
+  #dlgRoom #rpSettings,#dlgRoom #rpLeave{display:inline-flex;vertical-align:top;width:calc(50% - 10px);height:48px;margin:12px 0 0 6px}
+  #dlgRoom #rpSettings+#rpLeave{margin-left:8px}
+  #dlgRoom #rpSettings[hidden]{display:none}
+  #dlgRoom #rpSettings[hidden]+#rpLeave{width:calc(100% - 12px);margin-left:6px}
+}
+@media (min-width:1080px){#dlgRoom #rpSettings{width:calc(100% - 12px);margin:8px 6px 0}}
+@media (orientation:landscape) and (max-height:540px){#dlgRoom #rpSettings{display:none}}
 </style>
 </head>
 <body>
@@ -2027,7 +2044,7 @@ a.sh-act{text-decoration:none}
   <div class="foot stag"><button class="btn" id="resetScore" type="button" style="width:100%">Reset score</button></div>
   <div class="upd-row stag" id="updRow" data-s="idle" aria-live="polite">
     <span class="upd-ic" aria-hidden="true"><svg class="i-sync" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.4L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.6 4.4L20 16"/><path d="M20 20.5V16h-4.5"/></svg><svg class="i-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><svg class="i-new" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10.5 5 5 5-5"/><path d="M5 20h14"/></svg></span>
-    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.11.28·1931</span></span>
+    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.11.28·1932</span></span>
     <button class="btn" id="updBtn" type="button">Check</button>
   </div>
 </section>
@@ -2088,7 +2105,7 @@ a.sh-act{text-decoration:none}
 
 <section class="dlg pop room-pop" id="dlgRoom" role="dialog" aria-modal="true" aria-labelledby="roomTitle" tabindex="-1" hidden>
   <span class="grab" aria-hidden="true"></span>
-  <div class="dlg-head"><h2 id="roomTitle">Room <span class="ccode" id="rpCode"></span></h2><button class="sq" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+  <div class="dlg-head"><h2 id="roomTitle">Room <span class="ccode" id="rpCode"></span></h2><button class="btn rp-invite" id="rpInvite" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg><span class="lbl" id="rpInviteLbl">Invite</span></button><button class="sq" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
   <div class="rp-share">
     <button class="btn" id="rpCopyCode" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span class="lbl">Copy code</span></button>
     <button class="btn" id="rpLink" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg><span class="lbl" id="rpLinkLbl">Copy link</span></button>
@@ -2102,6 +2119,7 @@ a.sh-act{text-decoration:none}
   <button class="rp-turns" id="rpTurns" type="button" role="switch" aria-checked="false" hidden><span class="rp-turns-t"><b>Take turns</b><span>After each round, the next person in line plays you</span></span><span class="rp-sw" aria-hidden="true"><i></i></span></button>
   <p class="rp-hint" id="rpHint"></p>
   <button class="rp-me" id="rpProfile" type="button"><span class="orb" id="rpMeOrb"></span><span class="rp-me-t"><b id="rpMeName"></b><span>Edit your profile</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+  <button class="btn" id="rpSettings" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9M19 6h1M4 12h3M13 12h7M4 18h11M21 18h-1"/><circle cx="16" cy="6" r="2.5"/><circle cx="10" cy="12" r="2.5"/><circle cx="18" cy="18" r="2.5"/></svg><span>Room settings</span></button>
   <button class="btn danger-soft" id="rpLeave" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h3.5A2.5 2.5 0 0 1 20 6.5v11a2.5 2.5 0 0 1-2.5 2.5H14M10 16l-4-4 4-4M6 12h10"/></svg><span class="lbl" id="rpLeaveLbl">Leave room</span></button>
   <div class="seat-menu" id="seatMenu" role="menu" hidden></div>
 </section>
@@ -5462,6 +5480,7 @@ function renderRoomPanel(force){
   $("rpPhase").textContent=phase==="play"?"Playing":phase==="toss"?"Coin toss":"Getting ready";
   $("rpStandsN").textContent=`${people.length} / ${AUD_MAX}`;
   {const tb=$("rpTurns");tb.hidden=!isHost;tb.setAttribute("aria-checked",takeTurns?"true":"false");tb.classList.toggle("on",takeTurns)}
+  $("rpSettings").hidden=role==="aud";
   $("rpHint").textContent=isHost?(people.length?"Tap a seat for options, or drag someone to another seat.":"Share the link or QR. Anyone who joins after your opponent sits in the stands."):"";
   if(key===panelKey&&!force)return;panelKey=key;
   const before={court:[...$("rpCourt").querySelectorAll(".seatc")].map(e=>e.dataset.id||""),stands:[...$("rpStands").querySelectorAll(".seatc")].map(e=>e.dataset.id||"")};
@@ -5479,6 +5498,10 @@ function renderRoomPanel(force){
 $("chipOpen").addEventListener("click",e=>openDialog("dlgRoom",e.currentTarget));
 $("rcPeople").addEventListener("click",e=>openDialog("dlgRoom",e.currentTarget));
 $("rpCopyCode").addEventListener("click",async e=>{const l=e.currentTarget.querySelector(".lbl");setText(l,await copyText(room||"")?"Copied":"Copy failed");setTimeout(()=>setText(l,"Copy code"),1400)});
+$("rpInvite").addEventListener("click",async()=>{const url=linkFor(room);if(canShare){navigator.share({title:"X n O",text:"Join my X n O room "+room,url}).catch(()=>{});return}
+  const l=$("rpInviteLbl");setText(l,await copyText(url)?"Link copied":"Copy failed");setTimeout(()=>setText(l,"Invite"),1400)});
+/* room settings: the game settings (rules, stay limit), opened from the room */
+$("rpSettings").addEventListener("click",()=>{closeDialog(true);openDialog("dlgSettings",$("btnSettings"))});
 $("rpLink").addEventListener("click",async()=>{const url=linkFor(room);if(canShare){navigator.share({title:"X n O",text:"Join my X n O room "+room,url}).catch(()=>{});return}
   const l=$("rpLinkLbl");setText(l,await copyText(url)?"Link copied":"Copy failed");setTimeout(()=>setText(l,"Copy link"),1400)});
 /* The invite QR. On a phone it unfolds inside the sheet, and the sheet grows
@@ -7234,7 +7257,7 @@ appSync();
    it can never bounce back to the old one, then loads it at a fresh address
    and says "Updated" once it is in. */
 (function staying(){
-  const BUILD="2026.11.28·1931";
+  const BUILD="2026.11.28·1932";
   const row=$("updRow"),bT=$("updT"),bS=$("updS"),btn=$("updBtn");
   /* 2026.11.27·1403 reads as 27 Nov · 14:03 */
   const pretty=v=>{const m=/^(\d{4})\.(\d\d)\.(\d\d)·(\d\d)(\d\d)$/.exec(v||"");if(!m)return v;
