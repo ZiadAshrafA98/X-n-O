@@ -603,7 +603,7 @@ button{cursor:pointer;-webkit-user-select:none;user-select:none}
 .choice.X{color:var(--x)} .choice.O{color:var(--o)}
 .choice small{font-size:11px;font-weight:500;color:var(--mute)}
 [data-mode="online"][data-phase="lobby"] .board,[data-mode="online"][data-phase="toss"] .board{opacity:.3;transition:opacity .4s var(--out)}
-[data-mode="online"][data-phase="lobby"] .player,[data-mode="online"][data-phase="toss"] .player{visibility:hidden}
+/* both players stay in view through the toss: you always see who you are about to play */
 [data-mode="online"][data-phase="lobby"] #newBtn,[data-mode="online"][data-phase="toss"] #newBtn{display:none}
 
 /* ---------- a request from your friend ---------- */
@@ -2030,6 +2030,27 @@ a.sh-act{text-decoration:none}
   .card.room[data-view="qr"] .qr{width:min(200px,52vw);height:min(200px,52vw);padding:12px}
   .rc-qrv h3{font-size:20px}
 }
+
+html.dragging,html.dragging *{-webkit-user-select:none!important;user-select:none!important}
+#chipOpen{-webkit-user-select:none;user-select:none;touch-action:none}
+
+/* the QR view only: never inside the waiting room, not even for a frame */
+.card.room[data-view="open"] .qr-wrap{display:none!important}
+/* the toss button, as on board 2c */
+#tossBtn{min-width:220px;height:50px;padding:0 24px;font-size:15.5px;font-weight:600;gap:9px}
+/* which side is you, in every mode but one shared device */
+.ptag{display:none;flex:none;align-self:center;padding:2px 7px;border-radius:99px;background:color-mix(in srgb,var(--ink) 12%,transparent);color:var(--ink-2);font-size:9.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;line-height:1.3}
+.player.you .ptag{display:inline-block}
+
+@media (max-width:1079px) and (orientation:portrait) and (min-height:701px),(max-width:1079px) and (min-height:701px){
+  .player{grid-template-columns:44px minmax(0,auto) auto;grid-template-areas:"orb name tag" "orb score score";column-gap:8px}
+  .player .orb{margin-right:2px}
+  .player.pr{grid-template-columns:auto minmax(0,auto) 44px;grid-template-areas:"tag name orb" "score score orb"}
+  .player.pr .orb{margin:0 0 0 2px}
+  .player .ptag{grid-area:tag}
+  .player .pname{max-width:calc(50vw - 98px)}
+  .player:not(.you) .pname{max-width:calc(50vw - 70px)}
+}
 </style>
 </head>
 <body>
@@ -2064,8 +2085,8 @@ a.sh-act{text-decoration:none}
   <main class="stage" id="stage">
     <p class="status" id="status" role="status" aria-live="polite"><span class="dot"></span><span class="txt"></span></p>
 
-    <div class="player pl" id="pX"><span class="orb" id="pXorb"><span class="dots"><i></i><i></i><i></i></span></span><span class="pname" id="pXname">Player X</span><span class="pscore" id="pXscore" aria-label="X score"><span>0</span></span></div>
-    <div class="player pr" id="pO"><span class="orb o" id="pOorb"><span class="dots"><i></i><i></i><i></i></span></span><span class="pname" id="pOname">Player O</span><span class="pscore" id="pOscore" aria-label="O score"><span>0</span></span></div>
+    <div class="player pl" id="pX"><span class="orb" id="pXorb"><span class="dots"><i></i><i></i><i></i></span></span><span class="pname" id="pXname">Player X</span><span class="ptag" aria-hidden="true">You</span><span class="pscore" id="pXscore" aria-label="X score"><span>0</span></span></div>
+    <div class="player pr" id="pO"><span class="orb o" id="pOorb"><span class="dots"><i></i><i></i><i></i></span></span><span class="pname" id="pOname">Player O</span><span class="ptag" aria-hidden="true">You</span><span class="pscore" id="pOscore" aria-label="O score"><span>0</span></span></div>
 
     <div class="board-wrap" id="boardWrap">
       <div class="board" id="board" role="grid" aria-label="Board"></div>
@@ -2191,7 +2212,7 @@ a.sh-act{text-decoration:none}
   <div class="foot stag"><button class="btn" id="resetScore" type="button" style="width:100%">Reset score</button></div>
   <div class="upd-row stag" id="updRow" data-s="idle" aria-live="polite">
     <span class="upd-ic" aria-hidden="true"><svg class="i-sync" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.4L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.6 4.4L20 16"/><path d="M20 20.5V16h-4.5"/></svg><svg class="i-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><svg class="i-new" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10.5 5 5 5-5"/><path d="M5 20h14"/></svg></span>
-    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.11.28·2008</span></span>
+    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.11.28·2037</span></span>
     <button class="btn" id="updBtn" type="button">Check</button>
   </div>
 </section>
@@ -4079,6 +4100,7 @@ const seatLook={},seatBg={},seatName={};
 /* turn "rgb(..) 0px 0px 0px 4px, …" into the same shadows with no size, for a ring to grow from */
 function ringZero(sh){if(!sh||sh==="none")return null;return sh.split(/,(?![^(]*\))/).map(p=>{const c=(p.trim().match(/^([a-z-]+\([^)]*\)|#[0-9a-f]+|[a-z]+)/i)||["transparent"])[0];return c+" 0px 0px 0px 0px"}).join(", ")}
 function renderPlayers(){
+  if(mode==="online"&&room)setOnlineNames();
   /* you are always the left player: when you play O you simply take the
      O colours where you stand; nobody moves */
   const f=mySide()==="O",posOf=s=>($("p"+s).classList.contains("pl")?"L":"R");
@@ -4111,7 +4133,7 @@ function renderPlayers(){
     el.classList.toggle("thinking",mode==="ai"&&!over&&turn===aiSide&&s===aiSide);
     /* the name animates only when the name at this seat changes; two
        elements trading seats keep their names still */
-    const nm=$("p"+s+"name");if(nm.textContent!==names[s]){nm.textContent=names[s];nm.classList.remove("swap");
+    const nm=$("p"+s+"name");nm.closest(".player").classList.toggle("you",mode!=="local"&&isYou(s));if(nm.textContent!==names[s]){nm.textContent=names[s];nm.classList.remove("swap");
       if(seatName[pos]!==undefined&&seatName[pos]!==names[s]&&!still){void nm.offsetWidth;nm.classList.add("swap")}}
     seatName[pos]=names[s];
     tick($("p"+s+"score"),score[s]);
@@ -4967,6 +4989,8 @@ function renderNet(){
   /* a matched room shows "Match found" until it is live: no code, invite or
      waiting seat, because nobody needs to be invited */
   const mmS=mm&&s==="idle"?mm.phase:viaMatch&&(s==="host-wait"||s==="guest-wait"||s==="joined")?"found":null,mmPeer=mm&&mm.peer||viaMatch;
+  if(s!=="host-wait"&&qrOpen){qrOpen=false;$("qrBtn").setAttribute("aria-expanded","false")}
+  setView($("roomCard"),isHost&&s==="host-wait"&&!mmS&&matchMedia(PHONE_Q).matches?(qrOpen?"qr":"open"):"");
   setText($("rcTitle"),mmS==="search"?"Finding a match":mmS==="found"?"Match found":{idle:"Play a friend","host-wait":"Your room is open","guest-wait":"Joining room",full:"Room is full",joined:isHost?"Your room":"Joined"}[s]||"Your room");
   const pill=$("rcPill"),pt=mmS==="search"?mmClock():mmS==="found"?null:{"host-wait":"1 of 2","guest-wait":room||"",joined:"2 of 2"}[s];
   /* the search clock ticks in place; only real label changes get the swap animation */
@@ -4974,17 +4998,18 @@ function renderNet(){
   if(pt){if(mmS==="search"){if(pill.textContent!==pt)pill.textContent=pt}else setText(pill,pt)}
   $("meOrb").className="orb"+(me==="O"?" o":"");
   const seat=$("seat"),seatState=mmS==="found"||joined?"filled":(mmS==="search"||s==="host-wait"||s==="guest-wait")?"waiting":"empty";
-  seat.style.background=mmS==="found"&&mmPeer.av?`url('${avUri(mmPeer.av)}') center/cover`:"";
+  /* the one who joins shows as themselves: their own face, then their name */
+  seat.style.background=mmS==="found"&&mmPeer.av?`url('${avUri(mmPeer.av)}') center/cover`:joined&&partner?orbBg(partner):"";
   if(seat.dataset.state!==seatState){seat.dataset.state=seatState;if(seatState==="filled")dropIn(seat)}
   roulette(seat,seatState==="waiting");
-  setText($("seatName"),mmS==="search"?"Searching":mmS==="found"?mmPeer.n:joined?(isHost?"Friend":"Host"):s==="host-wait"?"Could be anyone":s==="guest-wait"?"Host":"Friend");
+  setText($("seatName"),mmS==="search"?"Searching":mmS==="found"?mmPeer.n:joined?(nameOf(partner)||(isHost?"Friend":"Host")):s==="host-wait"?"Could be anyone":s==="guest-wait"?"Host":"Friend");
   if(room)$("rcCode").textContent=room;
   $("rcPeopleTxt").textContent=`${audIds.length} watching · Choose opponent`;
   applyVis($("roomCard"),[[pill,!!pt],[$("codeRow"),isHost&&(s==="host-wait"||joined)&&!mmS],[$("createRoom"),(s==="idle"||s==="full")&&!mmS],[$("findMatch"),(s==="idle"||s==="full")&&!mmS],
     [$("rcPeople"),isHost&&s==="host-wait"&&audIds.length>0&&!mmS],[$("inviteBtn"),s==="host-wait"&&!mmS],[$("leaveRoom"),(s==="host-wait"||s==="guest-wait")&&!mmS||mmS==="search"],[$("qrWrap"),qrOpen&&isHost&&s==="host-wait"]]);
   if(s!=="host-wait"&&qrOpen){qrOpen=false;$("qrBtn").setAttribute("aria-expanded","false")}
   /* the room is open: on a phone the card becomes the waiting room (board 1), or the big QR (board 1b) */
-  {const rc=$("roomCard"),open=isHost&&s==="host-wait"&&!mmS;setView(rc,open&&matchMedia(PHONE_Q).matches?(qrOpen?"qr":"open"):"");
+  {const open=isHost&&s==="host-wait"&&!mmS;
    if(room){$("rwCode").textContent=room;$("rcQrCode").textContent=room}keepAwake(open&&qrOpen)}
   /* the host closes the room for everyone; a guest just leaves it */
   $("leaveRoom").textContent=mmS||s==="guest-wait"?"Cancel":isHost?"Close room":"Leave";
@@ -5047,20 +5072,36 @@ function setView(card,v){
   card._vs=true;card._vnext=null;
   /* between the waiting room and its big QR the sheet keeps its height: the views slide sideways */
   const from=card.dataset.view||"",slide=(from==="open"&&v==="qr")||(from==="qr"&&v==="open"),dir=v==="qr"?1:-1;
-  const kids=viewParts(card);
-  const outs=kids.map(k=>k.animate(slide?[{opacity:1,transform:"none"},{opacity:0,transform:`translateX(${-dir*48}px)`}]:VIS_OUT,{duration:slide?200:180,easing:"cubic-bezier(.4,0,1,1)",fill:"forwards"}));
-  if(slide){setTimeout(()=>{card.dataset.view=v;outs.forEach(a=>a.cancel());
-    viewParts(card).forEach((el,i)=>el.animate([{opacity:0,transform:`translateX(${dir*56}px)`},{opacity:1,transform:"none"}],{duration:460,delay:i*28,easing:"cubic-bezier(.22,1,.36,1)",fill:"backwards"}));
-    card._vs=false;if(card._vnext!=null&&card._vnext!==v){const n=card._vnext;card._vnext=null;setView(card,n)}else card._vnext=null},205);return}
+  if(slide){
+    const outs=viewParts(card).map(k=>k.animate([{opacity:1,transform:"none"},{opacity:0,transform:`translateX(${-dir*48}px)`}],{duration:200,easing:"cubic-bezier(.4,0,1,1)",fill:"forwards"}));
+    setTimeout(()=>{card.dataset.view=v;outs.forEach(a=>a.cancel());
+      viewParts(card).forEach((el,i)=>el.animate([{opacity:0,transform:`translateX(${dir*56}px)`},{opacity:1,transform:"none"}],{duration:460,delay:i*28,easing:"cubic-bezier(.22,1,.36,1)",fill:"backwards"}));
+      viewDone(card,v)},205);
+    return;
+  }
+  /* otherwise: a frozen copy of the old view fades away (its words can't change under it),
+     the sheet holds still, everything swaps at once, and the sheet glides to its new height in one move */
+  const dk=$("dock"),dh0=dk.getBoundingClientRect().height,r=card.getBoundingClientRect();
+  /* the copy keeps the card's ids for its 200 ms so it is styled exactly as it was; lookups still find the real card first */
+  const ghost=card.cloneNode(true);
+  ghost.style.animation="none";fixedCard(ghost,r,31);ghost.style.height=r.height+"px";
+  ghost.animate([{opacity:1,transform:"none",filter:"blur(0)"},{opacity:0,transform:"translateY(-8px) scale(.98)",filter:"blur(3px)"}],{duration:200,easing:"cubic-bezier(.4,0,1,1)",fill:"forwards"}).onfinish=()=>ghost.remove();
+  dk.getAnimations().forEach(a=>a.cancel());dk.style.height=dh0+"px";dk.style.overflow="hidden";
+  card.style.opacity="0";
   setTimeout(()=>{
-    const h0=card.offsetHeight;card.dataset.view=v;outs.forEach(a=>a.cancel());
-    const h1=card.offsetHeight;
-    if(Math.abs(h0-h1)>1){card.style.overflow="hidden";card.animate([{height:h0+"px"},{height:h1+"px"}],{duration:520,easing:"cubic-bezier(.32,.72,0,1)"}).onfinish=()=>{card.style.overflow=""}}
-    viewParts(card).forEach((el,i)=>el.animate(VIS_IN,{duration:540,delay:40+i*55,easing:"cubic-bezier(.34,1.3,.6,1)",fill:"backwards"}));
-    card._vs=false;
-    if(card._vnext!=null&&card._vnext!==v){const n=card._vnext;card._vnext=null;setView(card,n)}else card._vnext=null;
-  },190);
+    card.dataset.view=v;card.style.opacity="";
+    /* the parts that come and go with the room, and the join section, settle at once: the sheet's glide is the only motion */
+    card.getAnimations({subtree:true}).forEach(a=>a.cancel());
+    [...card.querySelectorAll("*")].forEach(el=>{if("_want" in el&&el._want!==undefined){if(el._out){el._out.cancel();el._out=null}el.hidden=!el._want}});card._vp=false;
+    const jc=$("joinCard");jc.getAnimations().forEach(a=>a.cancel());jc.style.overflow="";jc._busy=false;if(jc._want!==undefined)jc.hidden=!jc._want;
+    dk.style.height="";const dh1=dk.getBoundingClientRect().height;dk.style.height=dh0+"px";
+    const g=dk.animate([{height:dh0+"px"},{height:dh1+"px"}],{duration:540,easing:"cubic-bezier(.32,.72,0,1)"});
+    dk.style.height="";g.onfinish=g.oncancel=()=>{dk.style.overflow=""};
+    viewParts(card).concat(jc.hidden?[]:[jc]).forEach((el,i)=>el.animate(VIS_IN,{duration:540,delay:60+i*50,easing:"cubic-bezier(.34,1.3,.6,1)",fill:"backwards"}));
+    viewDone(card,v);
+  },200);
 }
+function viewDone(card,v){card._vs=false;if(card._vnext!=null&&card._vnext!==v){const n=card._vnext;card._vnext=null;setView(card,n)}else card._vnext=null}
 function applyVis(card,list){
   list.forEach(([el,w])=>el._want=!!w);
   if(card._vp)return;
@@ -6651,18 +6692,25 @@ function roomMorphs(d,btn){
 }
 let sheetMorphAnims=[],sheetMorphGhosts=[];
 function sheetMorphClear(){sheetMorphAnims.forEach(a=>{try{a.cancel()}catch(e){}});sheetMorphAnims=[];sheetMorphGhosts.forEach(g=>g.remove());sheetMorphGhosts=[]}
-function roomMorph(d,open,done){
-  sheetMorphClear();
-  const chip=$("chip"),D=open?480:420,E="cubic-bezier(.32,.72,0,1)",o={duration:D,easing:E,fill:"both"};
-  const kf=(a,b)=>open?[a,b]:[b,a];
+/* The morph runs on its own clock, so it can play by itself (a tap) or follow a
+   finger (a drag): set(p) puts it at any point between pill (0) and sheet (1). */
+let roomCtl=null;
+function roomMorph(d,open,done,follow){
+  sheetMorphClear();if(roomCtl&&roomCtl.surface)roomCtl.surface.remove();
+  const chip=$("chip"),D=open?480:420,E="cubic-bezier(.32,.72,0,1)",o={duration:D,easing:follow?"linear":E,fill:"both"};
+  /* everything is written from pill (0) to sheet (1); closing plays it backwards */
+  const kf=(a,b)=>[a,b];
   d.querySelectorAll(".seatc").forEach(s=>s.style.animation="none");
   if(open)d.scrollTop=0;
   chip.style.visibility="";
   const dr=d.getBoundingClientRect(),cr=chip.getBoundingClientRect();
   const lift=Math.max(0,cr.top-dr.top);
-  const pill=`inset(${lift}px ${Math.max(0,dr.right-cr.right)}px ${Math.max(0,dr.bottom-cr.bottom)}px ${Math.max(0,cr.left-dr.left)}px round 22px)`;
-  const full="inset(0px 0px 0px 0px round 30px 30px 0px 0px)";
-  /* the pairs: where each piece sits in the pill, and where it ends up in the sheet */
+  /* the surface: one shape that grows from the pill's box to the sheet's box */
+  const sf=document.createElement("div");sf.className="morph-surface";
+  Object.assign(sf.style,{position:"fixed",left:"0",top:"0",width:dr.width+"px",height:dr.height+"px",zIndex:"49",pointerEvents:"none",background:getComputedStyle(d).backgroundColor,transformOrigin:"0 0"});
+  document.body.appendChild(sf);
+  const box=r=>({left:r.left+"px",top:r.top+"px",width:r.width+"px",height:r.height+"px"});
+  const sheetBox={...box(dr),height:(innerHeight-dr.top+40)+"px",borderRadius:"30px 30px 0px 0px"};
   const courtOrbs=[...$("rpCourt").querySelectorAll(".seatc .orb")];
   const pairs=[];
   const guest=!isHost&&role!=="aud";
@@ -6676,33 +6724,31 @@ function roomMorph(d,open,done){
   const rect=el=>el.getBoundingClientRect();
   const measured=pairs.filter(([f,t])=>f&&t&&!f.closest("[hidden]")&&f.offsetParent&&t.offsetParent).map(([f,t])=>[f,t,rect(f),rect(t)]);
   const ghostSrc=[$("aud"),$("chipUp")].filter(g=>g&&!g.hidden&&g.offsetParent).map(g=>[g,rect(g)]);
-  /* the surface */
-  sheetMorphAnims.push(d.animate({clipPath:kf(pill,full)},o));
-  /* the content rides with the top edge; what has no twin in the pill fades in as it rides */
+  const A=[];
+  A.push(sf.animate([{...box(cr),borderRadius:"22px",boxShadow:getComputedStyle(chip).boxShadow},{...sheetBox,boxShadow:"0 -10px 40px rgba(0,0,0,.25)"}],o));
+  /* the sheet's own paint steps aside while the surface stands in for it */
+  d.style.background="transparent";d.style.boxShadow="none";
   const shared=new Set(measured.map(m=>m[1]));
   [...d.children].forEach(ch=>{
     if(ch.hidden||ch.classList.contains("seat-menu"))return;
-    const holds=[...shared].some(t=>ch.contains(t));
-    const tf=kf(`translateY(${lift}px) scale(.97)`,"none");
-    sheetMorphAnims.push(ch.animate([{transform:tf[0]},{transform:tf[1]}],o));
+    A.push(ch.animate([{transform:`translateY(${lift}px) scale(.97)`},{transform:"none"}],o));
     if(ch!==grab)fadeParts(ch);
   });
-  /* what has no twin in the pill comes into focus as the sheet grows, and is gone before
-     it is a pill again; around a shared piece only its neighbours fade, never the piece */
+  /* what has no twin in the pill comes into focus as the shape grows, and is gone
+     before it is a pill again; around a shared piece only its neighbours fade */
   function fadeParts(el){
-    const holds=[...shared].some(t=>el!==t&&el.contains(t));
     if(shared.has(el))return;
-    if(!holds){sheetMorphAnims.push(el.animate(open?[{opacity:0},{opacity:0,offset:.12},{opacity:1,offset:.7},{opacity:1}]:[{opacity:1},{opacity:0,offset:.5},{opacity:0}],o));return}
+    const holds=[...shared].some(t=>el.contains(t));
+    if(!holds){A.push(el.animate([{opacity:0},{opacity:0,offset:.28},{opacity:1,offset:.75},{opacity:1}],o));return}
     if(el.classList.contains("seatc")){const cs=getComputedStyle(el),bg=cs.backgroundColor,sh=cs.boxShadow;
-      sheetMorphAnims.push(el.animate(open?[{backgroundColor:"transparent",boxShadow:"none"},{backgroundColor:"transparent",boxShadow:"none",offset:.12},{backgroundColor:bg,boxShadow:sh,offset:.7},{backgroundColor:bg,boxShadow:sh}]
-        :[{backgroundColor:bg,boxShadow:sh},{backgroundColor:"transparent",boxShadow:"none",offset:.5},{backgroundColor:"transparent",boxShadow:"none"}],o))}
+      A.push(el.animate([{backgroundColor:"transparent",boxShadow:"none"},{backgroundColor:"transparent",boxShadow:"none",offset:.28},{backgroundColor:bg,boxShadow:sh,offset:.75},{backgroundColor:bg,boxShadow:sh}],o))}
     [...el.children].forEach(fadeParts);
   }
-  /* the shared pieces travel; their own ride is taken off, so they move straight from the pill */
+  /* the shared pieces travel straight from the pill (their ride is taken off) */
   measured.forEach(([f,t,fr,tr])=>{
     const s=fr.width/Math.max(1,tr.width),dx=fr.left-tr.left,dy=fr.top-tr.top-lift;
     t.style.transformOrigin="0 0";
-    sheetMorphAnims.push(t.animate({transform:kf(`translate(${dx}px,${dy}px) scale(${s})`,"none")},o));
+    A.push(t.animate([{transform:`translate(${dx}px,${dy}px) scale(${s})`},{transform:"none"}],o));
   });
   /* the eye counter and the arrow have no twin: copies of them fade as the pill opens */
   ghostSrc.forEach(([g,r])=>{
@@ -6711,14 +6757,32 @@ function roomMorph(d,open,done){
     document.body.appendChild(c);sheetMorphGhosts.push(c);
     const tg=g.id==="chipUp"?grab:$("rpStandsN"),to=tg&&tg.offsetParent?rect(tg):null;
     const mv=to?`translate(${to.left+to.width/2-r.left-r.width/2}px,${to.top+to.height/2-r.top-r.height/2}px) scale(.6)`:`translateY(${-Math.min(lift,160)}px)`;
-    sheetMorphAnims.push(c.animate({transform:kf("none",mv),opacity:open?[1,0,0]:[0,0,1]},o));
+    A.push(c.animate([{transform:"none",opacity:1},{opacity:0,offset:.45},{transform:mv,opacity:0}],o));
   });
+  /* the dimmed game behind follows the same clock */
+  scrim.style.transition="none";
+  A.push(scrim.animate([{opacity:0},{opacity:1}],o));
+  sheetMorphAnims=A;
   chip.style.visibility="hidden";
-  const last=sheetMorphAnims[0];
-  last.onfinish=()=>{
-    if(open){sheetMorphClear();chip.style.visibility="";d.querySelectorAll("[style*='transform-origin']").forEach(x=>x.style.transformOrigin="")}
-    else{sheetMorphClear();chip.style.visibility="";d.querySelectorAll("[style*='transform-origin']").forEach(x=>x.style.transformOrigin="");if(done)done()}
+  const tidy=()=>{sheetMorphClear();sf.remove();d.style.background="";d.style.boxShadow="";scrim.style.transition="";
+    d.querySelectorAll("[style*='transform-origin']").forEach(x=>x.style.transformOrigin="");if(roomCtl===ctl)roomCtl=null};
+  const at=p=>A.forEach(a=>{a.currentTime=Math.max(0,Math.min(1,p))*D});
+  /* go to the open sheet (1) or back to the pill (0), from wherever it is now */
+  const go=(to,cb)=>{
+    const p=A[0].currentTime/D,left=Math.abs(to-p);
+    A.forEach(a=>{a.updatePlaybackRate?0:0;a.playbackRate=(to>p?1:-1)*Math.max(1,D/Math.max(120,left*D*.9))});
+    let fired=false;A[0].onfinish=()=>{if(fired)return;fired=true;
+      if(to===1){tidy();chip.style.visibility=""}else{tidy();chip.style.visibility="";}
+      cb&&cb()};
+    A.forEach(a=>a.play());
+    if(Math.abs(to-p)<.001)A[0].onfinish();
   };
+  const ctl={surface:sf,set:at,go,progress:()=>A[0].currentTime/D};
+  roomCtl=ctl;
+  if(follow){A.forEach(a=>a.pause());at(open?0:1);return ctl}
+  /* by itself: from the pill to the sheet, or from the sheet to the pill */
+  at(open?0:1);go(open?1:0,open?null:done);
+  return ctl;
 }
 function restartStag(d){
   let i=0;d.querySelectorAll(".stag").forEach(el=>{if(el.hidden)return;if(!el.style.getPropertyValue("--i")||el.dataset.auto){el.dataset.auto="1";el.style.setProperty("--i",i)}i++;
@@ -6742,7 +6806,7 @@ function openDialog(id,btn){
   requestAnimationFrame(()=>scrim.classList.add("show"));
   app.inert=true;if(btn)btn.setAttribute("aria-expanded","true");
   syncOptSegs(false);restartStag(d);if(id==="dlgRoom")renderRoomPanel(true);
-  if(!still){if(roomMorphs(d,btn))roomMorph(d,true);else d.animate(openFrames(d),{duration:narrowMQ.matches||landMQ.matches?520:480,easing:narrowMQ.matches||landMQ.matches?"cubic-bezier(.2,1.1,.3,1)":"cubic-bezier(.34,1.36,.64,1)"})}
+  if(!still){if(roomMorphs(d,btn)){const f=roomMorph(d,true,null,!!d._dragOpen);if(d._dragOpen){d._dragOpen(f);d._dragOpen=null}}else d.animate(openFrames(d),{duration:narrowMQ.matches||landMQ.matches?520:480,easing:narrowMQ.matches||landMQ.matches?"cubic-bezier(.2,1.1,.3,1)":"cubic-bezier(.34,1.36,.64,1)"})}
   setTimeout(()=>{if(openDlg===d)d.focus({preventScroll:true})},20);
 }
 function closeDialog(instant){
@@ -6754,7 +6818,7 @@ function closeDialog(instant){
   scrim.classList.remove("show");
   const done=()=>{d.hidden=true;d.style.transform="";if(!openDlg)scrim.hidden=true};
   if(instant||still)done();
-  else if(roomMorphs(d,btn&&btn.id==="chipOpen"?btn:null)&&getComputedStyle(d).transform==="none")roomMorph(d,false,done);
+  else if(roomMorphs(d,btn&&btn.id==="chipOpen"?btn:null)&&getComputedStyle(d).transform==="none"){if(roomCtl&&roomCtl.dragging)return;roomMorph(d,false,done)}
   else{const a=d.animate(closeFrames(d),{duration:narrowMQ.matches?260:180,easing:"cubic-bezier(.4,0,1,1)",fill:"forwards"});a.onfinish=()=>{a.cancel();done()}}
   if(btn&&!instant)btn.focus({preventScroll:true});
 }
@@ -6809,15 +6873,23 @@ document.querySelectorAll(".dlg").forEach(d=>{
       if(ddy<-6){y0=null;return}
       if(ddy<6)return;
       live=true;y0=y;d.style.transition="none";scrim.style.transition="none";
+      document.documentElement.classList.add("dragging");
+      if(d.id==="dlgRoom"&&roomMorphs(d,$("chipOpen"))){d._fold=roomMorph(d,false,null,true);d._fold.dragging=true;d._liftH=Math.max(1,$("chip").getBoundingClientRect().top-d.getBoundingClientRect().top)}
     }
     const now=performance.now();vel=(y-lastY)/Math.max(1,now-lastT);lastY=y;lastT=now;
     dy=Math.max(0,y-y0);
+    if(d._fold){d._fold.set(1-Math.min(1,dy/d._liftH));return}
     d.style.transform=`translateY(${dy}px)`;
     scrim.style.opacity=String(Math.max(0,1-dy/(d.offsetHeight||400)));
   };
   const end=()=>{
     if(y0==null)return;const was=live;y0=null;live=false;if(!was)return;
     d.style.transition="";scrim.style.transition="";
+    document.documentElement.classList.remove("dragging");
+    if(d._fold){const f=d._fold;d._fold=null;f.dragging=false;
+      if(dy>d._liftH*.3||vel>.55)f.go(0,()=>{scrim.style.opacity="";closeDialog(true)});
+      else f.go(1,()=>{});
+      return}
     if(dy>Math.min(120,d.offsetHeight*.3)||vel>.55){closeDialog();scrim.style.opacity="";return}
     scrim.style.opacity="";
     if(!still)d.animate([{transform:`translateY(${dy}px)`},{transform:"none"}],{duration:480,easing:"cubic-bezier(.34,1.4,.64,1)"});
@@ -7480,7 +7552,7 @@ appSync();
    it can never bounce back to the old one, then loads it at a fresh address
    and says "Updated" once it is in. */
 (function staying(){
-  const BUILD="2026.11.28·2008";
+  const BUILD="2026.11.28·2037";
   const row=$("updRow"),bT=$("updT"),bS=$("updS"),btn=$("updBtn");
   /* 2026.11.27·1403 reads as 27 Nov · 14:03 */
   const pretty=v=>{const m=/^(\d{4})\.(\d\d)\.(\d\d)·(\d\d)(\d\d)$/.exec(v||"");if(!m)return v;
@@ -7793,6 +7865,32 @@ appSync();
     matchMedia(`(resolution:${devicePixelRatio}dppx)`).addEventListener?.("change",fit);
     document.body.append(el)},"image/png");
 }catch(e){}})();
+/* drag the room pill up: the sheet grows out of it under your finger; let go
+   past a third (or with a flick) and it opens, otherwise it folds back */
+(()=>{const chip=$("chip"),btn=$("chipOpen"),d=$("dlgRoom");let y0=null,x0=0,f=null,lift=1,lastY=0,lastT=0,vel=0,dragged=false;
+  const begin=(x,y)=>{if(!narrowMQ.matches||openDlg||getComputedStyle(chip).position!=="fixed")return false;y0=y;x0=x;f=null;dragged=false;lastY=y;lastT=performance.now();vel=0;return true};
+  const move=(x,y,e)=>{if(y0==null)return;const dy=y-y0;
+    if(!f){if(Math.abs(x-x0)>12&&Math.abs(x-x0)>Math.abs(dy)){y0=null;return}if(dy>-8)return;
+      dragged=true;d._dragOpen=c=>{f=c;f.dragging=true};openDialog("dlgRoom",btn);
+      if(!f){y0=null;return}
+      /* the game goes inert behind an open sheet: keep the pill reachable until the finger lifts */
+      app.inert=false;document.documentElement.classList.add("dragging");lift=Math.max(1,chip.getBoundingClientRect().top-d.getBoundingClientRect().top);y0=y}
+    if(e&&e.cancelable)e.preventDefault();
+    const now=performance.now();vel=(y-lastY)/Math.max(1,now-lastT);lastY=y;lastT=now;
+    f.set(Math.min(1,Math.max(0,(y0-y)/lift)))};
+  const end=()=>{if(y0==null)return;y0=null;document.documentElement.classList.remove("dragging");if(!f)return;const c=f;f=null;c.dragging=false;if(openDlg)app.inert=true;
+    if(c.progress()>.3||vel<-.5)c.go(1,()=>{});else c.go(0,()=>closeDialog(true))};
+  btn.addEventListener("touchstart",e=>{if(e.touches.length===1)begin(e.touches[0].clientX,e.touches[0].clientY)},{passive:true});
+  btn.addEventListener("touchmove",e=>{if(y0!=null)move(e.touches[0].clientX,e.touches[0].clientY,e)},{passive:false});
+  addEventListener("touchmove",e=>{if(y0!=null&&f)move(e.touches[0].clientX,e.touches[0].clientY,e)},{passive:false});
+  addEventListener("touchend",end);addEventListener("touchcancel",end);
+  btn.addEventListener("pointerdown",e=>{if(e.pointerType!=="touch"&&begin(e.clientX,e.clientY))btn.setPointerCapture(e.pointerId)});
+  btn.addEventListener("pointermove",e=>{if(e.pointerType!=="touch")move(e.clientX,e.clientY,null)});
+  addEventListener("pointermove",e=>{if(e.pointerType!=="touch"&&y0!=null&&f)move(e.clientX,e.clientY,null)});
+  addEventListener("pointerup",e=>{if(e.pointerType!=="touch")end()});addEventListener("pointercancel",e=>{if(e.pointerType!=="touch")end()});
+  /* a drag is not a tap */
+  btn.addEventListener("click",e=>{if(dragged){e.stopImmediatePropagation();e.preventDefault();dragged=false}},true);
+})();
 })();
 </script>
 </body>
