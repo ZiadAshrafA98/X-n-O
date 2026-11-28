@@ -1787,6 +1787,25 @@ a.sh-act{text-decoration:none}
   .tabs-wrap{max-height:64px;transition:opacity .35s var(--out),filter .4s var(--out),transform .5s var(--out),max-height .5s var(--out),margin .5s var(--out)}
   .app[data-mode="online"][data-net="live"] .tabs-wrap,.app[data-mode="online"][data-net="lost"] .tabs-wrap{opacity:0;filter:blur(10px);transform:translateY(-6px) scale(.84);max-height:0;margin-top:-14px;pointer-events:none}
 }
+
+/* ---------- the score row (phones held upright, with room for it): each
+   player's face, their name, and their score under the name; the turn line
+   gets its own row under the players ---------- */
+@media (max-width:1079px) and (orientation:portrait) and (min-height:701px),(max-width:1079px) and (min-height:701px){
+  .stage{grid-template-areas:"pl . pr" "status status status" "board board board" "actions actions actions";row-gap:14px}
+  .player{display:grid;grid-template-columns:44px minmax(0,auto);grid-template-areas:"orb name" "orb score";column-gap:10px;row-gap:0;align-items:center;justify-items:start;max-width:100%}
+  .player.pr{grid-template-columns:minmax(0,auto) 44px;grid-template-areas:"name orb" "score orb";justify-items:end}
+  .player .orb{grid-area:orb}
+  .player .pname{grid-area:name;display:block;max-width:min(132px,calc(50vw - 84px));overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:600;line-height:18px}
+  .player .pscore{grid-area:score;height:26px;min-width:0;font-size:24px;line-height:26px;text-align:left}
+  .player.pr .pscore{text-align:right}
+  .status{max-width:calc(100vw - 32px)}
+  :root{--bs:min(calc(100vw - 32px),calc(100dvh - 364px),520px)}
+  .app[data-mode="online"][data-net="live"],.app[data-mode="online"][data-net="lost"]{--bs:min(calc(100vw - 32px),calc(100dvh - 398px),520px)}
+}
+@media (max-width:1079px) and (min-height:701px){
+  .app:is([data-mode="ai"],[data-mode="local"]){--bs:min(calc(100vw - 32px),calc(100dvh - 422px),520px)}
+}
 </style>
 </head>
 <body>
@@ -1936,7 +1955,7 @@ a.sh-act{text-decoration:none}
   <div class="foot stag"><button class="btn" id="resetScore" type="button" style="width:100%">Reset score</button></div>
   <div class="upd-row stag" id="updRow" data-s="idle" aria-live="polite">
     <span class="upd-ic" aria-hidden="true"><svg class="i-sync" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.4L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.6 4.4L20 16"/><path d="M20 20.5V16h-4.5"/></svg><svg class="i-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><svg class="i-new" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10.5 5 5 5-5"/><path d="M5 20h14"/></svg></span>
-    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.11.28·1919</span></span>
+    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.11.28·1920</span></span>
     <button class="btn" id="updBtn" type="button">Check</button>
   </div>
 </section>
@@ -7055,7 +7074,7 @@ appSync();
    it can never bounce back to the old one, then loads it at a fresh address
    and says "Updated" once it is in. */
 (function staying(){
-  const BUILD="2026.11.28·1919";
+  const BUILD="2026.11.28·1920";
   const row=$("updRow"),bT=$("updT"),bS=$("updS"),btn=$("updBtn");
   /* 2026.11.27·1403 reads as 27 Nov · 14:03 */
   const pretty=v=>{const m=/^(\d{4})\.(\d\d)\.(\d\d)·(\d\d)(\d\d)$/.exec(v||"");if(!m)return v;
