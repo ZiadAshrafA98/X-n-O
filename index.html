@@ -1890,6 +1890,16 @@ a.sh-act{text-decoration:none}
 }
 @media (min-width:1080px){#dlgRoom #rpSettings{width:calc(100% - 12px);margin:8px 6px 0}}
 @media (orientation:landscape) and (max-height:540px){#dlgRoom #rpSettings{display:none}}
+
+/* ---------- the room is open: faces roll through the empty seat ---------- */
+.roul{position:absolute;inset:3px;border-radius:50%;overflow:hidden;filter:grayscale(1) contrast(1.05);opacity:.7;transition:opacity .4s var(--out),transform .4s var(--out);z-index:1}
+.roul.out{opacity:0;transform:scale(.7)}
+.roul-strip{display:flex;flex-direction:column;animation:roul 8.8s cubic-bezier(.65,0,.35,1) infinite}
+.roul-strip span{display:block;width:100%;aspect-ratio:1;flex:none;background-size:cover;background-position:center}
+.seat:has(.roul:not(.out)) i{opacity:0!important}
+/* ---------- the invite QR draws itself in, in shifting colour, then settles dark ---------- */
+.qr svg.drawin rect{transform-box:fill-box;transform-origin:center;animation:qrdraw .9s cubic-bezier(.22,1.2,.36,1) both;animation-delay:calc(var(--t) * .75s)}
+@keyframes qrdraw{0%{opacity:0;transform:scale(.2);fill:#ff6fd8}22%{opacity:1;transform:none;fill:#7af0ff}44%{fill:#b6ff7a}62%{fill:#b48cff}100%{fill:#26262a}}
 </style>
 </head>
 <body>
@@ -2044,7 +2054,7 @@ a.sh-act{text-decoration:none}
   <div class="foot stag"><button class="btn" id="resetScore" type="button" style="width:100%">Reset score</button></div>
   <div class="upd-row stag" id="updRow" data-s="idle" aria-live="polite">
     <span class="upd-ic" aria-hidden="true"><svg class="i-sync" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.4L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.6 4.4L20 16"/><path d="M20 20.5V16h-4.5"/></svg><svg class="i-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><svg class="i-new" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10.5 5 5 5-5"/><path d="M5 20h14"/></svg></span>
-    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.11.28·1932</span></span>
+    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.11.28·1936</span></span>
     <button class="btn" id="updBtn" type="button">Check</button>
   </div>
 </section>
@@ -4820,7 +4830,7 @@ function renderNet(){
   /* a matched room shows "Match found" until it is live: no code, invite or
      waiting seat, because nobody needs to be invited */
   const mmS=mm&&s==="idle"?mm.phase:viaMatch&&(s==="host-wait"||s==="guest-wait"||s==="joined")?"found":null,mmPeer=mm&&mm.peer||viaMatch;
-  setText($("rcTitle"),mmS==="search"?"Finding a match":mmS==="found"?"Match found":{idle:"Play a friend","host-wait":"Your room","guest-wait":"Joining room",full:"Room is full",joined:isHost?"Your room":"Joined"}[s]||"Your room");
+  setText($("rcTitle"),mmS==="search"?"Finding a match":mmS==="found"?"Match found":{idle:"Play a friend","host-wait":"Your room is open","guest-wait":"Joining room",full:"Room is full",joined:isHost?"Your room":"Joined"}[s]||"Your room");
   const pill=$("rcPill"),pt=mmS==="search"?mmClock():mmS==="found"?null:{"host-wait":"1 of 2","guest-wait":room||"",joined:"2 of 2"}[s];
   /* the search clock ticks in place; only real label changes get the swap animation */
   pill.classList.toggle("clock",mmS==="search");
@@ -4829,7 +4839,8 @@ function renderNet(){
   const seat=$("seat"),seatState=mmS==="found"||joined?"filled":(mmS==="search"||s==="host-wait"||s==="guest-wait")?"waiting":"empty";
   seat.style.background=mmS==="found"&&mmPeer.av?`url('${avUri(mmPeer.av)}') center/cover`:"";
   if(seat.dataset.state!==seatState){seat.dataset.state=seatState;if(seatState==="filled")dropIn(seat)}
-  setText($("seatName"),mmS==="search"?"Searching":mmS==="found"?mmPeer.n:joined?(isHost?"Friend":"Host"):s==="host-wait"?"Waiting":s==="guest-wait"?"Host":"Friend");
+  roulette(seat,seatState==="waiting");
+  setText($("seatName"),mmS==="search"?"Searching":mmS==="found"?mmPeer.n:joined?(isHost?"Friend":"Host"):s==="host-wait"?"Could be anyone":s==="guest-wait"?"Host":"Friend");
   if(room)$("rcCode").textContent=room;
   $("rcPeopleTxt").textContent=`${audIds.length} watching · Choose opponent`;
   applyVis($("roomCard"),[[pill,!!pt],[$("codeRow"),isHost&&(s==="host-wait"||joined)&&!mmS],[$("createRoom"),(s==="idle"||s==="full")&&!mmS],[$("findMatch"),(s==="idle"||s==="full")&&!mmS],
@@ -4838,7 +4849,7 @@ function renderNet(){
   /* the host closes the room for everyone; a guest just leaves it */
   $("leaveRoom").textContent=mmS||s==="guest-wait"?"Cancel":isHost?"Close room":"Leave";
   $("chipLeave").textContent=isHost?"Close room":"Leave";setText($("rpLeaveLbl"),isHost?"Close room":"Leave room");
-  if(!$("inviteBtn").dataset.busy)$("inviteLbl").textContent=canShare?"Share invite":"Copy invite link";
+  if(!$("inviteBtn").dataset.busy)$("inviteLbl").textContent="Invite a friend";
   otpEl.classList.toggle("busy",s==="guest-wait"&&!mmS);
   otpEl.classList.toggle("done",joined&&!isHost);
   otpIn.disabled=s==="guest-wait"||joined;
@@ -4987,6 +4998,24 @@ $("pasteBtn").addEventListener("click",async()=>{
 });
 $("joinBtn").addEventListener("click",()=>{otpVal.length===5?joinRoom(otpVal):otpError("Codes have 5 characters")});
 
+/* ---------- the empty seat: it could be anyone ----------
+   While you wait, faces roll through the empty seat in black and white, one
+   after another. When someone joins, the roll fades and their own face drops in. */
+let roulKeys=null;
+function roulette(seat,on){
+  let r=seat.querySelector(".roul");
+  if(!on){if(r&&!r.classList.contains("out")){r.classList.add("out");setTimeout(()=>{if(r.classList.contains("out"))r.remove()},still?0:420)}return}
+  if(r){r.classList.remove("out");return}
+  if(!roulKeys){roulKeys=AV_KEYS.slice();for(let i=roulKeys.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[roulKeys[i],roulKeys[j]]=[roulKeys[j],roulKeys[i]]}roulKeys=roulKeys.slice(0,8)}
+  r=document.createElement("span");r.className="roul";r.setAttribute("aria-hidden","true");
+  const n=roulKeys.length,step=100/n;let kf="";
+  for(let i=0;i<n;i++){const a=i*step;kf+=`${a.toFixed(2)}%,${(a+step*.72).toFixed(2)}%{transform:translateY(${-i*100/(n+1)}%)}`}
+  kf+=`100%{transform:translateY(${-n*100/(n+1)}%)}`;
+  if(!document.getElementById("roulKF")){const st=document.createElement("style");st.id="roulKF";st.textContent=`@keyframes roul{${kf}}`;document.head.appendChild(st)}
+  r.innerHTML=`<span class="roul-strip">${roulKeys.concat(roulKeys[0]).map(k=>`<span style="background-image:url('${avUri(k)}')"></span>`).join("")}</span>`;
+  r.querySelector(".roul-strip").style.animationDuration=(n*1.1)+"s";
+  seat.appendChild(r);
+}
 /* ---------- QR: show the invite, or scan one ---------- */
 let qrOpen=false,qrFor="";
 function drawQR(text){
@@ -4994,7 +5023,7 @@ function drawQR(text){
   if(qrFor===text)return true;
   const q=qrcode(0,"M");q.addData(text);q.make();const n=q.getModuleCount();let d="";
   /* soft modules: lightly rounded squares that still touch, so cameras read them */
-  for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))d+=`<rect x="${c}" y="${r}" width="1.02" height="1.02" rx=".22"/>`;
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c)){const t=(r+c)/(2*n-2);d+=`<rect x="${c}" y="${r}" width="1.02" height="1.02" rx=".22" style="--t:${t.toFixed(3)}"/>`}
   $("qr").innerHTML=`<svg viewBox="-1 -1 ${n+2} ${n+2}" aria-hidden="true"><g fill="#26262a">${d}</g></svg>`;
   qrFor=text;return true;
 }
@@ -5002,6 +5031,7 @@ $("qrBtn").addEventListener("click",()=>{
   if(!room)return;
   if(!qrOpen&&!drawQR(linkFor(room))){toast("QR not available");return}
   qrOpen=!qrOpen;$("qrBtn").setAttribute("aria-expanded",String(qrOpen));render();
+  if(qrOpen&&!still){const s=$("qr").querySelector("svg");if(s){s.classList.remove("drawin");void s.getBoundingClientRect();s.classList.add("drawin")}}
 });
 let scanStream=null,scanTimer=0,scanCanvas=null;
 function loadScript(src){return new Promise((res,rej)=>{const t=document.createElement("script");t.src=src;t.onload=res;t.onerror=rej;document.head.appendChild(t)})}
@@ -7257,7 +7287,7 @@ appSync();
    it can never bounce back to the old one, then loads it at a fresh address
    and says "Updated" once it is in. */
 (function staying(){
-  const BUILD="2026.11.28·1932";
+  const BUILD="2026.11.28·1936";
   const row=$("updRow"),bT=$("updT"),bS=$("updS"),btn=$("updBtn");
   /* 2026.11.27·1403 reads as 27 Nov · 14:03 */
   const pretty=v=>{const m=/^(\d{4})\.(\d\d)\.(\d\d)·(\d\d)(\d\d)$/.exec(v||"");if(!m)return v;
