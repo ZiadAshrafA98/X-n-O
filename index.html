@@ -2138,7 +2138,7 @@ a.sh-act{text-decoration:none}
   <div class="foot stag"><button class="btn" id="resetScore" type="button" style="width:100%">Reset score</button></div>
   <div class="upd-row stag" id="updRow" data-s="idle" aria-live="polite">
     <span class="upd-ic" aria-hidden="true"><svg class="i-sync" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.4L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.6 4.4L20 16"/><path d="M20 20.5V16h-4.5"/></svg><svg class="i-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><svg class="i-new" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10.5 5 5 5-5"/><path d="M5 20h14"/></svg></span>
-    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.11.28·1950</span></span>
+    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.11.28·1952</span></span>
     <button class="btn" id="updBtn" type="button">Check</button>
   </div>
 </section>
@@ -6054,6 +6054,11 @@ var mmStay=null;
 const myStayWish=()=>STAYS.concat("any").includes(opt.stay)?opt.stay:"5";
 const stayFits=(a,b)=>a===b||a==="any"||b==="any";
 const stayAgree=(a,b)=>a==="any"?(b==="any"?"5":b):a;
+/* the same wish matches at once; after a few seconds anyone matches, and two
+   different wishes meet in the middle, at the default 5 */
+const MM_RELAX=3000;
+const stayOk=(a,b)=>stayFits(a,b)||(mm&&Date.now()-mm.t0>MM_RELAX);
+const stayDeal=(a,b)=>stayFits(a,b)?stayAgree(a,b):"5";
 function mmSeek(){if(mm&&mm.phase==="search")mmPublish({t:"seek",n:myName,av:myAv,p:pulseId,st:myStayWish()})}
 function mmStop(){
   if(!mm)return;mmPublish({t:"stop",p:pulseId});clearInterval(mm.seekT);clearInterval(mm.tickT);
@@ -6070,11 +6075,11 @@ function mmOn(m){
   /* older versions send no wish: they play the default, 5 */
   const theirs=STAYS.concat("any").includes(m.st)?m.st:"5";
   if(m.t==="seek"){
-    if(!mm.pending&&mm.id<m.from&&stayFits(myStayWish(),theirs)){const r=code(),st=stayAgree(myStayWish(),theirs);mm.pending={to:m.from,room:r,until:now+MM_OFFER,peer,st};mmPublish({t:"offer",to:m.from,room:r,n:myName,av:myAv,st})}
+    if(!mm.pending&&mm.id<m.from&&stayOk(myStayWish(),theirs)){const r=code(),st=stayDeal(myStayWish(),theirs);mm.pending={to:m.from,room:r,until:now+MM_OFFER,peer,st};mmPublish({t:"offer",to:m.from,room:r,n:myName,av:myAv,st})}
     return;
   }
   if(m.t==="offer"&&typeof m.room==="string"&&cleanCode(m.room).length===5){
-    if(!stayFits(myStayWish(),theirs))return;
+    if(!stayOk(myStayWish(),theirs))return;
     /* say yes twice through this search's own connections, which stay open a moment after it ends */
     const r=cleanCode(m.room),st=mm;mmPublish({t:"accept",to:m.from,room:r});
     setTimeout(()=>{const keep=mm;mm=st;mmPublish({t:"accept",to:m.from,room:r});mm=keep},150);
@@ -7396,7 +7401,7 @@ appSync();
    it can never bounce back to the old one, then loads it at a fresh address
    and says "Updated" once it is in. */
 (function staying(){
-  const BUILD="2026.11.28·1950";
+  const BUILD="2026.11.28·1952";
   const row=$("updRow"),bT=$("updT"),bS=$("updS"),btn=$("updBtn");
   /* 2026.11.27·1403 reads as 27 Nov · 14:03 */
   const pretty=v=>{const m=/^(\d{4})\.(\d\d)\.(\d\d)·(\d\d)(\d\d)$/.exec(v||"");if(!m)return v;
