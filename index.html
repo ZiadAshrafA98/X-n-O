@@ -2212,7 +2212,7 @@ html.dragging,html.dragging *{-webkit-user-select:none!important;user-select:non
   <div class="foot stag"><button class="btn" id="resetScore" type="button" style="width:100%">Reset score</button></div>
   <div class="upd-row stag" id="updRow" data-s="idle" aria-live="polite">
     <span class="upd-ic" aria-hidden="true"><svg class="i-sync" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.4L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.6 4.4L20 16"/><path d="M20 20.5V16h-4.5"/></svg><svg class="i-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><svg class="i-new" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10.5 5 5 5-5"/><path d="M5 20h14"/></svg></span>
-    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.11.28·2045</span></span>
+    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.11.28·2236</span></span>
     <button class="btn" id="updBtn" type="button">Check</button>
   </div>
 </section>
@@ -4952,6 +4952,9 @@ function renderAud(){
   const wrap=$("audOrbs"),want=Math.min(n,3);
   while(wrap.children.length>want)wrap.lastChild.remove();
   while(wrap.children.length<want){const o=document.createElement("span");o.className="orb aud";wrap.appendChild(o);setTimeout(()=>dropIn(o),60)}
+  /* the watchers' own faces, the same ones the room sheet shows */
+  const ids=isHost?[...aud.keys()]:(roster.aud&&roster.aud.length?roster.aud:audIds);
+  [...wrap.children].forEach((el,i)=>{const bg=ids[i]?orbBg(ids[i]):"";if(el.dataset.bg!==bg){el.dataset.bg=bg;el.style.background=bg}});
 }
 function renderNet(){
   if(mode!=="online"){app.dataset.net="idle";$("chip").hidden=true;$("emo").hidden=true;emoClose();renderStands(false);resetCards();return}
@@ -6733,8 +6736,8 @@ function roomMorph(d,open,done,follow){
   const shared=new Set(measured.map(m=>m[1]));
   [...d.children].forEach(ch=>{
     if(ch.hidden||ch.classList.contains("seat-menu"))return;
-    A.push(ch.animate([{transform:`translateY(${lift}px) scale(.97)`},{transform:"none"}],o));
-    if(ch!==grab)fadeParts(ch);
+    A.push(ch.animate([{transform:`translateY(${lift}px)`},{transform:"none"}],o));
+    fadeParts(ch);
   });
   /* what has no twin in the pill comes into focus as the shape grows, and is gone
      before it is a pill again; around a shared piece only its neighbours fade */
@@ -6747,15 +6750,26 @@ function roomMorph(d,open,done,follow){
     [...el.children].forEach(fadeParts);
   }
   /* the shared pieces travel straight from the pill (their ride is taken off) */
+  /* ...and take on the pill's own look on the way (the code's colour and weight, the faces' outline),
+     so the last frame of a close is exactly the pill */
   measured.forEach(([f,t,fr,tr])=>{
     const s=fr.width/Math.max(1,tr.width),dx=fr.left-tr.left,dy=fr.top-tr.top-lift;
+    const fs=getComputedStyle(f),ts=getComputedStyle(t);
     t.style.transformOrigin="0 0";
-    A.push(t.animate([{transform:`translate(${dx}px,${dy}px) scale(${s})`},{transform:"none"}],o));
+    const a={transform:`translate(${dx}px,${dy}px) scale(${s})`},b={transform:"none"};
+    if(t.classList.contains("orb")){a.boxShadow=fs.boxShadow;b.boxShadow=ts.boxShadow}
+    else{a.color=fs.color;b.color=ts.color;a.fontWeight=fs.fontWeight;b.fontWeight=ts.fontWeight;a.letterSpacing=(parseFloat(fs.letterSpacing)/Math.max(.01,s))+"px";b.letterSpacing=ts.letterSpacing}
+    A.push(t.animate([a,b],o));
   });
   /* the eye counter and the arrow have no twin: copies of them fade as the pill opens */
   ghostSrc.forEach(([g,r])=>{
     const c=g.cloneNode(true);c.removeAttribute("id");c.querySelectorAll("[id]").forEach(x=>x.removeAttribute("id"));
-    Object.assign(c.style,{position:"fixed",left:r.left+"px",top:r.top+"px",width:r.width+"px",height:r.height+"px",margin:"0",zIndex:"51",pointerEvents:"none",animation:"none"});
+    /* the watchers' faces travel on their own: the copy keeps only their empty places */
+    c.querySelectorAll(".orb").forEach(x=>x.style.visibility="hidden");
+    /* the copy lives outside the pill, so it carries the pill's look with it */
+    const gs=getComputedStyle(g);
+    Object.assign(c.style,{position:"fixed",left:r.left+"px",top:r.top+"px",width:r.width+"px",height:r.height+"px",margin:"0",zIndex:"51",pointerEvents:"none",animation:"none",
+      display:gs.display,alignItems:gs.alignItems,justifyContent:gs.justifyContent,placeItems:gs.placeItems,gap:gs.gap,padding:gs.padding,borderRadius:gs.borderRadius,background:gs.background,color:gs.color,font:gs.font,boxSizing:"border-box"});
     document.body.appendChild(c);sheetMorphGhosts.push(c);
     const tg=g.id==="chipUp"?grab:$("rpStandsN"),to=tg&&tg.offsetParent?rect(tg):null;
     const mv=to?`translate(${to.left+to.width/2-r.left-r.width/2}px,${to.top+to.height/2-r.top-r.height/2}px) scale(.6)`:`translateY(${-Math.min(lift,160)}px)`;
@@ -7557,7 +7571,7 @@ appSync();
    it can never bounce back to the old one, then loads it at a fresh address
    and says "Updated" once it is in. */
 (function staying(){
-  const BUILD="2026.11.28·2045";
+  const BUILD="2026.11.28·2236";
   const row=$("updRow"),bT=$("updT"),bS=$("updS"),btn=$("updBtn");
   /* 2026.11.27·1403 reads as 27 Nov · 14:03 */
   const pretty=v=>{const m=/^(\d{4})\.(\d\d)\.(\d\d)·(\d\d)(\d\d)$/.exec(v||"");if(!m)return v;
