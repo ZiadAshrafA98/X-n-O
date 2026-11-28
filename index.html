@@ -1852,6 +1852,27 @@ a.sh-act{text-decoration:none}
 @media (max-width:1079px) and (orientation:portrait) and (min-height:701px),(max-width:1079px) and (min-height:701px){
   .app[data-mode="online"][data-net="live"],.app[data-mode="online"][data-net="lost"]{--bs:min(calc(100vw - 32px),calc(100dvh - 456px),520px)}
 }
+
+/* ---------- between rounds: one button, the rematch, take turns ---------- */
+.app[data-mode="online"][data-result="on"] #newBtn{display:none}
+.res-ask{display:flex;align-items:center;gap:8px;margin:-2px 0 0;font-size:14px;font-weight:500;color:var(--amber);animation:meta .34s var(--out) both}
+.res-ask .orb{width:22px;height:22px}
+#playAgain.accept{background:var(--green);color:#0d0d0d}
+.res-next{display:flex;align-items:center;gap:12px;width:min(100%,300px);padding:10px 14px;border-radius:18px;background:var(--chip);text-align:left;animation:meta .4s var(--out) both}
+.res-next .orb{width:34px;height:34px;flex:none}
+.rn-ring{width:30px;height:30px;flex:none;transform:rotate(-90deg)}
+.rn-ring circle{fill:none;stroke-width:3.4}.rn-ring .bg{stroke:var(--chip-2)}
+.rn-ring .fg{stroke:var(--green);stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:0;animation:rnring linear both}
+@keyframes rnring{to{stroke-dashoffset:1}}
+.rn-t{display:flex;flex-direction:column;min-width:0;flex:1}
+.rn-t b{font-size:14px;font-weight:600}.rn-t span{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rp-turns{display:flex;align-items:center;gap:12px;width:100%;margin:10px 0 0;padding:12px 14px;border:0;border-radius:18px;background:var(--chip);color:inherit;text-align:left}
+.rp-turns-t{display:flex;flex-direction:column;flex:1;min-width:0}
+.rp-turns-t b{font-size:14px;font-weight:600}.rp-turns-t span{font-size:12.5px;color:var(--mute)}
+.rp-sw{position:relative;flex:none;width:44px;height:26px;border-radius:99px;background:var(--chip-2);transition:background-color .25s var(--out)}
+.rp-sw i{position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .35s var(--spring)}
+.rp-turns.on .rp-sw{background:var(--green)}
+.rp-turns.on .rp-sw i{transform:translateX(18px)}
 </style>
 </head>
 <body>
@@ -1896,6 +1917,8 @@ a.sh-act{text-decoration:none}
         <h2 class="res-title" id="resTitle"></h2>
         <p class="res-score" id="resScore"></p>
         <p class="res-rec" id="resRec" hidden></p>
+        <p class="res-ask" id="resAsk" hidden></p>
+        <div class="res-next" id="resNext" hidden></div>
         <div class="res-actions" id="resActions">
           <button class="btn primary big" id="playAgain" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg><span class="lbl" id="playAgainLbl">Play again</span></button>
           <div class="res-row"><button class="btn" id="seeBoard" type="button">See board</button><button class="btn" id="resShare" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>Share</button></div>
@@ -2004,7 +2027,7 @@ a.sh-act{text-decoration:none}
   <div class="foot stag"><button class="btn" id="resetScore" type="button" style="width:100%">Reset score</button></div>
   <div class="upd-row stag" id="updRow" data-s="idle" aria-live="polite">
     <span class="upd-ic" aria-hidden="true"><svg class="i-sync" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.4L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.6 4.4L20 16"/><path d="M20 20.5V16h-4.5"/></svg><svg class="i-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><svg class="i-new" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10.5 5 5 5-5"/><path d="M5 20h14"/></svg></span>
-    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.11.28·1929</span></span>
+    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.11.28·1931</span></span>
     <button class="btn" id="updBtn" type="button">Check</button>
   </div>
 </section>
@@ -2076,6 +2099,7 @@ a.sh-act{text-decoration:none}
   <div class="court" id="rpCourt"></div>
   <div class="rp-label rp-l2"><span>In the stands</span><span id="rpStandsN"></span></div>
   <div class="stands" id="rpStands"></div>
+  <button class="rp-turns" id="rpTurns" type="button" role="switch" aria-checked="false" hidden><span class="rp-turns-t"><b>Take turns</b><span>After each round, the next person in line plays you</span></span><span class="rp-sw" aria-hidden="true"><i></i></span></button>
   <p class="rp-hint" id="rpHint"></p>
   <button class="rp-me" id="rpProfile" type="button"><span class="orb" id="rpMeOrb"></span><span class="rp-me-t"><b id="rpMeName"></b><span>Edit your profile</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
   <button class="btn danger-soft" id="rpLeave" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h3.5A2.5 2.5 0 0 1 20 6.5v11a2.5 2.5 0 0 1-2.5 2.5H14M10 16l-4-4 4-4M6 12h10"/></svg><span class="lbl" id="rpLeaveLbl">Leave room</span></button>
@@ -4041,7 +4065,7 @@ function nextStarter(){return opt.alt==="1"?other(starter):starter}
    anything that throws away a game needs both players to agree. */
 function doNew(src){
   if(!canNew())return;
-  if(mode==="online"){if(!room)return;request("again",null,src);return}
+  if(mode==="online"){if(!room)return;if(inReq&&inReq.kind==="again"){answer(true,src);return}request("again",null,src);return}
   if(mode==="ai")aiSide=other(opt.youAre);
   collapseSrc=src||null;
   newRound(history.length||over?nextStarter():starter);
@@ -4402,6 +4426,8 @@ function setOnlineNames(){
 let role="player",hostId=null,guestId=null,audIds=[];const aud=new Map();const AUD_MAX=12;
 /* watchers can cheer for a player and stand in line to play next; the host keeps both and shares them */
 const cheers=new Map();let line=[];
+/* Take turns (a host setting for parties): after each round the first person in line plays the host next */
+let takeTurns=!!store.get("xo.turns",false),rotT=null,rotAt=0,rotId=null;const ROT_MS=6000;
 /* ---------- names and the room roster ---------- */
 /* Everyone gets a friendly name and a colour from their id, and can rename
    themselves. The host owns the roster (who plays, who watches) and shares
@@ -4470,7 +4496,7 @@ function idOfSide(s){
 function buildRoster(){const names={[myId]:myName};if(partner)names[partner]=pname.get(partner)||"Guest";for(const id of aud.keys())names[id]=pname.get(id)||"Guest";
   const avs={};for(const id of Object.keys(names)){const k=avOf(id);if(k)avs[id]=k}
   const cheer={};for(const [id,p] of cheers)if(aud.has(id)&&(p===myId||p===partner))cheer[id]=p;
-  return{host:myId,guest:partner,aud:[...aud.keys()],names,avs,cheer,line:line.filter(x=>aud.has(x))}}
+  return{host:myId,guest:partner,aud:[...aud.keys()],names,avs,cheer,line:line.filter(x=>aud.has(x)),turns:takeTurns,next:rotAt&&rotId?{id:rotId,at:rotAt}:null}}
 function pushRoom(){if(!isHost)return;roster=buildRoster();audIds=roster.aud;publish({t:"room",...roster})}
 const pushAud=pushRoom;
 function sideOf(id){if(id===(isHost?myId:hostId))return hostMark;if(id===(isHost?partner:guestId))return other(hostMark);return null}
@@ -4710,7 +4736,7 @@ function leave(silent){
   const old=clients;clients=[];
   setTimeout(()=>old.forEach(c=>{try{c.end(true)}catch(e){}}),silent?0:300);
   room=null;partner=null;connOpen=false;me=null;rejected=false;netShown="idle";
-  role="player";hostId=null;guestId=null;audIds=[];aud.clear();cheers.clear();line=[];pname.clear();banned.clear();devOf.clear();roster={host:null,guest:null,aud:[],names:{}};
+  role="player";hostId=null;guestId=null;audIds=[];aud.clear();cheers.clear();line=[];clearTimeout(rotT);rotT=null;rotAt=0;rotId=null;pname.clear();banned.clear();devOf.clear();roster={host:null,guest:null,aud:[],names:{}};
   phase="play";hostMark="X";tossWinner=null;tossId=null;outReq=null;inReq=null;clearTimeout(reqTimer);
   if(!silent){clearSession();setUrlRoom(null);net("")}
 }
@@ -4803,7 +4829,7 @@ function renderNet(){
   const chip=$("chip"),showChip=s==="live"||s==="lost";
   if(showChip&&chip.hidden)setTimeout(()=>dropIn($("chipFriend")),220);
   $("emo").hidden=s!=="live";if(s!=="live")emoClose();
-  renderAud();renderStands(s==="live"||s==="lost");renderCrowd();
+  renderAud();renderStands(s==="live"||s==="lost");rotCheck();renderCrowd();
   chip.hidden=!showChip;
   if(showChip){$("chipMe").className="orb"+(me==="O"?" o":"");$("chipFriend").className="orb friend"+(s==="lost"?" away":"");$("chipCode").textContent=room||""}
   $("meOrb").style.background=myAvBg();setText($("meName"),myName);paintChips();
@@ -5181,7 +5207,7 @@ function tstLayout(){
 }
 function renderRequests(){
   const want=[];
-  if(mode==="online"&&inReq)want.push({key:"in:"+inReq.rid,make:()=>makeToast(inReq,true)});
+  if(mode==="online"&&inReq&&!(inReq.kind==="again"&&over&&waveShown))want.push({key:"in:"+inReq.rid,make:()=>makeToast(inReq,true)});
   if(mode==="online"&&outReq)want.push({key:"out:"+outReq.rid,make:()=>makeToast(outReq,false)});
   let changed=false;
   tItems=tItems.filter(t=>{
@@ -5198,9 +5224,10 @@ function renderRequests(){
   const asking=mode==="online"&&!!inReq;
   document.querySelector(".glow").classList.toggle("asking",asking);
   app.toggleAttribute("data-asking",asking);
-  const pa=$("playAgain"),waiting=mode==="online"&&outReq&&outReq.kind==="again";
-  pa.classList.toggle("waiting",!!waiting);pa.disabled=!!waiting;
-  const t=waiting?"Waiting for friend…":"Play again";if($("playAgainLbl").textContent!==t)$("playAgainLbl").textContent=t;
+  const pa=$("playAgain"),waiting=mode==="online"&&outReq&&outReq.kind==="again",asked=mode==="online"&&inReq&&inReq.kind==="again"&&over;
+  pa.classList.toggle("waiting",!!waiting);pa.disabled=!!waiting;pa.classList.toggle("accept",!!asked);
+  {const ra=$("resAsk");ra.hidden=!asked;if(asked){const pid=role==="aud"?null:partner;ra.innerHTML=`${pid?`<span class="orb" style="background:${orbBg(pid)}"></span>`:""}${esc(nameOf(pid)||"Your friend")} asked for a rematch`}}
+  const t=waiting?"Waiting for friend…":asked?"Accept the rematch":"Play again";if($("playAgainLbl").textContent!==t)$("playAgainLbl").textContent=t;
 }
 /* the whole frame is the hover target, with a containment test, so the list
    does not slide out from under the pointer and close itself */
@@ -5299,7 +5326,8 @@ function takeRoster(m,from){
   const names={};if(m.names&&typeof m.names==="object")for(const k of Object.keys(m.names))if(typeof m.names[k]==="string")names[k]=cleanName(m.names[k]);
   const avs={};if(m.avs&&typeof m.avs==="object")for(const k of Object.keys(m.avs)){const a=cleanAv(m.avs[k]);if(a)avs[k]=a}
   const cheer={};if(m.cheer&&typeof m.cheer==="object")for(const k of Object.keys(m.cheer))if(typeof m.cheer[k]==="string")cheer[k]=m.cheer[k];
-  roster={host:from,guest:typeof m.guest==="string"?m.guest:null,aud:ids(m.aud),names,avs,cheer,line:ids(m.line)};
+  const nx=m.next&&typeof m.next==="object"&&typeof m.next.id==="string"&&Number.isFinite(m.next.at)?{id:m.next.id,at:Math.min(m.next.at,Date.now()+ROT_MS)}:null;
+  roster={host:from,guest:typeof m.guest==="string"?m.guest:null,aud:ids(m.aud),names,avs,cheer,line:ids(m.line),turns:!!m.turns,next:nx};
   audIds=roster.aud;if(role==="aud")guestId=roster.guest;
 }
 function applyRoom(m){
@@ -5433,6 +5461,7 @@ function renderRoomPanel(force){
   $("rpLinkLbl").textContent=canShare?"Share link":"Copy link";
   $("rpPhase").textContent=phase==="play"?"Playing":phase==="toss"?"Coin toss":"Getting ready";
   $("rpStandsN").textContent=`${people.length} / ${AUD_MAX}`;
+  {const tb=$("rpTurns");tb.hidden=!isHost;tb.setAttribute("aria-checked",takeTurns?"true":"false");tb.classList.toggle("on",takeTurns)}
   $("rpHint").textContent=isHost?(people.length?"Tap a seat for options, or drag someone to another seat.":"Share the link or QR. Anyone who joins after your opponent sits in the stands."):"";
   if(key===panelKey&&!force)return;panelKey=key;
   const before={court:[...$("rpCourt").querySelectorAll(".seatc")].map(e=>e.dataset.id||""),stands:[...$("rpStands").querySelectorAll(".seatc")].map(e=>e.dataset.id||"")};
@@ -5605,7 +5634,30 @@ function toggleLine(){
 }
 $("cheerBox").addEventListener("click",e=>{const b=e.target.closest("button[data-s]");if(b)cheerFor(b.dataset.s)});
 $("lineBtn").addEventListener("click",toggleLine);
+$("rpTurns").addEventListener("click",()=>setTakeTurns(!takeTurns));
+/* the host hands the seat on a few seconds after a round ends, when someone is in line */
+function rotCheck(){
+  if(!isHost||!room)return;
+  const want=takeTurns&&over&&phase==="play"&&connOpen&&lineIds().length>0;
+  if(want&&!rotT){
+    rotId=lineIds()[0];rotAt=Date.now()+ROT_MS;pushRoom();
+    rotT=setTimeout(()=>{rotT=null;const id=rotId;rotAt=0;rotId=null;
+      if(takeTurns&&over&&aud.has(id)){toast(`${nameOf(id)} plays you next`,"friend");makeOpponent(id,false)}else{pushRoom();render()}},ROT_MS);
+  }else if(!want&&rotT){clearTimeout(rotT);rotT=null;rotAt=0;rotId=null;pushRoom()}
+}
+function setTakeTurns(v){if(!isHost)return;takeTurns=!!v;store.set("xo.turns",takeTurns);pushRoom();render()}
+function nextUp(){return isHost?(rotAt&&rotId?{id:rotId,at:rotAt}:null):roster.next||null}
+function renderNext(){
+  const el=$("resNext");if(!el)return;
+  const n=mode==="online"&&room&&over?nextUp():null;
+  if(!n){if(!el.hidden){el.hidden=true;el.dataset.k=""}return}
+  const left=Math.max(0,n.at-Date.now()),k=n.id+"|"+n.at;
+  if(el.dataset.k===k)return;el.dataset.k=k;el.hidden=false;
+  const who=n.id===myId?"You play next":role==="aud"||isHost?`${esc(nameOf(n.id))} plays ${isHost?"you":"the host"} next`:`${esc(nameOf(n.id))} takes your seat next`;
+  el.innerHTML=`<svg class="rn-ring" viewBox="0 0 30 30" aria-hidden="true"><circle class="bg" cx="15" cy="15" r="12"/><circle class="fg" cx="15" cy="15" r="12" pathLength="1" style="animation-duration:${left}ms"/></svg><span class="orb" style="background:${orbBg(n.id)}"></span><span class="rn-t"><b>Take turns</b><span>${who}</span></span>`;
+}
 function renderCrowd(){
+  renderNext();
   const live=mode==="online"&&!!room&&(netShown==="live"||netShown==="lost"),watching=live&&role==="aud";
   const cb=$("cheerBox"),lb=$("lineBtn"),cr=$("crowd");
   cb.hidden=!watching;lb.hidden=!watching;
@@ -6279,7 +6331,7 @@ function fillResult(){
   $("resScore").innerHTML=`${gaveUp?`${isYou(gaveUp)?"You":mode==="ai"&&gaveUp===aiSide?"Computer":mode==="online"||hasName(gaveUp)?esc(names[gaveUp]):gaveUp} resigned · `:""}${esc(names[L])} <b>${score[L]}</b> : <b>${score[R]}</b> ${esc(names[R])}`;
 }
 function showResult(show){
-  waveShown=show;
+  waveShown=show;app.dataset.result=show?"on":"off";if(mode==="online")try{renderRequests()}catch(e){}
   if(show)fillResult();
   if(!show)setTimeout(()=>{collapseSrc=null},0);
   if(wave){
@@ -7182,7 +7234,7 @@ appSync();
    it can never bounce back to the old one, then loads it at a fresh address
    and says "Updated" once it is in. */
 (function staying(){
-  const BUILD="2026.11.28·1929";
+  const BUILD="2026.11.28·1931";
   const row=$("updRow"),bT=$("updT"),bS=$("updS"),btn=$("updBtn");
   /* 2026.11.27·1403 reads as 27 Nov · 14:03 */
   const pretty=v=>{const m=/^(\d{4})\.(\d\d)\.(\d\d)·(\d\d)(\d\d)$/.exec(v||"");if(!m)return v;
