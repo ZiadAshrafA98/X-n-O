@@ -1806,6 +1806,52 @@ a.sh-act{text-decoration:none}
 @media (max-width:1079px) and (min-height:701px){
   .app:is([data-mode="ai"],[data-mode="local"]){--bs:min(calc(100vw - 32px),calc(100dvh - 422px),520px)}
 }
+
+/* ---------- online, mid-round: React, Offer draw, Resign under the board ---------- */
+.app[data-mode="online"][data-round="on"] #newBtn{display:none}
+.app[data-mode="online"][data-round="on"] .actions .rb-lbl.ol{display:inline}
+.app[data-mode="online"][data-round="on"] #emo{order:1}
+.app[data-mode="online"][data-round="on"] #drawBtn{order:2}
+.app[data-mode="online"][data-round="on"] #resignBtn{order:3}
+.app[data-mode="online"][data-round="on"] #btnSettings{order:4}
+.app[data-mode="online"][data-round="on"] #drawBtn,.app[data-mode="online"][data-round="on"] #resignBtn{width:auto;padding:0 18px;gap:8px}
+@media (max-width:1079px) and (orientation:portrait),(max-width:1079px) and (min-height:541px){
+  .app[data-mode="online"][data-round="on"] .actions{flex-wrap:wrap;row-gap:10px}
+  .app[data-mode="online"][data-round="on"] #drawBtn,.app[data-mode="online"][data-round="on"] #resignBtn{flex:1 1 0;min-width:0;padding:0 12px}
+}
+
+/* ---------- the crowd: watchers cheer and line up; players see it ---------- */
+.cheer{display:flex;gap:8px}
+.cheer-b{gap:7px;padding:0 18px;font-weight:600;transition:background-color .25s var(--out),color .25s var(--out),scale .16s var(--out)}
+.cheer-b .ch-h{display:inline-block;transition:transform .35s var(--spring)}
+.cheer-b.on .ch-h{transform:scale(1.2)}
+.cheer-b.X.on{background:var(--x);color:#101011}
+.cheer-b.O.on{background:var(--o);color:#101011}
+#lineBtn{gap:8px;padding:0 18px;transition:background-color .25s var(--out),color .25s var(--out)}
+#lineBtn svg{width:17px;height:17px;transition:transform .35s var(--spring)}
+#lineBtn.inline{background:color-mix(in srgb,var(--green) 16%,transparent);color:var(--green);font-weight:600}
+#lineBtn.inline svg{transform:rotate(45deg)}
+.crowd{display:none;align-items:center;gap:10px;height:48px;padding:0 14px;border-radius:18px;background:var(--chip);color:var(--mute);font-size:12.5px;min-width:0}
+.crowd svg{width:16px;height:16px;flex:none}
+.crowd-orbs{display:flex;flex:none}
+.crowd-orbs .orb{width:26px;height:26px;box-shadow:0 0 0 2px var(--bg)}
+.crowd-orbs .orb+.orb{margin-left:-8px}
+.crowd-t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.crowd-t b{font-weight:700}.crowd-t b.X{color:var(--x)}.crowd-t b.O{color:var(--o)}
+.crowd-t.swap{animation:meta .34s var(--out) both}
+@media (max-width:1079px) and (orientation:portrait),(max-width:1079px) and (min-height:541px){
+  .app[data-mode="online"] .crowd:not([hidden]){display:flex;order:9;flex:1 1 100%}
+  .app[data-mode="online"][data-role="aud"] .actions{flex-wrap:wrap;row-gap:10px}
+  .app[data-mode="online"][data-role="aud"] .cheer{order:1;flex:1 1 100%}
+  .app[data-mode="online"][data-role="aud"] .cheer-b{flex:1 1 0;height:48px}
+  .app[data-mode="online"][data-role="aud"] #emo{order:2}
+  .app[data-mode="online"][data-role="aud"] #lineBtn{order:3;flex:1 1 0;height:48px;min-width:0}
+  .app[data-mode="online"][data-role="aud"] #emoBtn{width:48px;height:48px}
+  .app[data-mode="online"][data-net="live"],.app[data-mode="online"][data-net="lost"]{--bs:min(calc(100vw - 32px),calc(100dvh - 410px),520px)}
+}
+@media (max-width:1079px) and (orientation:portrait) and (min-height:701px),(max-width:1079px) and (min-height:701px){
+  .app[data-mode="online"][data-net="live"],.app[data-mode="online"][data-net="lost"]{--bs:min(calc(100vw - 32px),calc(100dvh - 456px),520px)}
+}
 </style>
 </head>
 <body>
@@ -1876,8 +1922,8 @@ a.sh-act{text-decoration:none}
       </div>
       <button class="btn primary big" id="newBtn" type="button" aria-label="New round" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg><span class="nb-lbl">New round</span></button>
       <button class="btn round" id="shareBtn" type="button" aria-label="Share your record" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg><span class="rb-lbl">Share</span></button>
-      <button class="btn round" id="resignBtn" type="button" aria-label="Resign" title="Resign" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4.5c4-2 7 2 14 0v9c-7 2-10-2-14 0"/></svg></button>
-      <button class="btn round" id="drawBtn" type="button" aria-label="Offer a draw" title="Offer a draw" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9.5h12M6 14.5h12"/></svg></button>
+      <button class="btn round" id="resignBtn" type="button" aria-label="Resign" title="Resign" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4.5c4-2 7 2 14 0v9c-7 2-10-2-14 0"/></svg><span class="rb-lbl ol">Resign</span></button>
+      <button class="btn round" id="drawBtn" type="button" aria-label="Offer a draw" title="Offer a draw" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9.5h12M6 14.5h12"/></svg><span class="rb-lbl ol">Offer draw</span></button>
       <button class="btn round" id="undoBtn" type="button" aria-label="Undo" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
       <div class="emo" id="emo" hidden>
         <button class="btn round" id="emoBtn" type="button" aria-label="Send a reaction" aria-haspopup="true" aria-expanded="false" aria-controls="emoTray"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0M9 9.5h.01M15 9.5h.01"/></svg></button>
@@ -1885,7 +1931,10 @@ a.sh-act{text-decoration:none}
           <button type="button" role="menuitem" data-e="laugh" aria-label="Laugh">😂</button><button type="button" role="menuitem" data-e="angry" aria-label="Angry">😠</button><button type="button" role="menuitem" data-e="sad" aria-label="Sad">😢</button><button type="button" role="menuitem" data-e="wow" aria-label="Astonished">😮</button><button type="button" role="menuitem" data-e="down" aria-label="Thumbs down">👎</button>
         </div>
       </div>
+      <div class="cheer" id="cheerBox" role="group" aria-label="Cheer for a player" hidden><button class="btn cheer-b X" type="button" data-s="X" aria-pressed="false"><span class="ch-h" aria-hidden="true">♡</span><span>Cheer X</span></button><button class="btn cheer-b O" type="button" data-s="O" aria-pressed="false"><span class="ch-h" aria-hidden="true">♡</span><span>Cheer O</span></button></div>
+      <button class="btn" id="lineBtn" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="lbl">Ask to play next</span></button>
       <button class="btn round" id="btnSettings" type="button" aria-label="Game settings" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9M19 6h1M4 12h3M13 12h7M4 18h11M21 18h-1"/><circle cx="16" cy="6" r="2.5"/><circle cx="10" cy="12" r="2.5"/><circle cx="18" cy="18" r="2.5"/></svg><span class="rb-lbl">Settings</span></button>
+      <div class="crowd" id="crowd" hidden aria-live="polite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span class="crowd-orbs" id="crowdOrbs"></span><span class="crowd-t" id="crowdT"></span></div>
       <div class="chip" id="chip" hidden>
         <button class="chip-open" id="chipOpen" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Room: people, invite and QR">
           <span class="orbs"><span class="orb" id="chipMe"></span><span class="orb friend" id="chipFriend"></span></span>
@@ -1955,7 +2004,7 @@ a.sh-act{text-decoration:none}
   <div class="foot stag"><button class="btn" id="resetScore" type="button" style="width:100%">Reset score</button></div>
   <div class="upd-row stag" id="updRow" data-s="idle" aria-live="polite">
     <span class="upd-ic" aria-hidden="true"><svg class="i-sync" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.4L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.6 4.4L20 16"/><path d="M20 20.5V16h-4.5"/></svg><svg class="i-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><svg class="i-new" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10.5 5 5 5-5"/><path d="M5 20h14"/></svg></span>
-    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.11.28·1920</span></span>
+    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.11.28·1929</span></span>
     <button class="btn" id="updBtn" type="button">Check</button>
   </div>
 </section>
@@ -3900,8 +3949,13 @@ function renderNow(){
   app.dataset.phase=mode==="online"&&room?phase:"play";
   renderBoard();renderPlayers();renderNet();renderStatus();renderLobby();renderRequests();renderPick();renderRoomPanel();pulseSync();if(typeof appSync==="function")try{appSync()}catch(e){}
   $("undoBtn").disabled=!canUndo();
-  $("drawBtn").hidden=!canDraw();
-  $("resignBtn").hidden=!canResign();
+  /* online, mid-round, a player always has the same three things under the
+     board (React, Offer draw, Resign): the two that are not allowed yet wait
+     greyed out in their place, so nothing jumps in later */
+  const roundOn=mode==="online"&&!!room&&role!=="aud"&&phase==="play"&&!over&&connOpen;
+  app.dataset.round=roundOn?"on":"off";
+  $("drawBtn").hidden=!(canDraw()||roundOn);$("drawBtn").disabled=!canDraw();
+  $("resignBtn").hidden=!(canResign()||roundOn);$("resignBtn").disabled=!canResign();
   $("newBtn").disabled=!canNew();
   /* buttons still sliding into place carry the same state */
   flyers.forEach((f,k)=>{if("disabled" in f.g)f.g.disabled=k.disabled});
@@ -4346,6 +4400,8 @@ function setOnlineNames(){
    audience: they see every move live, can react, and can't play. The host
    keeps the list of who is watching and shares it with the room. */
 let role="player",hostId=null,guestId=null,audIds=[];const aud=new Map();const AUD_MAX=12;
+/* watchers can cheer for a player and stand in line to play next; the host keeps both and shares them */
+const cheers=new Map();let line=[];
 /* ---------- names and the room roster ---------- */
 /* Everyone gets a friendly name and a colour from their id, and can rename
    themselves. The host owns the roster (who plays, who watches) and shares
@@ -4413,7 +4469,8 @@ function idOfSide(s){
 }
 function buildRoster(){const names={[myId]:myName};if(partner)names[partner]=pname.get(partner)||"Guest";for(const id of aud.keys())names[id]=pname.get(id)||"Guest";
   const avs={};for(const id of Object.keys(names)){const k=avOf(id);if(k)avs[id]=k}
-  return{host:myId,guest:partner,aud:[...aud.keys()],names,avs}}
+  const cheer={};for(const [id,p] of cheers)if(aud.has(id)&&(p===myId||p===partner))cheer[id]=p;
+  return{host:myId,guest:partner,aud:[...aud.keys()],names,avs,cheer,line:line.filter(x=>aud.has(x))}}
 function pushRoom(){if(!isHost)return;roster=buildRoster();audIds=roster.aud;publish({t:"room",...roster})}
 const pushAud=pushRoom;
 function sideOf(id){if(id===(isHost?myId:hostId))return hostMark;if(id===(isHost?partner:guestId))return other(hostMark);return null}
@@ -4597,7 +4654,9 @@ function onMessage(m){
   }
   if(isHost&&aud.has(m.from)){
     aud.set(m.from,Date.now());
-    if(m.t==="bye"){aud.delete(m.from);audIds=[...aud.keys()];pushRoom();render()}
+    if(m.t==="bye"){aud.delete(m.from);cheers.delete(m.from);line=line.filter(x=>x!==m.from);audIds=[...aud.keys()];pushRoom();render()}
+    else if(m.t==="cheer"){const p=typeof m.p==="string"?m.p:null;if(p&&(p===myId||p===partner))cheers.set(m.from,p);else cheers.delete(m.from);pushRoom();render()}
+    else if(m.t==="line"){line=line.filter(x=>x!==m.from);if(m.in)line.push(m.from);pushRoom();render()}
     else if(m.t==="emote"&&EMO[m.e])receiveEmote(m.e,m.from,true);
     else if(m.t==="name"){pname.set(m.from,cleanName(m.n)||"Guest");if("av" in m)pav.set(m.from,cleanAv(m.av));pushRoom();render()}
     return;
@@ -4651,7 +4710,7 @@ function leave(silent){
   const old=clients;clients=[];
   setTimeout(()=>old.forEach(c=>{try{c.end(true)}catch(e){}}),silent?0:300);
   room=null;partner=null;connOpen=false;me=null;rejected=false;netShown="idle";
-  role="player";hostId=null;guestId=null;audIds=[];aud.clear();pname.clear();banned.clear();devOf.clear();roster={host:null,guest:null,aud:[],names:{}};
+  role="player";hostId=null;guestId=null;audIds=[];aud.clear();cheers.clear();line=[];pname.clear();banned.clear();devOf.clear();roster={host:null,guest:null,aud:[],names:{}};
   phase="play";hostMark="X";tossWinner=null;tossId=null;outReq=null;inReq=null;clearTimeout(reqTimer);
   if(!silent){clearSession();setUrlRoom(null);net("")}
 }
@@ -4687,7 +4746,7 @@ function renderNet(){
     netShown=connOpen?"live":"lost";app.dataset.net=netShown;
     const chip=$("chip");if(chip.hidden)setTimeout(()=>dropIn($("chipFriend")),220);
     chip.hidden=false;$("chipMe").className="orb"+(hostMark==="O"?" o":"");$("chipFriend").className="orb"+(hostMark==="O"?"":" o")+(connOpen?"":" away");
-    $("chipCode").textContent=room||"";$("emo").hidden=!connOpen;renderAud();renderStands(true);paintChips();return;
+    $("chipCode").textContent=room||"";$("emo").hidden=!connOpen;renderAud();renderStands(true);paintChips();renderCrowd();return;
   }
   const st=netState();
   if(st==="live"&&(netShown==="idle"||netShown==="host-wait"||netShown==="guest-wait"||netShown==="full")){
@@ -4744,7 +4803,7 @@ function renderNet(){
   const chip=$("chip"),showChip=s==="live"||s==="lost";
   if(showChip&&chip.hidden)setTimeout(()=>dropIn($("chipFriend")),220);
   $("emo").hidden=s!=="live";if(s!=="live")emoClose();
-  renderAud();renderStands(s==="live"||s==="lost");
+  renderAud();renderStands(s==="live"||s==="lost");renderCrowd();
   chip.hidden=!showChip;
   if(showChip){$("chipMe").className="orb"+(me==="O"?" o":"");$("chipFriend").className="orb friend"+(s==="lost"?" away":"");$("chipCode").textContent=room||""}
   $("meOrb").style.background=myAvBg();setText($("meName"),myName);paintChips();
@@ -5239,7 +5298,8 @@ function takeRoster(m,from){
   const ids=a=>Array.isArray(a)?a.filter(x=>typeof x==="string").slice(0,AUD_MAX):[];
   const names={};if(m.names&&typeof m.names==="object")for(const k of Object.keys(m.names))if(typeof m.names[k]==="string")names[k]=cleanName(m.names[k]);
   const avs={};if(m.avs&&typeof m.avs==="object")for(const k of Object.keys(m.avs)){const a=cleanAv(m.avs[k]);if(a)avs[k]=a}
-  roster={host:from,guest:typeof m.guest==="string"?m.guest:null,aud:ids(m.aud),names,avs};
+  const cheer={};if(m.cheer&&typeof m.cheer==="object")for(const k of Object.keys(m.cheer))if(typeof m.cheer[k]==="string")cheer[k]=m.cheer[k];
+  roster={host:from,guest:typeof m.guest==="string"?m.guest:null,aud:ids(m.aud),names,avs,cheer,line:ids(m.line)};
   audIds=roster.aud;if(role==="aud")guestId=roster.guest;
 }
 function applyRoom(m){
@@ -5258,11 +5318,11 @@ function resetToLobby(){phase="lobby";hostMark="X";tossWinner=null;tossId=null;m
 /* a spectator takes the board; the old opponent (if still here) goes to the stands */
 function makeOpponent(id,dropOld){
   if(!isHost||!aud.has(id))return;
-  const old=partner;aud.delete(id);if(old&&old!==id&&!dropOld)aud.set(old,Date.now());
+  const old=partner;aud.delete(id);cheers.delete(id);line=line.filter(x=>x!==id);if(old&&old!==id&&!dropOld)aud.set(old,Date.now());
   partner=id;partnerSeen=Date.now();connOpen=true;netShown="live";resetToLobby();
   pushRoom();pushState();toast(`${nameOf(id)} is your opponent`,"friend");render();
 }
-function fillSeat(){const next=[...aud.keys()][0];if(next)makeOpponent(next,true)}
+function fillSeat(){const next=line.find(x=>aud.has(x))||[...aud.keys()][0];if(next)makeOpponent(next,true)}
 function toStands(id){
   if(!isHost||id!==partner)return;
   aud.set(id,Date.now());partner=null;connOpen=false;resetToLobby();pushRoom();pushState();toast(`${nameOf(id)} moved to the stands`);render();
@@ -5367,7 +5427,7 @@ function renderRoomPanel(force){
   const hId=isHost?myId:(role==="aud"?hostId:partner),gId=isHost?partner:(role==="aud"?guestId:myId);
   const people=isHost?[...aud.keys()]:roster.aud;
   const marks2=phase==="play"?[hostMark,other(hostMark)]:[null,null];
-  const key=[hId,gId,people.join(","),people.map(nameOf).join(","),people.map(avOf).join(","),nameOf(hId),nameOf(gId),avOf(hId),avOf(gId),marks2.join(""),isHost,phase].join("|");
+  const key=[lineIds().join(","),hId,gId,people.join(","),people.map(nameOf).join(","),people.map(avOf).join(","),nameOf(hId),nameOf(gId),avOf(hId),avOf(gId),marks2.join(""),isHost,phase].join("|");
   $("rpMeOrb").style.background=orbBg(myId);$("rpMeName").textContent=myName;
   $("rpCode").textContent=room||"";
   $("rpLinkLbl").textContent=canShare?"Share link":"Copy link";
@@ -5379,7 +5439,8 @@ function renderRoomPanel(force){
   $("rpCourt").innerHTML=seatHTML(hId,{big:1,tag:hId===myId?"You · host":"Host",mark:marks2[0]})+'<span class="vsx">VS</span>'+seatHTML(gId,{big:1,tag:gId===myId?"You":"",mark:marks2[1],label:"Open seat"});
   /* whole rows of seats: one more empty seat than people, rounded up to the row */
   const cols=narrowMQ.matches?3:4,slots=Math.min(AUD_MAX,Math.max(cols,Math.ceil((people.length+1)/cols)*cols));
-  let h=people.map((id,i)=>seatHTML(id,{tag:id===myId?"You":"",i})).join("");
+  const ln=lineIds();
+  let h=people.map((id,i)=>{const p=ln.indexOf(id),t=[id===myId?"You":"",p===0?"Next up":p>0?"#"+(p+1)+" in line":""].filter(Boolean).join(" · ");return seatHTML(id,{tag:t,i})}).join("");
   for(let i=people.length;i<slots;i++)h+=seatHTML(null,{label:"Empty"});
   $("rpStands").innerHTML=h;
   /* a seat whose person is the same as before stays still: only the seats
@@ -5525,6 +5586,53 @@ const BL_POS=(()=>{
   const mid=a=>a.slice().sort((p,q)=>Math.abs(p.x-C)-Math.abs(q.x-C));
   return[...mid(front),...mid(back)].map(p=>({x:p.x,y:p.y-6*((p.x-C)/C)**2}));
 })();
+/* ---------- the crowd: cheering, the line to play next ---------- */
+function lineIds(){return isHost?line.filter(x=>aud.has(x)):(roster.line||[]).slice()}
+function cheerOf(id){return isHost?cheers.get(id)||null:(roster.cheer||{})[id]||null}
+function playerOfMark(s){const h=isHost?myId:(role==="aud"?hostId:partner),g=isHost?partner:(role==="aud"?guestId:myId);return s===hostMark?h:g}
+function markOfPlayer(id){return id===playerOfMark("X")?"X":id===playerOfMark("O")?"O":null}
+function cheerFor(s){
+  if(role!=="aud"||!connOpen)return;
+  const p=playerOfMark(s),now=cheerOf(myId)===p?null:p;
+  roster.cheer=roster.cheer||{};if(now)roster.cheer[myId]=now;else delete roster.cheer[myId];
+  publish({t:"cheer",p:now});buzz(8);render();
+}
+function toggleLine(){
+  if(role!=="aud"||!connOpen)return;
+  const inl=lineIds().includes(myId);
+  roster.line=(roster.line||[]).filter(x=>x!==myId);if(!inl)roster.line.push(myId);
+  publish({t:"line",in:!inl});buzz(8);if(!inl)toast("You're in line to play next","friend");render();
+}
+$("cheerBox").addEventListener("click",e=>{const b=e.target.closest("button[data-s]");if(b)cheerFor(b.dataset.s)});
+$("lineBtn").addEventListener("click",toggleLine);
+function renderCrowd(){
+  const live=mode==="online"&&!!room&&(netShown==="live"||netShown==="lost"),watching=live&&role==="aud";
+  const cb=$("cheerBox"),lb=$("lineBtn"),cr=$("crowd");
+  cb.hidden=!watching;lb.hidden=!watching;
+  if(watching){
+    const mine=cheerOf(myId);
+    cb.querySelectorAll("button[data-s]").forEach(b=>{const on=!!mine&&mine===playerOfMark(b.dataset.s);b.classList.toggle("on",on);b.setAttribute("aria-pressed",on?"true":"false");
+      b.querySelector(".ch-h").textContent=on?"♥":"♡";b.disabled=!connOpen});
+    const ln=lineIds(),p=ln.indexOf(myId);
+    lb.classList.toggle("inline",p>=0);lb.disabled=!connOpen;
+    setText(lb.querySelector(".lbl"),p<0?"Ask to play next":p===0?"You're next · leave the line":`#${p+1} in line · leave the line`);
+  }
+  /* the players see who is watching, who they cheer for, and who is next */
+  const people=isHost?[...aud.keys()]:(roster.aud||[]).slice();
+  const show=live&&role!=="aud"&&people.length>0;cr.hidden=!show;
+  if(!show)return;
+  const orbs=$("crowdOrbs"),want=people.slice(0,3);
+  if(orbs.dataset.ids!==want.join(",")){orbs.dataset.ids=want.join(",");orbs.innerHTML=want.map(id=>`<span class="orb" style="background:${orbBg(id)}"></span>`).join("")}
+  const by={X:[],O:[]};people.forEach(id=>{const m=markOfPlayer(cheerOf(id));if(m)by[m].push(id)});
+  const ln=lineIds();let t;
+  const one=(ids,m)=>`${esc(nameOf(ids[0]))} is cheering for <b class="${m}">${m}</b>`;
+  if(by.X.length+by.O.length===1){const m=by.X.length?"X":"O";t=one(by[m],m)}
+  else if(by.X.length||by.O.length)t=["X","O"].filter(m=>by[m].length).map(m=>`${by[m].length} for <b class="${m}">${m}</b>`).join(" · ")+" in the stands";
+  else if(ln.length)t=`${esc(nameOf(ln[0]))} is next in line`;
+  else t=people.length===1?`${esc(nameOf(people[0]))} is watching`:`${people.length} watching`;
+  if(ln.length&&(by.X.length||by.O.length))t+=` · ${esc(nameOf(ln[0]))} is next`;
+  const el=$("crowdT");if(el.innerHTML!==t){el.innerHTML=t;if(!still){el.classList.remove("swap");void el.offsetWidth;el.classList.add("swap")}}
+}
 function renderStands(show){
   const b=$("bleachers");
   app.toggleAttribute("data-stands",!!show);
@@ -7074,7 +7182,7 @@ appSync();
    it can never bounce back to the old one, then loads it at a fresh address
    and says "Updated" once it is in. */
 (function staying(){
-  const BUILD="2026.11.28·1920";
+  const BUILD="2026.11.28·1929";
   const row=$("updRow"),bT=$("updT"),bS=$("updS"),btn=$("updBtn");
   /* 2026.11.27·1403 reads as 27 Nov · 14:03 */
   const pretty=v=>{const m=/^(\d{4})\.(\d\d)\.(\d\d)·(\d\d)(\d\d)$/.exec(v||"");if(!m)return v;
