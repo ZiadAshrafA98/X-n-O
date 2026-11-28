@@ -1994,6 +1994,42 @@ a.sh-act{text-decoration:none}
 @media (max-width:1079px) and (orientation:portrait),(max-width:1079px) and (min-height:541px){
   .dock:has(.card.room[data-view="open"]),.dock:has(.card.room[data-view="qr"]){max-height:calc(100dvh - 120px)}
 }
+
+/* ---------- the waiting room and its QR: one fixed height, nothing scrolls ---------- */
+@media (max-width:1079px) and (orientation:portrait),(max-width:1079px) and (min-height:541px){
+  .card.room[data-view="open"],.card.room[data-view="qr"]{--rch:min(600px,calc(100dvh - 186px));height:var(--rch);box-sizing:border-box;overflow:hidden}
+  .dock:has(.card.room[data-view="open"]),.dock:has(.card.room[data-view="qr"]){overflow:hidden}
+  .card.room[data-view="open"]{gap:14px;padding:22px 18px 18px}
+  .card.room[data-view="open"] .card-title{font-size:22px}
+  .card.room[data-view="open"] .seats{gap:22px;padding:0}
+  .card.room[data-view="open"] #meOrb,.card.room[data-view="open"] #seat{width:76px;height:76px}
+  .card.room[data-view="open"] .seat-name{font-size:13px}
+  .card.room[data-view="open"] #inviteBtn{height:52px;font-size:15.5px}
+  .card.room[data-view="open"] .rc-hint{margin:-4px 10px 0;font-size:12.5px}
+  .card.room[data-view="open"] .rw{padding:9px 12px}
+  .card.room[data-view="open"] .rw-ic{width:34px;height:34px}
+  .card.room[data-view="open"] #leaveRoom{margin-top:auto;height:48px;flex:none}
+  /* the QR view fills the same height: title on top, the code in the middle */
+  .card.room[data-view="qr"]{padding:14px 18px 22px;gap:10px;justify-content:flex-start}
+  .card.room[data-view="qr"] .qr-wrap{flex:1;justify-content:center;gap:16px}
+  .rc-back{position:relative;align-self:flex-start;height:40px;padding:0 16px 0 10px;gap:4px;border-radius:999px;font-size:15px;font-weight:500;background:var(--chip)}
+  .rc-back svg{width:20px;height:20px}
+  .rc-qrv h3{margin:8px 0 0}
+}
+/* shorter phones: everything a little smaller, still no scrolling */
+@media (max-width:1079px) and (max-height:760px) and (orientation:portrait),(max-width:1079px) and (max-height:760px) and (min-height:541px){
+  .card.room[data-view="open"],.card.room[data-view="qr"]{--rch:calc(100dvh - 150px)}
+  .card.room[data-view="open"]{gap:10px;padding:16px 16px 14px}
+  .card.room[data-view="open"] .card-title{font-size:20px}
+  .card.room[data-view="open"] #meOrb,.card.room[data-view="open"] #seat{width:58px;height:58px}
+  .card.room[data-view="open"] #inviteBtn{height:46px}
+  .card.room[data-view="open"] .rc-hint{display:none}
+  .card.room[data-view="open"] .rw{padding:6px 10px}
+  .card.room[data-view="open"] .rw-ic{width:30px;height:30px}
+  .card.room[data-view="open"] #leaveRoom{height:44px}
+  .card.room[data-view="qr"] .qr{width:min(200px,52vw);height:min(200px,52vw);padding:12px}
+  .rc-qrv h3{font-size:20px}
+}
 </style>
 </head>
 <body>
@@ -2155,7 +2191,7 @@ a.sh-act{text-decoration:none}
   <div class="foot stag"><button class="btn" id="resetScore" type="button" style="width:100%">Reset score</button></div>
   <div class="upd-row stag" id="updRow" data-s="idle" aria-live="polite">
     <span class="upd-ic" aria-hidden="true"><svg class="i-sync" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.4L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.6 4.4L20 16"/><path d="M20 20.5V16h-4.5"/></svg><svg class="i-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><svg class="i-new" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10.5 5 5 5-5"/><path d="M5 20h14"/></svg></span>
-    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.11.28·1959</span></span>
+    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.11.28·2008</span></span>
     <button class="btn" id="updBtn" type="button">Check</button>
   </div>
 </section>
@@ -5009,8 +5045,13 @@ function setView(card,v){
   if(card._vs){card._vnext=v;return}
   if(still||!onScreen(card)){card.dataset.view=v;return}
   card._vs=true;card._vnext=null;
+  /* between the waiting room and its big QR the sheet keeps its height: the views slide sideways */
+  const from=card.dataset.view||"",slide=(from==="open"&&v==="qr")||(from==="qr"&&v==="open"),dir=v==="qr"?1:-1;
   const kids=viewParts(card);
-  const outs=kids.map(k=>k.animate(VIS_OUT,{duration:180,easing:"cubic-bezier(.4,0,1,1)",fill:"forwards"}));
+  const outs=kids.map(k=>k.animate(slide?[{opacity:1,transform:"none"},{opacity:0,transform:`translateX(${-dir*48}px)`}]:VIS_OUT,{duration:slide?200:180,easing:"cubic-bezier(.4,0,1,1)",fill:"forwards"}));
+  if(slide){setTimeout(()=>{card.dataset.view=v;outs.forEach(a=>a.cancel());
+    viewParts(card).forEach((el,i)=>el.animate([{opacity:0,transform:`translateX(${dir*56}px)`},{opacity:1,transform:"none"}],{duration:460,delay:i*28,easing:"cubic-bezier(.22,1,.36,1)",fill:"backwards"}));
+    card._vs=false;if(card._vnext!=null&&card._vnext!==v){const n=card._vnext;card._vnext=null;setView(card,n)}else card._vnext=null},205);return}
   setTimeout(()=>{
     const h0=card.offsetHeight;card.dataset.view=v;outs.forEach(a=>a.cancel());
     const h1=card.offsetHeight;
@@ -7439,7 +7480,7 @@ appSync();
    it can never bounce back to the old one, then loads it at a fresh address
    and says "Updated" once it is in. */
 (function staying(){
-  const BUILD="2026.11.28·1959";
+  const BUILD="2026.11.28·2008";
   const row=$("updRow"),bT=$("updT"),bS=$("updS"),btn=$("updBtn");
   /* 2026.11.27·1403 reads as 27 Nov · 14:03 */
   const pretty=v=>{const m=/^(\d{4})\.(\d\d)\.(\d\d)·(\d\d)(\d\d)$/.exec(v||"");if(!m)return v;
