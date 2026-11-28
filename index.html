@@ -2212,7 +2212,7 @@ html.dragging,html.dragging *{-webkit-user-select:none!important;user-select:non
   <div class="foot stag"><button class="btn" id="resetScore" type="button" style="width:100%">Reset score</button></div>
   <div class="upd-row stag" id="updRow" data-s="idle" aria-live="polite">
     <span class="upd-ic" aria-hidden="true"><svg class="i-sync" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.4L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.6 4.4L20 16"/><path d="M20 20.5V16h-4.5"/></svg><svg class="i-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><svg class="i-new" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10.5 5 5 5-5"/><path d="M5 20h14"/></svg></span>
-    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.11.28·2037</span></span>
+    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.11.28·2045</span></span>
     <button class="btn" id="updBtn" type="button">Check</button>
   </div>
 </section>
@@ -6697,7 +6697,9 @@ function sheetMorphClear(){sheetMorphAnims.forEach(a=>{try{a.cancel()}catch(e){}
 let roomCtl=null;
 function roomMorph(d,open,done,follow){
   sheetMorphClear();if(roomCtl&&roomCtl.surface)roomCtl.surface.remove();
-  const chip=$("chip"),D=open?480:420,E="cubic-bezier(.32,.72,0,1)",o={duration:D,easing:follow?"linear":E,fill:"both"};
+  /* a little slower than before, and it lands with a very small give: opening
+     overshoots the sheet by a hair, closing dips just under the pill, then settles */
+  const chip=$("chip"),D=open?620:580,E=open?"cubic-bezier(.3,1.13,.42,1)":"cubic-bezier(.58,0,.7,-.13)",o={duration:D,easing:follow?"linear":E,fill:"both"};
   /* everything is written from pill (0) to sheet (1); closing plays it backwards */
   const kf=(a,b)=>[a,b];
   d.querySelectorAll(".seatc").forEach(s=>s.style.animation="none");
@@ -6770,9 +6772,12 @@ function roomMorph(d,open,done,follow){
   /* go to the open sheet (1) or back to the pill (0), from wherever it is now */
   const go=(to,cb)=>{
     const p=A[0].currentTime/D,left=Math.abs(to-p);
-    A.forEach(a=>{a.updatePlaybackRate?0:0;a.playbackRate=(to>p?1:-1)*Math.max(1,D/Math.max(120,left*D*.9))});
+    A.forEach(a=>{a.playbackRate=to>p?1:-1});
     let fired=false;A[0].onfinish=()=>{if(fired)return;fired=true;
-      if(to===1){tidy();chip.style.visibility=""}else{tidy();chip.style.visibility="";}
+      tidy();chip.style.visibility="";
+      /* let go after a drag: the same small give as a tap, once it lands */
+      if(follow&&!still){if(to===1)d.animate([{transform:"none"},{transform:"translateY(-5px)",offset:.4},{transform:"none"}],{duration:380,easing:"cubic-bezier(.3,.7,.4,1)"});
+        else setTimeout(()=>chip.animate([{transform:"none"},{transform:"scale(1.035)",offset:.4},{transform:"none"}],{duration:380,easing:"cubic-bezier(.3,.7,.4,1)"}),0)}
       cb&&cb()};
     A.forEach(a=>a.play());
     if(Math.abs(to-p)<.001)A[0].onfinish();
@@ -7552,7 +7557,7 @@ appSync();
    it can never bounce back to the old one, then loads it at a fresh address
    and says "Updated" once it is in. */
 (function staying(){
-  const BUILD="2026.11.28·2037";
+  const BUILD="2026.11.28·2045";
   const row=$("updRow"),bT=$("updT"),bS=$("updS"),btn=$("updBtn");
   /* 2026.11.27·1403 reads as 27 Nov · 14:03 */
   const pretty=v=>{const m=/^(\d{4})\.(\d\d)\.(\d\d)·(\d\d)(\d\d)$/.exec(v||"");if(!m)return v;
