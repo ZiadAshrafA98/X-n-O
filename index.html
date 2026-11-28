@@ -1768,6 +1768,25 @@ a.sh-act{text-decoration:none}
   .icons svg{width:17px;height:17px}
 }
 @keyframes pkside{from{transform:translateX(calc(100% + 24px))}}
+
+/* ---------- the room pill (phones): floats at the bottom, grows into the room sheet ---------- */
+.chip-up{display:none;width:36px;height:36px;flex:none;border-radius:50%;background:var(--chip);place-items:center;color:var(--ink-2)}
+.chip-up svg{width:18px;height:18px}
+@keyframes chipRise{from{transform:translateY(calc(100% + 48px))}to{transform:none}}
+@media (max-width:1079px) and (orientation:portrait),(max-width:1079px) and (min-height:541px){
+  .app[data-mode="online"][data-net="live"] .chip,.app[data-mode="online"][data-net="lost"] .chip{position:fixed;z-index:30;left:14px;right:14px;bottom:max(16px,env(safe-area-inset-bottom));order:0;flex:none;max-width:none;height:60px;gap:0;padding:0 10px;border-radius:22px;background:var(--slab);box-shadow:var(--float);animation:chipRise .6s var(--spring-soft) both}
+  .app[data-mode="online"] .chip #chipLeave{display:none}
+  .app[data-mode="online"] .chip .chip-open{flex:1 1 auto;height:60px;gap:12px;padding:0;border-radius:0;background:none}
+  .app[data-mode="online"] .chip .chip-open:active{scale:none}
+  .app[data-mode="online"] .chip #chipCode{display:block;flex:none;padding:0;letter-spacing:.2em;color:var(--ink)}
+  .app[data-mode="online"] .chip .aud{margin-left:auto}
+  .app[data-mode="online"] .chip .chip-up{display:grid}
+  .app[data-mode="online"][data-net="live"] .stage,.app[data-mode="online"][data-net="lost"] .stage{padding-bottom:calc(92px + max(16px,env(safe-area-inset-bottom)))}
+  .app[data-mode="online"][data-net="live"],.app[data-mode="online"][data-net="lost"]{--bs:min(calc(100vw - 32px),calc(100dvh - 352px),520px)}
+  /* in a room the mode switcher is not needed: it shrinks, blurs and fades where it is */
+  .tabs-wrap{max-height:64px;transition:opacity .35s var(--out),filter .4s var(--out),transform .5s var(--out),max-height .5s var(--out),margin .5s var(--out)}
+  .app[data-mode="online"][data-net="live"] .tabs-wrap,.app[data-mode="online"][data-net="lost"] .tabs-wrap{opacity:0;filter:blur(10px);transform:translateY(-6px) scale(.84);max-height:0;margin-top:-14px;pointer-events:none}
+}
 </style>
 </head>
 <body>
@@ -1853,6 +1872,7 @@ a.sh-act{text-decoration:none}
           <span class="orbs"><span class="orb" id="chipMe"></span><span class="orb friend" id="chipFriend"></span></span>
           <span class="ccode" id="chipCode"></span>
           <span class="aud" id="aud" role="img" aria-label="0 people watching" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span class="aud-orbs" id="audOrbs"></span><b id="audN">0</b></span>
+          <span class="chip-up" id="chipUp" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg></span>
         </button>
         <button class="btn danger-soft" id="chipLeave" type="button">Leave</button>
       </div>
@@ -1916,7 +1936,7 @@ a.sh-act{text-decoration:none}
   <div class="foot stag"><button class="btn" id="resetScore" type="button" style="width:100%">Reset score</button></div>
   <div class="upd-row stag" id="updRow" data-s="idle" aria-live="polite">
     <span class="upd-ic" aria-hidden="true"><svg class="i-sync" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.4L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.6 4.4L20 16"/><path d="M20 20.5V16h-4.5"/></svg><svg class="i-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><svg class="i-new" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10.5 5 5 5-5"/><path d="M5 20h14"/></svg></span>
-    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.11.28·1359</span></span>
+    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.11.28·1908</span></span>
     <button class="btn" id="updBtn" type="button">Check</button>
   </div>
 </section>
@@ -6206,6 +6226,75 @@ function closeFrames(d){
   if(d.classList.contains("pop"))return[{opacity:1,transform:"none"},{opacity:0,transform:"translateY(8px) scale(.92,.86)"}];
   return[{opacity:1,transform:"none"},{opacity:0,transform:"scale(.96)"}];
 }
+/* The room sheet on a phone grows out of the room pill and folds back into
+   it: one surface. Its outline goes from the pill's to the sheet's, the
+   content rides up with its top edge, and the pieces both share travel to
+   their own place: the two players' faces to their cards, the watchers'
+   faces to the stands, the code to the title, the arrow to the handle. */
+function roomMorphs(d,btn){
+  const chip=$("chip");
+  return d.id==="dlgRoom"&&narrowMQ.matches&&!!btn&&btn.id==="chipOpen"&&!chip.hidden&&getComputedStyle(chip).position==="fixed";
+}
+let morphAnims=[],morphGhosts=[];
+function morphClear(){morphAnims.forEach(a=>{try{a.cancel()}catch(e){}});morphAnims=[];morphGhosts.forEach(g=>g.remove());morphGhosts=[]}
+function roomMorph(d,open,done){
+  morphClear();
+  const chip=$("chip"),D=open?560:440,E="cubic-bezier(.32,.72,0,1)",o={duration:D,easing:E,fill:"both"};
+  const kf=(a,b)=>open?[a,b]:[b,a];
+  d.querySelectorAll(".seatc").forEach(s=>s.style.animation="none");
+  if(open)d.scrollTop=0;
+  chip.style.visibility="";
+  const dr=d.getBoundingClientRect(),cr=chip.getBoundingClientRect();
+  const lift=Math.max(0,cr.top-dr.top);
+  const pill=`inset(${lift}px ${Math.max(0,dr.right-cr.right)}px ${Math.max(0,dr.bottom-cr.bottom)}px ${Math.max(0,cr.left-dr.left)}px round 22px)`;
+  const full="inset(0px 0px 0px 0px round 30px 30px 0px 0px)";
+  /* the pairs: where each piece sits in the pill, and where it ends up in the sheet */
+  const courtOrbs=[...$("rpCourt").querySelectorAll(".seatc .orb")];
+  const pairs=[];
+  const guest=!isHost&&role!=="aud";
+  const pc=guest?[courtOrbs[1],courtOrbs[0]]:[courtOrbs[0],courtOrbs[1]];
+  if(pc[0])pairs.push([$("chipMe"),pc[0]]);
+  if(pc[1]&&!pc[1].closest(".empty"))pairs.push([$("chipFriend"),pc[1]]);
+  const standOrbs=[...$("rpStands").querySelectorAll(".seatc:not(.empty) .orb")];
+  [...$("audOrbs").children].forEach((a,i)=>{if(standOrbs[i])pairs.push([a,standOrbs[i]])});
+  pairs.push([$("chipCode"),$("rpCode")]);
+  const grab=d.querySelector(".grab");
+  const rect=el=>el.getBoundingClientRect();
+  const measured=pairs.filter(([f,t])=>f&&t&&!f.closest("[hidden]")&&f.offsetParent&&t.offsetParent).map(([f,t])=>[f,t,rect(f),rect(t)]);
+  const ghostSrc=[$("aud"),$("chipUp")].filter(g=>g&&!g.hidden&&g.offsetParent).map(g=>[g,rect(g)]);
+  /* the surface */
+  morphAnims.push(d.animate({clipPath:kf(pill,full)},o));
+  /* the content rides with the top edge; what has no twin in the pill fades in as it rides */
+  const shared=new Set(measured.map(m=>m[1]));
+  [...d.children].forEach(ch=>{
+    if(ch.hidden||ch.classList.contains("seat-menu"))return;
+    const holds=[...shared].some(t=>ch.contains(t));
+    const fr={transform:kf(`translateY(${lift}px)`,"none")};
+    if(!holds&&ch!==grab)fr.opacity=open?[0,0,1]:[1,0,0];
+    morphAnims.push(ch.animate(fr,o));
+  });
+  /* the shared pieces travel; their own ride is taken off, so they move straight from the pill */
+  measured.forEach(([f,t,fr,tr])=>{
+    const s=fr.width/Math.max(1,tr.width),dx=fr.left-tr.left,dy=fr.top-tr.top-lift;
+    t.style.transformOrigin="0 0";
+    morphAnims.push(t.animate({transform:kf(`translate(${dx}px,${dy}px) scale(${s})`,"none")},o));
+  });
+  /* the eye counter and the arrow have no twin: copies of them fade as the pill opens */
+  ghostSrc.forEach(([g,r])=>{
+    const c=g.cloneNode(true);c.removeAttribute("id");c.querySelectorAll("[id]").forEach(x=>x.removeAttribute("id"));
+    Object.assign(c.style,{position:"fixed",left:r.left+"px",top:r.top+"px",width:r.width+"px",height:r.height+"px",margin:"0",zIndex:"51",pointerEvents:"none",animation:"none"});
+    document.body.appendChild(c);morphGhosts.push(c);
+    const to=g.id==="chipUp"&&grab?rect(grab):null;
+    const mv=to?`translate(${to.left+to.width/2-r.left-r.width/2}px,${to.top-r.top-lift*0}px) scale(.6)`:`translateY(${-Math.min(lift,160)}px)`;
+    morphAnims.push(c.animate({transform:kf("none",mv),opacity:open?[1,0,0]:[0,0,1]},o));
+  });
+  chip.style.visibility="hidden";
+  const last=morphAnims[0];
+  last.onfinish=()=>{
+    if(open){morphClear();chip.style.visibility="";d.querySelectorAll("[style*='transform-origin']").forEach(x=>x.style.transformOrigin="")}
+    else{morphClear();chip.style.visibility="";d.querySelectorAll("[style*='transform-origin']").forEach(x=>x.style.transformOrigin="");if(done)done()}
+  };
+}
 function restartStag(d){
   let i=0;d.querySelectorAll(".stag").forEach(el=>{if(el.hidden)return;if(!el.style.getPropertyValue("--i")||el.dataset.auto){el.dataset.auto="1";el.style.setProperty("--i",i)}i++;
     if(still)return;el.style.animation="none";void el.offsetWidth;el.style.animation=""});
@@ -6228,7 +6317,7 @@ function openDialog(id,btn){
   requestAnimationFrame(()=>scrim.classList.add("show"));
   app.inert=true;if(btn)btn.setAttribute("aria-expanded","true");
   syncOptSegs(false);restartStag(d);if(id==="dlgRoom")renderRoomPanel(true);
-  if(!still)d.animate(openFrames(d),{duration:narrowMQ.matches||landMQ.matches?520:480,easing:narrowMQ.matches||landMQ.matches?"cubic-bezier(.2,1.1,.3,1)":"cubic-bezier(.34,1.36,.64,1)"});
+  if(!still){if(roomMorphs(d,btn))roomMorph(d,true);else d.animate(openFrames(d),{duration:narrowMQ.matches||landMQ.matches?520:480,easing:narrowMQ.matches||landMQ.matches?"cubic-bezier(.2,1.1,.3,1)":"cubic-bezier(.34,1.36,.64,1)"})}
   setTimeout(()=>{if(openDlg===d)d.focus({preventScroll:true})},20);
 }
 function closeDialog(instant){
@@ -6240,6 +6329,7 @@ function closeDialog(instant){
   scrim.classList.remove("show");
   const done=()=>{d.hidden=true;d.style.transform="";if(!openDlg)scrim.hidden=true};
   if(instant||still)done();
+  else if(roomMorphs(d,btn&&btn.id==="chipOpen"?btn:null)&&getComputedStyle(d).transform==="none")roomMorph(d,false,done);
   else{const a=d.animate(closeFrames(d),{duration:narrowMQ.matches?260:180,easing:"cubic-bezier(.4,0,1,1)",fill:"forwards"});a.onfinish=()=>{a.cancel();done()}}
   if(btn&&!instant)btn.focus({preventScroll:true});
 }
@@ -6965,7 +7055,7 @@ appSync();
    it can never bounce back to the old one, then loads it at a fresh address
    and says "Updated" once it is in. */
 (function staying(){
-  const BUILD="2026.11.28·1359";
+  const BUILD="2026.11.28·1908";
   const row=$("updRow"),bT=$("updT"),bS=$("updS"),btn=$("updBtn");
   /* 2026.11.27·1403 reads as 27 Nov · 14:03 */
   const pretty=v=>{const m=/^(\d{4})\.(\d\d)\.(\d\d)·(\d\d)(\d\d)$/.exec(v||"");if(!m)return v;
