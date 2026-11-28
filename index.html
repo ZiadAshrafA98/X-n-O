@@ -1977,6 +1977,23 @@ a.sh-act{text-decoration:none}
   #dlgRoom .rp-turns{margin-top:14px}
   #dlgRoom #rpSettings,#dlgRoom #rpLeave{margin-top:18px}
 }
+
+/* ---------- the waiting room, roomier; Close room as a real button ---------- */
+@media (max-width:1079px) and (orientation:portrait),(max-width:1079px) and (min-height:541px){
+  .card.room[data-view="open"]{gap:20px;padding:30px 20px 22px}
+  .card.room[data-view="open"] .card-title{font-size:25px}
+  .card.room[data-view="open"] .seats{gap:26px;padding:4px 0}
+  .card.room[data-view="open"] #meOrb,.card.room[data-view="open"] #seat{width:92px;height:92px}
+  .card.room[data-view="open"] #inviteBtn{height:56px}
+  .card.room[data-view="open"] .rw{padding:12px}
+  .card.room[data-view="open"] #leaveRoom{align-self:stretch;width:100%;height:50px;gap:8px;border-radius:999px;background:color-mix(in srgb,var(--red) 13%,transparent);color:color-mix(in srgb,var(--red) 72%,var(--ink));font-size:15px;font-weight:600}
+  .card.room[data-view="open"] #leaveRoom::before{content:"";width:18px;height:18px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4'/%3E%3Cpath d='m16 17 5-5-5-5M21 12H9'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4'/%3E%3Cpath d='m16 17 5-5-5-5M21 12H9'/%3E%3C/svg%3E") center/contain no-repeat}
+  .card.room[data-view="qr"]{padding:18px 20px 26px;gap:16px}
+}
+
+@media (max-width:1079px) and (orientation:portrait),(max-width:1079px) and (min-height:541px){
+  .dock:has(.card.room[data-view="open"]),.dock:has(.card.room[data-view="qr"]){max-height:calc(100dvh - 120px)}
+}
 </style>
 </head>
 <body>
@@ -2138,7 +2155,7 @@ a.sh-act{text-decoration:none}
   <div class="foot stag"><button class="btn" id="resetScore" type="button" style="width:100%">Reset score</button></div>
   <div class="upd-row stag" id="updRow" data-s="idle" aria-live="polite">
     <span class="upd-ic" aria-hidden="true"><svg class="i-sync" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.4L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.6 4.4L20 16"/><path d="M20 20.5V16h-4.5"/></svg><svg class="i-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><svg class="i-new" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10.5 5 5 5-5"/><path d="M5 20h14"/></svg></span>
-    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.11.28·1952</span></span>
+    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.11.28·1959</span></span>
     <button class="btn" id="updBtn" type="button">Check</button>
   </div>
 </section>
@@ -4931,7 +4948,7 @@ function renderNet(){
     [$("rcPeople"),isHost&&s==="host-wait"&&audIds.length>0&&!mmS],[$("inviteBtn"),s==="host-wait"&&!mmS],[$("leaveRoom"),(s==="host-wait"||s==="guest-wait")&&!mmS||mmS==="search"],[$("qrWrap"),qrOpen&&isHost&&s==="host-wait"]]);
   if(s!=="host-wait"&&qrOpen){qrOpen=false;$("qrBtn").setAttribute("aria-expanded","false")}
   /* the room is open: on a phone the card becomes the waiting room (board 1), or the big QR (board 1b) */
-  {const rc=$("roomCard"),open=isHost&&s==="host-wait"&&!mmS;rc.dataset.view=open?(qrOpen?"qr":"open"):"";
+  {const rc=$("roomCard"),open=isHost&&s==="host-wait"&&!mmS;setView(rc,open&&matchMedia(PHONE_Q).matches?(qrOpen?"qr":"open"):"");
    if(room){$("rwCode").textContent=room;$("rcQrCode").textContent=room}keepAwake(open&&qrOpen)}
   /* the host closes the room for everyone; a guest just leaves it */
   $("leaveRoom").textContent=mmS||s==="guest-wait"?"Cancel":isHost?"Close room":"Leave";
@@ -4981,6 +4998,27 @@ function flipHeight(card,fn){
   if(Math.abs(h0-h1)<1)return;
   card.style.overflow="hidden";
   card.animate([{height:h0+"px"},{height:h1+"px"}],{duration:480,easing:"cubic-bezier(.32,.72,0,1)"}).onfinish=()=>{card.style.overflow=""};
+}
+/* The card changes what it is (the waiting room, the big QR, back): the old
+   view fades and lifts away, the sheet eases to the new height in one move,
+   and the new view's parts rise in one after another. Never in one frame. */
+/* the parts that show, looking through wrappers that only group (display: contents) */
+function viewParts(card){const out=[];for(const el of card.children){if(getComputedStyle(el).display==="contents")out.push(...[...el.children].filter(onScreen));else if(onScreen(el))out.push(el)}return out}
+function setView(card,v){
+  if((card.dataset.view||"")===v&&!card._vs)return;
+  if(card._vs){card._vnext=v;return}
+  if(still||!onScreen(card)){card.dataset.view=v;return}
+  card._vs=true;card._vnext=null;
+  const kids=viewParts(card);
+  const outs=kids.map(k=>k.animate(VIS_OUT,{duration:180,easing:"cubic-bezier(.4,0,1,1)",fill:"forwards"}));
+  setTimeout(()=>{
+    const h0=card.offsetHeight;card.dataset.view=v;outs.forEach(a=>a.cancel());
+    const h1=card.offsetHeight;
+    if(Math.abs(h0-h1)>1){card.style.overflow="hidden";card.animate([{height:h0+"px"},{height:h1+"px"}],{duration:520,easing:"cubic-bezier(.32,.72,0,1)"}).onfinish=()=>{card.style.overflow=""}}
+    viewParts(card).forEach((el,i)=>el.animate(VIS_IN,{duration:540,delay:40+i*55,easing:"cubic-bezier(.34,1.3,.6,1)",fill:"backwards"}));
+    card._vs=false;
+    if(card._vnext!=null&&card._vnext!==v){const n=card._vnext;card._vnext=null;setView(card,n)}else card._vnext=null;
+  },190);
 }
 function applyVis(card,list){
   list.forEach(([el,w])=>el._want=!!w);
@@ -7401,7 +7439,7 @@ appSync();
    it can never bounce back to the old one, then loads it at a fresh address
    and says "Updated" once it is in. */
 (function staying(){
-  const BUILD="2026.11.28·1952";
+  const BUILD="2026.11.28·1959";
   const row=$("updRow"),bT=$("updT"),bS=$("updS"),btn=$("updBtn");
   /* 2026.11.27·1403 reads as 27 Nov · 14:03 */
   const pretty=v=>{const m=/^(\d{4})\.(\d\d)\.(\d\d)·(\d\d)(\d\d)$/.exec(v||"");if(!m)return v;
