@@ -1936,7 +1936,7 @@ a.sh-act{text-decoration:none}
   <div class="foot stag"><button class="btn" id="resetScore" type="button" style="width:100%">Reset score</button></div>
   <div class="upd-row stag" id="updRow" data-s="idle" aria-live="polite">
     <span class="upd-ic" aria-hidden="true"><svg class="i-sync" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.4L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.6 4.4L20 16"/><path d="M20 20.5V16h-4.5"/></svg><svg class="i-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><svg class="i-new" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10.5 5 5 5-5"/><path d="M5 20h14"/></svg></span>
-    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.11.28·1908</span></span>
+    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.11.28·1919</span></span>
     <button class="btn" id="updBtn" type="button">Check</button>
   </div>
 </section>
@@ -6235,10 +6235,10 @@ function roomMorphs(d,btn){
   const chip=$("chip");
   return d.id==="dlgRoom"&&narrowMQ.matches&&!!btn&&btn.id==="chipOpen"&&!chip.hidden&&getComputedStyle(chip).position==="fixed";
 }
-let morphAnims=[],morphGhosts=[];
-function morphClear(){morphAnims.forEach(a=>{try{a.cancel()}catch(e){}});morphAnims=[];morphGhosts.forEach(g=>g.remove());morphGhosts=[]}
+let sheetMorphAnims=[],sheetMorphGhosts=[];
+function sheetMorphClear(){sheetMorphAnims.forEach(a=>{try{a.cancel()}catch(e){}});sheetMorphAnims=[];sheetMorphGhosts.forEach(g=>g.remove());sheetMorphGhosts=[]}
 function roomMorph(d,open,done){
-  morphClear();
+  sheetMorphClear();
   const chip=$("chip"),D=open?560:440,E="cubic-bezier(.32,.72,0,1)",o={duration:D,easing:E,fill:"both"};
   const kf=(a,b)=>open?[a,b]:[b,a];
   d.querySelectorAll(".seatc").forEach(s=>s.style.animation="none");
@@ -6263,7 +6263,7 @@ function roomMorph(d,open,done){
   const measured=pairs.filter(([f,t])=>f&&t&&!f.closest("[hidden]")&&f.offsetParent&&t.offsetParent).map(([f,t])=>[f,t,rect(f),rect(t)]);
   const ghostSrc=[$("aud"),$("chipUp")].filter(g=>g&&!g.hidden&&g.offsetParent).map(g=>[g,rect(g)]);
   /* the surface */
-  morphAnims.push(d.animate({clipPath:kf(pill,full)},o));
+  sheetMorphAnims.push(d.animate({clipPath:kf(pill,full)},o));
   /* the content rides with the top edge; what has no twin in the pill fades in as it rides */
   const shared=new Set(measured.map(m=>m[1]));
   [...d.children].forEach(ch=>{
@@ -6271,28 +6271,28 @@ function roomMorph(d,open,done){
     const holds=[...shared].some(t=>ch.contains(t));
     const fr={transform:kf(`translateY(${lift}px)`,"none")};
     if(!holds&&ch!==grab)fr.opacity=open?[0,0,1]:[1,0,0];
-    morphAnims.push(ch.animate(fr,o));
+    sheetMorphAnims.push(ch.animate(fr,o));
   });
   /* the shared pieces travel; their own ride is taken off, so they move straight from the pill */
   measured.forEach(([f,t,fr,tr])=>{
     const s=fr.width/Math.max(1,tr.width),dx=fr.left-tr.left,dy=fr.top-tr.top-lift;
     t.style.transformOrigin="0 0";
-    morphAnims.push(t.animate({transform:kf(`translate(${dx}px,${dy}px) scale(${s})`,"none")},o));
+    sheetMorphAnims.push(t.animate({transform:kf(`translate(${dx}px,${dy}px) scale(${s})`,"none")},o));
   });
   /* the eye counter and the arrow have no twin: copies of them fade as the pill opens */
   ghostSrc.forEach(([g,r])=>{
     const c=g.cloneNode(true);c.removeAttribute("id");c.querySelectorAll("[id]").forEach(x=>x.removeAttribute("id"));
     Object.assign(c.style,{position:"fixed",left:r.left+"px",top:r.top+"px",width:r.width+"px",height:r.height+"px",margin:"0",zIndex:"51",pointerEvents:"none",animation:"none"});
-    document.body.appendChild(c);morphGhosts.push(c);
+    document.body.appendChild(c);sheetMorphGhosts.push(c);
     const to=g.id==="chipUp"&&grab?rect(grab):null;
     const mv=to?`translate(${to.left+to.width/2-r.left-r.width/2}px,${to.top-r.top-lift*0}px) scale(.6)`:`translateY(${-Math.min(lift,160)}px)`;
-    morphAnims.push(c.animate({transform:kf("none",mv),opacity:open?[1,0,0]:[0,0,1]},o));
+    sheetMorphAnims.push(c.animate({transform:kf("none",mv),opacity:open?[1,0,0]:[0,0,1]},o));
   });
   chip.style.visibility="hidden";
-  const last=morphAnims[0];
+  const last=sheetMorphAnims[0];
   last.onfinish=()=>{
-    if(open){morphClear();chip.style.visibility="";d.querySelectorAll("[style*='transform-origin']").forEach(x=>x.style.transformOrigin="")}
-    else{morphClear();chip.style.visibility="";d.querySelectorAll("[style*='transform-origin']").forEach(x=>x.style.transformOrigin="");if(done)done()}
+    if(open){sheetMorphClear();chip.style.visibility="";d.querySelectorAll("[style*='transform-origin']").forEach(x=>x.style.transformOrigin="")}
+    else{sheetMorphClear();chip.style.visibility="";d.querySelectorAll("[style*='transform-origin']").forEach(x=>x.style.transformOrigin="");if(done)done()}
   };
 }
 function restartStag(d){
@@ -7055,7 +7055,7 @@ appSync();
    it can never bounce back to the old one, then loads it at a fresh address
    and says "Updated" once it is in. */
 (function staying(){
-  const BUILD="2026.11.28·1908";
+  const BUILD="2026.11.28·1919";
   const row=$("updRow"),bT=$("updT"),bS=$("updS"),btn=$("updBtn");
   /* 2026.11.27·1403 reads as 27 Nov · 14:03 */
   const pretty=v=>{const m=/^(\d{4})\.(\d\d)\.(\d\d)·(\d\d)(\d\d)$/.exec(v||"");if(!m)return v;
