@@ -2095,6 +2095,9 @@ html.dragging,html.dragging *{-webkit-user-select:none!important;user-select:non
 @media (max-width:1079px) and (orientation:portrait),(max-width:1079px) and (min-height:541px){
   .card.room[data-view="open"] #rcPeople{order:2;margin:-6px auto 0;width:auto}
 }
+
+#lineBtn.asked{background:color-mix(in srgb,var(--amber) 14%,transparent);color:var(--amber)}
+#lineBtn.asked svg{transform:rotate(45deg)}
 </style>
 </head>
 <body>
@@ -2256,7 +2259,7 @@ html.dragging,html.dragging *{-webkit-user-select:none!important;user-select:non
   <div class="foot stag"><button class="btn" id="resetScore" type="button" style="width:100%">Reset score</button></div>
   <div class="upd-row stag" id="updRow" data-s="idle" aria-live="polite">
     <span class="upd-ic" aria-hidden="true"><svg class="i-sync" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.4L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.6 4.4L20 16"/><path d="M20 20.5V16h-4.5"/></svg><svg class="i-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><svg class="i-new" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10.5 5 5 5-5"/><path d="M5 20h14"/></svg></span>
-    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.11.29·0008</span></span>
+    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.11.29·0045</span></span>
     <button class="btn" id="updBtn" type="button">Check</button>
   </div>
 </section>
@@ -4609,7 +4612,11 @@ let role="player",hostId=null,guestId=null,audIds=[];const aud=new Map();const A
 /* watchers can cheer for a player and stand in line to play next; the host keeps both and shares them */
 const cheers=new Map();let line=[];
 /* Take turns (a host setting for parties): after each round the first person in line plays the host next */
-let takeTurns=!!store.get("xo.turns",false),rotT=null,rotAt=0,rotId=null;const ROT_MS=6000;
+let takeTurns=!!store.get("xo.turns",false),rotT=null,rotAt=0,rotId=null;const ROT_MS=5000;
+/* Hosts come and go. hostEpoch counts the hand-overs, so everyone follows the newest host.
+   heard: when each person last said anything. asks: watchers asking the host to play next.
+   approved: who the host said yes to (with Take turns on, everyone in line is). */
+let hostEpoch=0,myAsk=null;const heard=new Map(),asks=new Map(),approved=new Set();const HOST_GONE=15000;
 /* ---------- names and the room roster ---------- */
 /* Everyone gets a friendly name and a colour from their id, and can rename
    themselves. The host owns the roster (who plays, who watches) and shares
@@ -4678,7 +4685,7 @@ function idOfSide(s){
 function buildRoster(){const names={[myId]:myName};if(partner)names[partner]=pname.get(partner)||"Guest";for(const id of aud.keys())names[id]=pname.get(id)||"Guest";
   const avs={};for(const id of Object.keys(names)){const k=avOf(id);if(k)avs[id]=k}
   const cheer={};for(const [id,p] of cheers)if(aud.has(id)&&(p===myId||p===partner))cheer[id]=p;
-  return{host:myId,guest:partner,aud:[...aud.keys()],names,avs,cheer,line:line.filter(x=>aud.has(x)),turns:takeTurns,next:rotAt&&rotId?{id:rotId,at:rotAt}:null}}
+  return{host:myId,guest:partner,aud:[...aud.keys()],names,avs,cheer,line:line.filter(x=>aud.has(x)),turns:takeTurns,next:rotAt&&rotId?{id:rotId,at:rotAt}:null,e:hostEpoch}}
 function pushRoom(){if(!isHost)return;roster=buildRoster();audIds=roster.aud;publish({t:"room",...roster})}
 const pushAud=pushRoom;
 function sideOf(id){if(id===(isHost?myId:hostId))return hostMark;if(id===(isHost?partner:guestId))return other(hostMark);return null}
@@ -4760,6 +4767,11 @@ function startPing(){
       if(aud.size!==n){audIds=[...aud.keys()];render()}
       if(partner&&now-partnerSeen>PEER_LOST&&aud.size)fillSeat();else pushRoom()}
     if(role==="aud"&&connOpen&&Date.now()-partnerSeen>PEER_LOST){connOpen=false;render()}
+    if(!isHost&&!rejected){const h=role==="aud"?hostId:(roster.host===partner?partner:null),now=Date.now(),hs=h?heard.get(h)??partnerSeen:now;
+      if(h&&now-hs>HOST_GONE){
+        if(role==="player")takeOver(roster,null,null,hostEpoch+1);
+        else{const alive=x=>x===myId||now-(heard.get(x)||0)<HOST_GONE,g=guestId&&alive(guestId)&&now-(heard.get(guestId)||0)<HOST_GONE;
+          const first=(roster.aud||[]).find(alive);if(!g&&first===myId&&now-hs>HOST_GONE+4000)takeOver(roster,null,null,hostEpoch+1)}}}
     if(partner&&connOpen&&Date.now()-partnerSeen>PEER_LOST){connOpen=false;render()}
   },PING_EVERY);
 }
@@ -4810,7 +4822,10 @@ function onMessage(m){
   if(m.from===myId||seen.has(m.mid))return;
   if(qs.has("debug"))console.log("[xo]",isHost?"host":"guest",JSON.stringify(m));
   seen.add(m.mid);if(seen.size>2000)seen=new Set([...seen].slice(-500));
+  heard.set(m.from,Date.now());
   if(m.to&&m.to!==myId)return;
+  if(m.t==="handover"&&m.to===myId&&!isHost&&(m.e|0)>hostEpoch){takeOver(m.room||roster,m.from,typeof m.next==="string"?m.next:null,m.e|0);return}
+  if(m.t==="room"&&m.host===m.from&&m.from!==myId&&(m.e|0)>hostEpoch){adoptHost(m);return}
   const fromPartner=partner&&m.from===partner;
   const partnerStale=!partner||Date.now()-partnerSeen>PEER_LOST;
 
@@ -4847,7 +4862,8 @@ function onMessage(m){
     else if(m.t==="room"&&m.from===hostId)applyRoom(m);
     else if(m.t==="kick"&&m.from===hostId)kicked();
     else if(m.t==="emote"&&EMO[m.e])receiveEmote(m.e,m.from,!!m.a);
-    else if(m.t==="bye"&&m.from===hostId){connOpen=false;render()}
+    else if(m.t==="askans"&&m.from===hostId){myAsk=null;toast(m.ok?"The host said yes: you play next":"The host said no",m.ok?"friend":undefined);render()}
+    else if(m.t==="bye"&&m.from===hostId){heard.set(hostId,0);render()}
     return;
   }
   if(!isHost&&m.t==="welcome"){
@@ -4862,9 +4878,12 @@ function onMessage(m){
   }
   if(isHost&&aud.has(m.from)){
     aud.set(m.from,Date.now());
-    if(m.t==="bye"){aud.delete(m.from);cheers.delete(m.from);line=line.filter(x=>x!==m.from);audIds=[...aud.keys()];pushRoom();render()}
+    if(m.t==="bye"){aud.delete(m.from);cheers.delete(m.from);line=line.filter(x=>x!==m.from);asks.delete(m.from);approved.delete(m.from);audIds=[...aud.keys()];pushRoom();render()}
     else if(m.t==="cheer"){const p=typeof m.p==="string"?m.p:null;if(p&&(p===myId||p===partner))cheers.set(m.from,p);else cheers.delete(m.from);pushRoom();render()}
-    else if(m.t==="line"){line=line.filter(x=>x!==m.from);if(m.in)line.push(m.from);pushRoom();render()}
+    else if(m.t==="line"){line=line.filter(x=>x!==m.from);asks.delete(m.from);if(m.in&&takeTurns){line.push(m.from);approved.add(m.from)}else approved.delete(m.from);pushRoom();render()}
+    else if(m.t==="ask"&&typeof m.rid==="string"){
+      if(takeTurns){line=line.filter(x=>x!==m.from);line.push(m.from);approved.add(m.from);publish({t:"askans",to:m.from,ok:true});pushRoom();render()}
+      else{const at=Date.now();asks.set(m.from,{rid:m.rid,at,id:m.from});setTimeout(()=>{const a=asks.get(m.from);if(a&&a.rid===m.rid){asks.delete(m.from);render()}},REQ_MS+300);render()}}
     else if(m.t==="emote"&&EMO[m.e])receiveEmote(m.e,m.from,true);
     else if(m.t==="name"){pname.set(m.from,cleanName(m.n)||"Guest");if("av" in m)pav.set(m.from,cleanAv(m.av));pushRoom();render()}
     return;
@@ -4878,6 +4897,7 @@ function onMessage(m){
     return;
   }
   if(m.t==="bye"){connOpen=false;partnerSeen=0;inReq=null;outReq=null;
+    if(!isHost&&roster.host===m.from){takeOver(roster,null,null,hostEpoch+1);return}
     if(isHost&&aud.size){fillSeat();return}
     render();return}
   markSeen();
@@ -4887,7 +4907,8 @@ function onMessage(m){
   if(m.t==="req"&&typeof m.rid==="string"&&["again","reset","rule","stay","draw"].includes(m.kind)){
     if(m.kind==="rule"&&!RULES.includes(m.data))return;
     if(m.kind==="stay"&&!STAYS.includes(m.data))return;
-    inReq={rid:m.rid,kind:m.kind,data:m.data};render();return}
+    inReq={rid:m.rid,kind:m.kind,data:m.data,at:Date.now()};const rr=m.rid;
+    setTimeout(()=>{if(inReq&&inReq.rid===rr){inReq=null;render()}},REQ_MS+300);render();return}
   if(m.t==="cancel"&&inReq&&m.rid===inReq.rid){inReq=null;toast("Request withdrawn","friend");render();return}
   if(m.t==="ans"&&outReq&&m.rid===outReq.rid){
     const r=outReq;outReq=null;clearTimeout(reqTimer);
@@ -4918,7 +4939,7 @@ function leave(silent){
   const old=clients;clients=[];
   setTimeout(()=>old.forEach(c=>{try{c.end(true)}catch(e){}}),silent?0:300);
   room=null;partner=null;connOpen=false;me=null;rejected=false;netShown="idle";
-  role="player";hostId=null;guestId=null;audIds=[];aud.clear();cheers.clear();line=[];clearTimeout(rotT);rotT=null;rotAt=0;rotId=null;pname.clear();banned.clear();devOf.clear();roster={host:null,guest:null,aud:[],names:{}};
+  role="player";hostId=null;guestId=null;audIds=[];aud.clear();cheers.clear();line=[];clearTimeout(rotT);rotT=null;rotAt=0;rotId=null;hostEpoch=0;myAsk=null;heard.clear();asks.clear();approved.clear();pname.clear();banned.clear();devOf.clear();roster={host:null,guest:null,aud:[],names:{}};
   phase="play";hostMark="X";tossWinner=null;tossId=null;outReq=null;inReq=null;clearTimeout(reqTimer);
   if(!silent){clearSession();setUrlRoom(null);net("")}
 }
@@ -5012,7 +5033,7 @@ function renderNet(){
    if(room){$("rwCode").textContent=room;$("rcQrCode").textContent=room}keepAwake(open&&qrOpen)}
   /* the host closes the room for everyone; a guest just leaves it */
   $("leaveRoom").textContent=mmS||s==="guest-wait"?"Cancel":isHost?"Close room":"Leave";
-  $("chipLeave").textContent=isHost?"Close room":"Leave";setText($("rpLeaveLbl"),isHost?"Close room":"Leave room");
+  $("chipLeave").textContent=isHost?"Close room":"Leave";setText($("rpLeaveLbl"),isHost&&!partner&&!aud.size?"Close room":"Leave room");
   if(!$("inviteBtn").dataset.busy)$("inviteLbl").textContent="Invite a friend";
   otpEl.classList.toggle("busy",s==="guest-wait"&&!mmS);
   otpEl.classList.toggle("done",joined&&!isHost);
@@ -5453,6 +5474,7 @@ const ICONS={
   reset:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
   rule:'<path d="M4 6h9M19 6h1M4 12h3M13 12h7M4 18h11M21 18h-1"/><circle cx="16" cy="6" r="2.5"/><circle cx="10" cy="12" r="2.5"/><circle cx="18" cy="18" r="2.5"/>',
   draw:'<path d="M6 9.5h12M6 14.5h12"/>',
+  next:'<path d="M12 5v14M5 12h14"/>',
   stay:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/>',
   out:'<path d="M21 12a9 9 0 1 1-6.2-8.6"/>'
 };
@@ -5460,6 +5482,7 @@ const svg=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 function reqCopy(r,incoming){
   const ruleTo=r.data==="M"?"move a mark after three":r.data==="B"?"oldest leaves before placing":"oldest mark fades";
   if(incoming){
+    if(r.kind==="next")return[`${nameOf(r.data)||"A watcher"} wants to play next`,"They take the loser's seat after this round"];
     if(r.kind==="again")return over?["Rematch?","Your friend wants another round"]:["New round?","Your friend wants to restart"];
     if(r.kind==="reset")return["Reset the score?","Back to 0 : 0"];
     if(r.kind==="draw")return["Call it a draw?","Your friend offers a draw"];
@@ -5475,7 +5498,10 @@ function makeToast(r,incoming){
   el.innerHTML=`<div class="tst-top"><span class="tst-icon">${svg(ICONS[incoming?r.kind:"out"])}</span><span class="tst-text"><b>${esc(t)}</b><span>${esc(b)}</span></span>`+
     `<svg class="tst-ring" viewBox="0 0 30 30" role="img" aria-label="Time left to answer"><circle class="bg" cx="15" cy="15" r="12"/><circle class="fg" cx="15" cy="15" r="12" pathLength="1" style="animation-duration:${REQ_MS}ms"/></svg></div>`+
     `<div class="tst-btns">`+(incoming?`<button type="button" class="btn tst-no">Decline</button><button type="button" class="btn primary tst-yes">Accept</button>`:`<button type="button" class="btn tst-no">Cancel request</button>`)+`</div>`;
-  if(incoming){el.querySelector(".tst-yes").onclick=()=>answer(true);el.querySelector(".tst-no").onclick=()=>answer(false)}
+  if(incoming&&r.kind==="next"){el.querySelector(".tst-yes").onclick=()=>answerAsk(r.data,true);el.querySelector(".tst-no").onclick=()=>answerAsk(r.data,false)}
+  else if(incoming){el.querySelector(".tst-yes").onclick=()=>answer(true);el.querySelector(".tst-no").onclick=()=>answer(false)}
+  /* the ring shows the time really left, so a card that arrives late doesn't outstay its welcome */
+  if(r.at){const f=el.querySelector(".tst-ring .fg");if(f)f.style.animationDelay=`-${Math.max(0,Date.now()-r.at)}ms`}
   else el.querySelector(".tst-no").onclick=cancelReq;
   return el;
 }
@@ -5492,6 +5518,7 @@ function tstLayout(){
 }
 function renderRequests(){
   const want=[];
+  if(mode==="online"&&isHost)for(const a of asks.values())want.push({key:"ask:"+a.rid,make:()=>makeToast({kind:"next",rid:a.rid,data:a.id,at:a.at},true)});
   if(mode==="online"&&inReq)want.push({key:"in:"+inReq.rid,make:()=>makeToast(inReq,true)});
   if(mode==="online"&&outReq)want.push({key:"out:"+outReq.rid,make:()=>makeToast(outReq,false)});
   let changed=false;
@@ -5509,7 +5536,7 @@ function renderRequests(){
   const asking=mode==="online"&&!!inReq;
   document.querySelector(".glow").classList.toggle("asking",asking);
   app.toggleAttribute("data-asking",asking);
-  const pa=$("playAgain"),waiting=mode==="online"&&outReq&&outReq.kind==="again",asked=mode==="online"&&inReq&&inReq.kind==="again"&&over;
+  const pa=$("playAgain"),waiting=mode==="online"&&outReq&&outReq.kind==="again",asked=false;
   pa.classList.toggle("waiting",!!waiting);pa.disabled=!!waiting;pa.classList.toggle("accept",!!asked);
   {const ra=$("resAsk");ra.hidden=!asked;if(asked){const pid=role==="aud"?null:partner;ra.innerHTML=`${pid?`<span class="orb" style="background:${orbBg(pid)}"></span>`:""}${esc(nameOf(pid)||"Your friend")} asked for a rematch`}}
   const t=waiting?"Waiting for friend…":asked?"Accept the rematch":"Play again";if($("playAgainLbl").textContent!==t)$("playAgainLbl").textContent=t;
@@ -5612,11 +5639,61 @@ function takeRoster(m,from){
   const avs={};if(m.avs&&typeof m.avs==="object")for(const k of Object.keys(m.avs)){const a=cleanAv(m.avs[k]);if(a)avs[k]=a}
   const cheer={};if(m.cheer&&typeof m.cheer==="object")for(const k of Object.keys(m.cheer))if(typeof m.cheer[k]==="string")cheer[k]=m.cheer[k];
   const nx=m.next&&typeof m.next==="object"&&typeof m.next.id==="string"&&Number.isFinite(m.next.at)?{id:m.next.id,at:Math.min(m.next.at,Date.now()+ROT_MS)}:null;
-  roster={host:from,guest:typeof m.guest==="string"?m.guest:null,aud:ids(m.aud),names,avs,cheer,line:ids(m.line),turns:!!m.turns,next:nx};
+  roster={host:from,guest:typeof m.guest==="string"?m.guest:null,aud:ids(m.aud),names,avs,cheer,line:ids(m.line),turns:!!m.turns,next:nx,e:m.e|0};
+  if((m.e|0)>hostEpoch)hostEpoch=m.e|0;
   audIds=roster.aud;if(role==="aud")guestId=roster.guest;
+}
+/* someone newer is the host now: follow them (and if that was my seat, join them as a newcomer) */
+function adoptHost(m){
+  if(isHost){
+    isHost=false;role="player";partner=null;connOpen=false;aud.clear();cheers.clear();line=[];approved.clear();asks.clear();
+    clearTimeout(rotT);rotT=null;rotAt=0;rotId=null;hostId=null;guestId=null;
+    takeRoster(m,m.from);
+    if(roster.guest===myId){partner=m.from;connOpen=true;partnerSeen=Date.now();netShown="live"}
+    else if(roster.aud.includes(myId)){role="aud";hostId=m.from;guestId=roster.guest;connOpen=true;partnerSeen=Date.now();netShown="live"}
+    else sendJoin();
+    updateMe();saveSession();toast(`${nameOf(m.from)} hosts this room now`,"friend");render();return;
+  }
+  if(role==="aud"){hostId=m.from;guestId=typeof m.guest==="string"?m.guest:null;connOpen=true;partnerSeen=Date.now()}
+  applyRoom(m);
+}
+/* become the host: when the host left (the opponent first, otherwise the earliest watcher),
+   or when the host lost a round with Take turns on and hands the room to the winner */
+function takeOver(r,handFrom,next,e){
+  r=r||roster;hostEpoch=Math.max(hostEpoch+1,e|0);
+  const others=new Set(r.aud||[]);if(r.guest&&r.guest!==myId)others.add(r.guest);
+  if(handFrom)others.add(handFrom);else if(r.host)others.delete(r.host);others.delete(myId);
+  isHost=true;role="player";hostId=null;guestId=null;partner=null;connOpen=false;inReq=null;outReq=null;myAsk=null;
+  pname.clear();pav.clear();for(const k of Object.keys(r.names||{}))if(k!==myId)pname.set(k,r.names[k]);for(const k of Object.keys(r.avs||{}))if(k!==myId)pav.set(k,r.avs[k]);
+  aud.clear();const now=Date.now();for(const id of others)aud.set(id,now);
+  cheers.clear();asks.clear();approved.clear();line=(r.line||[]).filter(x=>aud.has(x));line.forEach(x=>approved.add(x));
+  audIds=[...aud.keys()];netShown="host-wait";updateMe();
+  toast(handFrom?"You won: you host the room now":"The host left: you host the room now","friend");
+  const pick=next&&aud.has(next)?next:(line.find(x=>aud.has(x))||(handFrom?null:[...aud.keys()][0]));
+  if(pick)makeOpponent(pick,true);else{resetToLobby();pushRoom();pushState();render()}
+  saveSession();
+}
+/* the host lost with Take turns on: the winner takes over the room, and the host goes to the stands */
+function handOver(next){
+  const to=partner;if(!to||!aud.has(next)){makeOpponent(next,false);return}
+  const r=buildRoster();const e=hostEpoch+1;r.e=e;
+  publish({t:"handover",to,next,e,room:r});setTimeout(()=>publish({t:"handover",to,next,e,room:r}),400);
+  hostEpoch=e;isHost=false;role="aud";hostId=to;guestId=next;partner=null;aud.clear();cheers.clear();line=[];approved.clear();asks.clear();
+  connOpen=true;partnerSeen=Date.now();netShown="live";clearTimeout(rotT);rotT=null;rotAt=0;rotId=null;
+  roster={...r,host:to,guest:next,aud:r.aud.filter(x=>x!==next).concat(myId)};audIds=roster.aud;
+  updateMe();saveSession();toast(`You're in the stands: ${nameOf(to)} hosts now`);render();
+}
+function answerAsk(id,ok){
+  const a=asks.get(id);if(!a||!isHost)return;asks.delete(id);
+  publish({t:"askans",to:id,ok:!!ok});
+  if(ok){approved.add(id);line=line.filter(x=>x!==id);line.push(id);pushRoom();
+    if(!partner)makeOpponent(id,true);else toast(`${nameOf(id)} plays the winner next`,"friend")}
+  render();
 }
 function applyRoom(m){
   const before=audIds.length;takeRoster(m,m.from);
+  if(role==="aud"){hostId=m.from;guestId=roster.guest}
+  if(role==="player"&&roster.guest===myId&&partner!==m.from){partner=m.from;connOpen=true;partnerSeen=Date.now();netShown="live"}
   if(role==="player"&&roster.guest!==myId&&roster.aud.includes(myId)){
     role="aud";hostId=m.from;guestId=roster.guest;partner=null;connOpen=true;partnerSeen=Date.now();netShown="live";outReq=null;inReq=null;
     toast("You're in the stands now");
@@ -5919,8 +5996,10 @@ function cheerFor(s){
 function toggleLine(){
   if(role!=="aud"||!connOpen)return;
   const inl=lineIds().includes(myId);
-  roster.line=(roster.line||[]).filter(x=>x!==myId);if(!inl)roster.line.push(myId);
-  publish({t:"line",in:!inl});buzz(8);if(!inl)toast("You're in line to play next","friend");render();
+  if(inl||myAsk){roster.line=(roster.line||[]).filter(x=>x!==myId);myAsk=null;publish({t:"line",in:false});buzz(8);render();return}
+  /* with Take turns on the host has already said yes to everyone; otherwise it is a question for the host */
+  const rr=rid();myAsk={rid:rr,at:Date.now()};publish({t:"ask",rid:rr});buzz(8);
+  setTimeout(()=>{if(myAsk&&myAsk.rid===rr){myAsk=null;toast("No answer from the host");render()}},REQ_MS+600);render();
 }
 $("cheerBox").addEventListener("click",e=>{const b=e.target.closest("button[data-s]");if(b)cheerFor(b.dataset.s)});
 $("lineBtn").addEventListener("click",toggleLine);
@@ -5928,16 +6007,17 @@ $("rpTurns").addEventListener("click",()=>setTakeTurns(!takeTurns));
 /* the host hands the seat on a few seconds after a round ends, when someone is in line */
 function rotCheck(){
   if(!isHost||!room)return;
-  /* who plays next: the first who asked, otherwise whoever has been in the stands longest */
-  const next=lineIds()[0]||[...aud.keys()][0]||null;
-  /* the loser leaves the board; the host's own seat can't be given up (the host's phone runs the room),
-     so it is the guest who goes when the guest loses or the round is a draw */
-  const guestLost=over&&(drawn||turn===hostMark);
-  const want=takeTurns&&over&&phase==="play"&&connOpen&&!!next&&guestLost;
+  const ln=lineIds().filter(x=>takeTurns||approved.has(x));
+  const next=ln[0]||(takeTurns?[...aud.keys()][0]:null)||null;
+  const want=over&&phase==="play"&&connOpen&&!!next;
   if(want&&!rotT){
     rotId=next;rotAt=Date.now()+ROT_MS;pushRoom();
     rotT=setTimeout(()=>{rotT=null;const id=rotId;rotAt=0;rotId=null;
-      if(takeTurns&&over&&aud.has(id)){toast(`${nameOf(id)} plays you next`,"friend");makeOpponent(id,false)}else{pushRoom();render()}},ROT_MS);
+      if(!over||!aud.has(id)){pushRoom();render();return}
+      approved.delete(id);line=line.filter(x=>x!==id);
+      /* the loser leaves the board: the guest goes to the stands, or the host hands the room to the winner */
+      const hostLost=!drawn&&turn!==hostMark;
+      if(hostLost)handOver(id);else{toast(`${nameOf(id)} plays you next`,"friend");makeOpponent(id,false)}},ROT_MS);
   }else if(!want&&rotT){clearTimeout(rotT);rotT=null;rotAt=0;rotId=null;pushRoom()}
 }
 function setTakeTurns(v){if(!isHost)return;takeTurns=!!v;store.set("xo.turns",takeTurns);pushRoom();render()}
@@ -5962,7 +6042,8 @@ function renderCrowd(){
       b.querySelector(".ch-h").textContent=on?"♥":"♡";b.disabled=!connOpen});
     const ln=lineIds(),p=ln.indexOf(myId);
     lb.classList.toggle("inline",p>=0);lb.disabled=!connOpen;
-    setText(lb.querySelector(".lbl"),p<0?"Ask to play next":p===0?"You're next · leave the line":`#${p+1} in line · leave the line`);
+    lb.classList.toggle("asked",!!myAsk&&p<0);
+    setText(lb.querySelector(".lbl"),myAsk&&p<0?"Asked the host · cancel":p<0?"Ask to play next":p===0?"You play next · leave the line":`#${p+1} in line · leave the line`);
   }
   /* the players see who is watching, who they cheer for, and who is next */
   const people=isHost?[...aud.keys()]:(roster.aud||[]).slice();
@@ -7611,7 +7692,7 @@ appSync();
    it can never bounce back to the old one, then loads it at a fresh address
    and says "Updated" once it is in. */
 (function staying(){
-  const BUILD="2026.11.29·0008";
+  const BUILD="2026.11.29·0045";
   const row=$("updRow"),bT=$("updT"),bS=$("updS"),btn=$("updBtn");
   /* 2026.11.27·1403 reads as 27 Nov · 14:03 */
   const pretty=v=>{const m=/^(\d{4})\.(\d\d)\.(\d\d)·(\d\d)(\d\d)$/.exec(v||"");if(!m)return v;
