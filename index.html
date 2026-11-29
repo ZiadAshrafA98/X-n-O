@@ -2098,6 +2098,41 @@ html.dragging,html.dragging *{-webkit-user-select:none!important;user-select:non
 
 #lineBtn.asked{background:color-mix(in srgb,var(--amber) 14%,transparent);color:var(--amber)}
 #lineBtn.asked svg{transform:rotate(45deg)}
+
+.cheer-fx{position:fixed;z-index:70;pointer-events:none;font-size:18px;line-height:1;text-shadow:0 2px 8px rgba(0,0,0,.35)}
+
+/* ---------- the QR as its own sheet, in front (phones) ---------- */
+.qs-dim{position:fixed;inset:0;z-index:58;background:rgba(0,0,0,.35)}
+.qr-sheet{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 20px max(26px,env(safe-area-inset-bottom));border-radius:30px 30px 0 0;background:var(--slab);box-shadow:0 -12px 40px rgba(0,0,0,.4);touch-action:none}
+.qr-sheet[hidden]{display:none}
+.qs-grab{width:40px;height:5px;border-radius:9px;background:var(--chip-2);margin-bottom:4px}
+.qr-sheet .rc-back{align-self:flex-start;height:40px;padding:0 16px 0 10px;gap:4px;border-radius:999px;font-size:15px;font-weight:500;background:var(--chip);display:flex;align-items:center}
+.qr-sheet .rc-back svg{width:20px;height:20px}
+.qr-sheet h3{margin:6px 0 0;font-size:23px;font-weight:600;letter-spacing:-.02em}
+.qs-sub{margin:0 0 10px;font-size:14px;color:var(--mute)}
+.qr-sheet .qr{width:min(260px,64vw);height:min(260px,64vw);padding:16px;border-radius:26px;background:#fff;opacity:1;box-shadow:0 0 0 5px color-mix(in srgb,var(--friend) 22%,transparent)}
+.qr-sheet .rc-qrcode{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:12px}
+.qr-sheet .rc-awake{display:flex;align-items:center;gap:7px;margin:8px 0 0;font-size:12.5px;color:var(--mute)}
+/* ---------- the room sheet on a phone: every way to bring someone in ---------- */
+@media (max-width:1079px) and (orientation:portrait),(max-width:1079px) and (min-height:541px){
+  #dlgRoom .rp-share{display:flex;padding:2px 2px 2px}
+  #dlgRoom #rpLink{display:flex}
+  #dlgRoom .rp-share .btn{height:40px;font-size:13px}
+}
+/* desktop: the room window already has Copy code, Copy link and the QR, so no extra Invite */
+@media (min-width:1080px){#rpInvite{display:none}}
+/* Take turns gets its icon */
+.rp-turns-ic{width:36px;height:36px;flex:none;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,var(--green) 14%,transparent);color:var(--green)}
+.rp-turns-ic svg{width:19px;height:19px}
+/* the result with a hand-over coming: the two buttons share a row, so nothing is squeezed */
+.result:has(#resNext:not([hidden])){gap:10px}
+.result:has(#resNext:not([hidden])) .res-actions{flex-direction:row;width:min(100%,320px)}
+.result:has(#resNext:not([hidden])) #playAgain{flex:1 1 0;min-width:0;padding:0 14px;height:48px}
+.result:has(#resNext:not([hidden])) .res-row{flex:1 1 0}
+.result:has(#resNext:not([hidden])) .res-row .btn{height:48px}
+.result:has(#resNext:not([hidden])) .res-title{font-size:clamp(28px,calc(var(--bs) * .09),44px)}
+/* joined: the green badge spans the code's whole row */
+.otp .capsule{left:0;right:0;width:auto;margin-left:0}
 </style>
 </head>
 <body>
@@ -2259,7 +2294,7 @@ html.dragging,html.dragging *{-webkit-user-select:none!important;user-select:non
   <div class="foot stag"><button class="btn" id="resetScore" type="button" style="width:100%">Reset score</button></div>
   <div class="upd-row stag" id="updRow" data-s="idle" aria-live="polite">
     <span class="upd-ic" aria-hidden="true"><svg class="i-sync" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.4L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.6 4.4L20 16"/><path d="M20 20.5V16h-4.5"/></svg><svg class="i-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><svg class="i-new" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10.5 5 5 5-5"/><path d="M5 20h14"/></svg></span>
-    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.11.29·0045</span></span>
+    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.11.29·0141</span></span>
     <button class="btn" id="updBtn" type="button">Check</button>
   </div>
 </section>
@@ -2318,6 +2353,15 @@ html.dragging,html.dragging *{-webkit-user-select:none!important;user-select:non
   <button class="btn primary" id="instOk" type="button" style="width:100%" data-close>Got it</button>
 </section>
 
+<div class="qs-dim" id="qsDim" hidden></div>
+<section class="qr-sheet" id="qrSheet" role="dialog" aria-modal="true" aria-label="Scan to join" hidden>
+  <span class="qs-grab" aria-hidden="true"></span>
+  <button class="btn rc-back" id="qsBack" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Back</button>
+  <h3>Scan to join</h3><p class="qs-sub">Hold this up to your friend's camera</p>
+  <div class="qr" id="qsQr" role="img" aria-label="QR code with the invite link"></div>
+  <div class="rc-qrcode"><span>Or type the code</span><b id="qsCode"></b></div>
+  <p class="rc-awake"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span>The screen stays on while the code is showing</span></p>
+</section>
 <section class="dlg pop room-pop" id="dlgRoom" role="dialog" aria-modal="true" aria-labelledby="roomTitle" tabindex="-1" hidden data-nofoot>
   <span class="grab" aria-hidden="true"></span>
   <div class="dlg-head"><h2 id="roomTitle"><span class="rp-t">Room</span> <span class="ccode" id="rpCode"></span></h2><button class="btn rp-invite" id="rpInvite" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg><span class="lbl" id="rpInviteLbl">Invite</span></button><button class="sq" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
@@ -2331,7 +2375,7 @@ html.dragging,html.dragging *{-webkit-user-select:none!important;user-select:non
   <div class="court" id="rpCourt"></div>
   <div class="rp-label rp-l2"><span>In the stands</span><span id="rpStandsN"></span></div>
   <div class="stands" id="rpStands"></div>
-  <button class="rp-turns" id="rpTurns" type="button" role="switch" aria-checked="false" hidden><span class="rp-turns-t"><b>Take turns</b><span>When your opponent loses, they go to the stands and the next in line plays you. You keep your seat as host.</span></span><span class="rp-sw" aria-hidden="true"><i></i></span></button>
+  <button class="rp-turns" id="rpTurns" type="button" role="switch" aria-checked="false" hidden><span class="rp-turns-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg></span><span class="rp-turns-t"><b>Take turns</b><span>When your opponent loses, they go to the stands and the next in line plays you. You keep your seat as host.</span></span><span class="rp-sw" aria-hidden="true"><i></i></span></button>
   <p class="rp-hint" id="rpHint"></p>
   <button class="rp-me" id="rpProfile" type="button"><span class="orb" id="rpMeOrb"></span><span class="rp-me-t"><b id="rpMeName"></b><span>Edit your profile</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
   <button class="btn" id="rpSettings" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9M19 6h1M4 12h3M13 12h7M4 18h11M21 18h-1"/><circle cx="16" cy="6" r="2.5"/><circle cx="10" cy="12" r="2.5"/><circle cx="18" cy="18" r="2.5"/></svg><span>Room settings</span></button>
@@ -4616,7 +4660,7 @@ let takeTurns=!!store.get("xo.turns",false),rotT=null,rotAt=0,rotId=null;const R
 /* Hosts come and go. hostEpoch counts the hand-overs, so everyone follows the newest host.
    heard: when each person last said anything. asks: watchers asking the host to play next.
    approved: who the host said yes to (with Take turns on, everyone in line is). */
-let hostEpoch=0,myAsk=null;const heard=new Map(),asks=new Map(),approved=new Set();const HOST_GONE=15000;
+let hostEpoch=0,myAsk=null,verWarned=false;const heard=new Map(),asks=new Map(),approved=new Set();const HOST_GONE=15000;
 /* ---------- names and the room roster ---------- */
 /* Everyone gets a friendly name and a colour from their id, and can rename
    themselves. The host owns the roster (who plays, who watches) and shares
@@ -4762,7 +4806,7 @@ function startPing(){
   clearInterval(pingTimer);
   pingTimer=setInterval(()=>{
     if(!room)return;
-    publish({t:"ping",p:partner});
+    publish({t:"ping",p:partner,b:"2026.11.29·0141"});
     if(isHost){const now=Date.now(),n=aud.size;for(const [id,t] of aud)if(now-t>PEER_LOST)aud.delete(id);
       if(aud.size!==n){audIds=[...aud.keys()];render()}
       if(partner&&now-partnerSeen>PEER_LOST&&aud.size)fillSeat();else pushRoom()}
@@ -4823,7 +4867,9 @@ function onMessage(m){
   if(qs.has("debug"))console.log("[xo]",isHost?"host":"guest",JSON.stringify(m));
   seen.add(m.mid);if(seen.size>2000)seen=new Set([...seen].slice(-500));
   heard.set(m.from,Date.now());
+  if(m.t==="ping"&&typeof m.b==="string"&&m.b!=="2026.11.29·0141"&&!verWarned){verWarned=true;toast("Someone here is on another version of the game. Refresh to play together smoothly")}
   if(m.to&&m.to!==myId)return;
+  if(m.t==="cheer"&&typeof m.p==="string")cheerFx(m.p,m.from);
   if(m.t==="handover"&&m.to===myId&&!isHost&&(m.e|0)>hostEpoch){takeOver(m.room||roster,m.from,typeof m.next==="string"?m.next:null,m.e|0);return}
   if(m.t==="room"&&m.host===m.from&&m.from!==myId&&(m.e|0)>hostEpoch){adoptHost(m);return}
   const fromPartner=partner&&m.from===partner;
@@ -4876,6 +4922,8 @@ function onMessage(m){
     if(!partner||!connOpen){rejected=m.why==="removed"?"removed":true;clearInterval(joinTimer);otpError(m.why==="removed"?"Removed from this room":"Room is full");render()}
     return;
   }
+  if(isHost&&!aud.has(m.from)&&m.from!==partner&&connOpen!==undefined&&["ping","ask","cheer","line","emote","name"].includes(m.t)&&!banned.has(m.from)&&aud.size<AUD_MAX&&(m.t!=="ping"||m.p!==myId)){
+    aud.set(m.from,Date.now());audIds=[...aud.keys()];pushRoom();render()}
   if(isHost&&aud.has(m.from)){
     aud.set(m.from,Date.now());
     if(m.t==="bye"){aud.delete(m.from);cheers.delete(m.from);line=line.filter(x=>x!==m.from);asks.delete(m.from);approved.delete(m.from);audIds=[...aud.keys()];pushRoom();render()}
@@ -4933,6 +4981,7 @@ function joinRoom(c){
   begin(c,false,null);
 }
 function leave(silent){
+  if(!$("qrSheet").hidden)qrSheetClose();
   if(mm)mmStop();if(!silent)viaMatch=null;
   if(room&&!silent)publish({t:"bye"});
   clearInterval(pingTimer);clearInterval(joinTimer);clearTimeout(joinedTimer);
@@ -5184,7 +5233,7 @@ $("copyCode").addEventListener("click",async()=>{toast(await copyText(room||"")?
 const flash=(b,t)=>{const o=b.textContent;b.textContent=t;b.disabled=true;setTimeout(()=>{b.textContent=o;b.disabled=false},1300)};
 $("rwCopyCode").addEventListener("click",async e=>flash(e.currentTarget,await copyText(room||"")?"Copied":"Failed"));
 $("rwLink").addEventListener("click",async e=>flash(e.currentTarget,await copyText(linkFor(room))?"Copied":"Failed"));
-$("rwQr").addEventListener("click",()=>$("qrBtn").click());
+$("rwQr").addEventListener("click",()=>{if(narrowMQ.matches)qrSheetOpen($("dock"));else $("qrBtn").click()});
 $("rcBack").addEventListener("click",()=>{if(qrOpen)$("qrBtn").click()});
 /* while the QR is up the screen stays awake, so it does not dim mid-scan */
 let qrWake=null;
@@ -5254,6 +5303,43 @@ $("pasteBtn").addEventListener("click",async()=>{
 });
 $("joinBtn").addEventListener("click",()=>{otpVal.length===5?joinRoom(otpVal):otpError("Codes have 5 characters")});
 
+/* ---------- the QR, as its own sheet (phones) ----------
+   It slides up in front; the sheet that was showing steps back a little and dims,
+   like a card behind a card. Back, a tap on the dimmed part, or a pull down puts it away. */
+let qsBehind=null;
+function qrSheetOpen(behind){
+  if(!room||!drawQR(linkFor(room)))return;
+  const s=$("qrSheet"),dim=$("qsDim");if(!s.hidden)return;
+  $("qsQr").innerHTML=$("qr").innerHTML.replace(/qrHolo/g,"qsHolo");$("qsCode").textContent=room;
+  s.hidden=false;dim.hidden=false;qsBehind=behind&&onScreen(behind)?behind:null;keepAwake(true);
+  if(still)return;
+  const sv=$("qsQr").querySelector("svg");if(sv){sv.classList.add("drawin");setTimeout(()=>sv.classList.remove("drawin"),950)}
+  s.animate([{transform:"translateY(100%)"},{transform:"none"}],{duration:560,easing:"cubic-bezier(.32,1.12,.42,1)"});
+  dim.animate([{opacity:0},{opacity:1}],{duration:400,easing:"ease",fill:"forwards"});
+  if(qsBehind)qsBehind.animate([{transform:getComputedStyle(qsBehind).transform==="none"?"none":getComputedStyle(qsBehind).transform,filter:"brightness(1)",borderRadius:"30px 30px 0 0"},{transform:"translateY(-14px) scale(.93)",filter:"brightness(.7)",borderRadius:"28px"}],{duration:560,easing:"cubic-bezier(.32,.72,0,1)",fill:"forwards"}).id="qsBack";
+}
+function qrSheetClose(fromDrag){
+  const s=$("qrSheet"),dim=$("qsDim");if(s.hidden)return;keepAwake(false);
+  const done=()=>{s.hidden=true;dim.hidden=true;s.style.transform="";dim.getAnimations().forEach(a=>a.cancel())};
+  if(qsBehind){const back=qsBehind.getAnimations().find(a=>a.id==="qsBack");if(back){back.reverse();back.onfinish=()=>back.cancel()}}
+  qsBehind=null;
+  if(still){done();return}
+  const from=s.style.transform||"none";s.style.transform="";
+  s.animate([{transform:from},{transform:"translateY(100%)"}],{duration:fromDrag?280:380,easing:"cubic-bezier(.4,0,.6,1)",fill:"forwards"}).onfinish=done;
+  dim.animate([{opacity:1},{opacity:0}],{duration:380,easing:"ease",fill:"forwards"});
+}
+$("qsBack").addEventListener("click",()=>qrSheetClose());
+$("qsDim").addEventListener("click",()=>qrSheetClose());
+/* pull it down to put it away */
+(()=>{const s=$("qrSheet");let y0=null,dy=0,lt=0,ly=0,v=0;
+  const st=(y,t)=>{if(t.closest("button"))return;y0=y;dy=0;ly=y;lt=performance.now();v=0};
+  const mv=(y,e)=>{if(y0==null)return;dy=Math.max(0,y-y0);const n=performance.now();v=(y-ly)/Math.max(1,n-lt);ly=y;lt=n;s.style.transform=`translateY(${dy}px)`;if(e&&e.cancelable)e.preventDefault()};
+  const en=()=>{if(y0==null)return;y0=null;if(dy>90||v>.4)qrSheetClose(true);else{const f=s.style.transform;s.style.transform="";if(!still&&f)s.animate([{transform:f},{transform:"none"}],{duration:380,easing:"cubic-bezier(.32,1.2,.42,1)"})}};
+  s.addEventListener("touchstart",e=>{if(e.touches.length===1)st(e.touches[0].clientY,e.target)},{passive:true});
+  s.addEventListener("touchmove",e=>mv(e.touches[0].clientY,e),{passive:false});s.addEventListener("touchend",en);s.addEventListener("touchcancel",en);
+  s.addEventListener("pointerdown",e=>{if(e.pointerType!=="touch"){st(e.clientY,e.target);if(y0!=null)s.setPointerCapture(e.pointerId)}});
+  s.addEventListener("pointermove",e=>{if(e.pointerType!=="touch")mv(e.clientY,null)});s.addEventListener("pointerup",e=>{if(e.pointerType!=="touch")en()});
+})();
 /* ---------- the empty seat: it could be anyone ----------
    While you wait, faces roll through the empty seat in black and white, one
    after another. When someone joins, the roll fades and their own face drops in. */
@@ -5692,7 +5778,7 @@ function answerAsk(id,ok){
 }
 function applyRoom(m){
   const before=audIds.length;takeRoster(m,m.from);
-  if(role==="aud"){hostId=m.from;guestId=roster.guest}
+  if(role==="aud"){hostId=m.from;guestId=roster.guest;if(!roster.aud.includes(myId)&&roster.guest!==myId)sendJoin()}
   if(role==="player"&&roster.guest===myId&&partner!==m.from){partner=m.from;connOpen=true;partnerSeen=Date.now();netShown="live"}
   if(role==="player"&&roster.guest!==myId&&roster.aud.includes(myId)){
     role="aud";hostId=m.from;guestId=roster.guest;partner=null;connOpen=true;partnerSeen=Date.now();netShown="live";outReq=null;inReq=null;
@@ -5858,7 +5944,7 @@ function qrSideClose(instant){
 }
 function qrSideOpen(btn){
   const c=$("rpQrSide"),d=$("dlgRoom");
-  $("rpQrSideImg").innerHTML=$("qr").innerHTML;c.hidden=false;
+  $("rpQrSideImg").innerHTML=$("qr").innerHTML.replace(/qrHolo/g,"sdHolo");c.hidden=false;
   const dr=d.getBoundingClientRect(),br=btn.getBoundingClientRect(),w=c.offsetWidth,h=c.offsetHeight;
   const right=dr.right+14+w<=innerWidth-12,left=right?dr.right+14:Math.max(12,dr.left-14-w);
   const top=Math.max(12,Math.min(innerHeight-h-12,br.top+br.height/2-h/2));
@@ -5869,9 +5955,10 @@ function qrSideOpen(btn){
 }
 $("rpQrBtn").addEventListener("click",e=>{
   const b=e.currentTarget;
+  if(narrowMQ.matches){qrSheetOpen($("dlgRoom"));return}
   if(!narrowMQ.matches){if(!$("rpQrSide").hidden){qrSideClose();return}if(!drawQR(linkFor(room)))return;qrSideOpen(b);return}
   const w=$("rpQrWrap"),open=!w.classList.contains("open");
-  if(open){if(!drawQR(linkFor(room)))return;$("rpQr").innerHTML=$("qr").innerHTML}
+  if(open){if(!drawQR(linkFor(room)))return;$("rpQr").innerHTML=$("qr").innerHTML.replace(/qrHolo/g,"rpHolo")}
   b.setAttribute("aria-expanded",String(open));w.classList.toggle("open",open);
 });
 addEventListener("resize",()=>qrSideClose(true));
@@ -5991,7 +6078,7 @@ function cheerFor(s){
   if(role!=="aud"||!connOpen)return;
   const p=playerOfMark(s),now=cheerOf(myId)===p?null:p;
   roster.cheer=roster.cheer||{};if(now)roster.cheer[myId]=now;else delete roster.cheer[myId];
-  publish({t:"cheer",p:now});buzz(8);render();
+  publish({t:"cheer",p:now});buzz(8);if(now)cheerFx(now,myId);render();
 }
 function toggleLine(){
   if(role!=="aud"||!connOpen)return;
@@ -6030,6 +6117,19 @@ function renderNext(){
   if(el.dataset.k===k)return;el.dataset.k=k;el.hidden=false;
   const who=n.id===myId?"You play next":role==="aud"||isHost?`${esc(nameOf(n.id))} plays ${isHost?"you":"the host"} next`:`${esc(nameOf(n.id))} takes your seat next`;
   el.innerHTML=`<svg class="rn-ring" viewBox="0 0 30 30" aria-hidden="true"><circle class="bg" cx="15" cy="15" r="12"/><circle class="fg" cx="15" cy="15" r="12" pathLength="1" style="animation-duration:${left}ms"/></svg><span class="orb" style="background:${orbBg(n.id)}"></span><span class="rn-t"><b>Take turns</b><span>${who}</span></span>`;
+}
+/* hearts and sparkles burst from the player someone cheers for, on every screen */
+function cheerFx(pid,from){
+  if(still||mode!=="online")return;const m=markOfPlayer(pid);if(!m)return;
+  const orb=$("p"+m+"orb");if(!orb||!orb.offsetParent)return;const r=orb.getBoundingClientRect();
+  const col=m==="X"?"var(--x)":"var(--o)",n=9;
+  for(let i=0;i<n;i++){const s=document.createElement("span");s.className="cheer-fx";s.textContent=i%3===2?"✦":"♥";
+    Object.assign(s.style,{left:(r.left+r.width/2)+"px",top:(r.top+r.height/2)+"px",color:col});document.body.appendChild(s);
+    const a=(-90+(i-(n-1)/2)*18)*Math.PI/180,d=60+Math.random()*50;
+    s.animate([{transform:"translate(-50%,-50%) scale(.3)",opacity:0},{transform:`translate(calc(-50% + ${Math.cos(a)*d*.5}px),calc(-50% + ${Math.sin(a)*d*.5}px)) scale(1.15)`,opacity:1,offset:.35},
+      {transform:`translate(calc(-50% + ${Math.cos(a)*d}px),calc(-50% + ${Math.sin(a)*d-20}px)) scale(.8)`,opacity:0}],{duration:1100+Math.random()*300,easing:"cubic-bezier(.2,.7,.3,1)",delay:i*25}).onfinish=()=>s.remove()}
+  orb.animate([{transform:"none"},{transform:"scale(1.12)",offset:.3},{transform:"none"}],{duration:520,easing:"cubic-bezier(.34,1.5,.5,1)"});
+  if(from&&from!==myId&&role!=="aud"&&pid===myId)toast(`${nameOf(from)} is cheering for you`,"friend");
 }
 function renderCrowd(){
   renderNext();
@@ -7018,7 +7118,7 @@ document.querySelectorAll(".dlg").forEach(d=>{
     }
     const now=performance.now();vel=(y-lastY)/Math.max(1,now-lastT);lastY=y;lastT=now;
     dy=Math.max(0,y-y0);
-    if(d._fold){d._fold.set(1-Math.min(1,dy/d._liftH));return}
+    if(d._fold){d._fold.set(1-Math.min(1,dy/(d._liftH*.6)));return}
     d.style.transform=`translateY(${dy}px)`;
     scrim.style.opacity=String(Math.max(0,1-dy/(d.offsetHeight||400)));
   };
@@ -7027,7 +7127,8 @@ document.querySelectorAll(".dlg").forEach(d=>{
     d.style.transition="";scrim.style.transition="";
     document.documentElement.classList.remove("dragging");
     if(d._fold){const f=d._fold;d._fold=null;f.dragging=false;
-      if(dy>d._liftH*.3||vel>.55)f.go(0,()=>{scrim.style.opacity="";closeDialog(true)});
+      if(performance.now()-lastT>90)vel=0;
+      if((vel>.08&&dy>10)||(dy>d._liftH*.18&&vel>=-.1))f.go(0,()=>{scrim.style.opacity="";closeDialog(true)});
       else f.go(1,()=>{});
       return}
     if(dy>Math.min(120,d.offsetHeight*.3)||vel>.55){closeDialog();scrim.style.opacity="";return}
@@ -7692,7 +7793,7 @@ appSync();
    it can never bounce back to the old one, then loads it at a fresh address
    and says "Updated" once it is in. */
 (function staying(){
-  const BUILD="2026.11.29·0045";
+  const BUILD="2026.11.29·0141";
   const row=$("updRow"),bT=$("updT"),bS=$("updS"),btn=$("updBtn");
   /* 2026.11.27·1403 reads as 27 Nov · 14:03 */
   const pretty=v=>{const m=/^(\d{4})\.(\d\d)\.(\d\d)·(\d\d)(\d\d)$/.exec(v||"");if(!m)return v;
@@ -8016,10 +8117,13 @@ appSync();
       /* the game goes inert behind an open sheet: keep the pill reachable until the finger lifts */
       app.inert=false;document.documentElement.classList.add("dragging");lift=Math.max(1,chip.getBoundingClientRect().top-d.getBoundingClientRect().top);y0=y}
     if(e&&e.cancelable)e.preventDefault();
-    const now=performance.now();vel=(y-lastY)/Math.max(1,now-lastT);lastY=y;lastT=now;
-    f.set(Math.min(1,Math.max(0,(y0-y)/lift)))};
+    const now=performance.now(),v1=(y-lastY)/Math.max(1,now-lastT);vel=vel*.4+v1*.6;lastY=y;lastT=now;
+    /* the sheet keeps up with the finger: a short pull already shows most of it */
+    f.set(Math.min(1,Math.max(0,(y0-y)/(lift*.6))))};
   const end=()=>{if(y0==null)return;y0=null;document.documentElement.classList.remove("dragging");if(!f)return;const c=f;f=null;c.dragging=false;if(openDlg)app.inert=true;
-    if(c.progress()>.3||vel<-.5)c.go(1,()=>{});else c.go(0,()=>closeDialog(true))};
+    /* a flick up opens it, however short; otherwise past a fifth of the way */
+    if(performance.now()-lastT>90)vel=0; /* a finger that stopped before letting go is not flicking */
+    if((vel<-.08&&c.progress()>.04)||(c.progress()>.3&&vel<=.1))c.go(1,()=>{});else c.go(0,()=>closeDialog(true))};
   btn.addEventListener("touchstart",e=>{if(e.touches.length===1)begin(e.touches[0].clientX,e.touches[0].clientY)},{passive:true});
   btn.addEventListener("touchmove",e=>{if(y0!=null)move(e.touches[0].clientX,e.touches[0].clientY,e)},{passive:false});
   addEventListener("touchmove",e=>{if(y0!=null&&f)move(e.touches[0].clientX,e.touches[0].clientY,e)},{passive:false});
