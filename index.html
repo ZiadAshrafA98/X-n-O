@@ -2239,6 +2239,8 @@ html.dragging,html.dragging *{-webkit-user-select:none!important;user-select:non
 /* a window too short for the whole bubble: it stops at the top edge instead of running off it */
 .pick.pk-tight[data-open] .pick-panel{max-height:var(--panel-h);overflow:auto;scrollbar-width:none}
 @media (prefers-reduced-motion:reduce){.pick-body,.pick-pill,.pick-item{transition-duration:1ms!important;transition-delay:0ms!important}.pick-pill:active{scale:1}}
+
+.player.tag-still .ptag{animation:none}
 </style>
 </head>
 <body>
@@ -2400,7 +2402,7 @@ html.dragging,html.dragging *{-webkit-user-select:none!important;user-select:non
   <div class="foot stag"><button class="btn" id="resetScore" type="button" style="width:100%">Reset score</button></div>
   <div class="upd-row stag" id="updRow" data-s="idle" aria-live="polite">
     <span class="upd-ic" aria-hidden="true"><svg class="i-sync" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.4L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.6 4.4L20 16"/><path d="M20 20.5V16h-4.5"/></svg><svg class="i-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><svg class="i-new" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10.5 5 5 5-5"/><path d="M5 20h14"/></svg></span>
-    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.11.29·1733</span></span>
+    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.11.29·1740</span></span>
     <button class="btn" id="updBtn" type="button">Check</button>
   </div>
 </section>
@@ -4249,8 +4251,11 @@ const seatLook={},seatBg={},seatName={};
 /* turn "rgb(..) 0px 0px 0px 4px, …" into the same shadows with no size, for a ring to grow from */
 function ringZero(sh){if(!sh||sh==="none")return null;return sh.split(/,(?![^(]*\))/).map(p=>{const c=(p.trim().match(/^([a-z-]+\([^)]*\)|#[0-9a-f]+|[a-z]+)/i)||["transparent"])[0];return c+" 0px 0px 0px 0px"}).join(", ")}
 /* the YOU tag never pops: it grows in beside the name (CSS), and shrinks away before it goes */
-function setYou(p,on){const t=p.querySelector(".ptag");
-  if(on){if(t._out){t._out.cancel();t._out=null}p.classList.add("you");return}
+function setYou(p,on,still2){const t=p.querySelector(".ptag");
+  /* the two players traded places (you switched X and O): you are still on the same side, so the tag
+     simply stays where it is, with no shrinking on one side and growing on the other */
+  if(still2){if(t._out){t._out.cancel();t._out=null}p.classList.add("tag-still");p.classList.toggle("you",on);return}
+  if(on){if(t._out){t._out.cancel();t._out=null}if(!p.classList.contains("you"))p.classList.remove("tag-still");p.classList.add("you");return}
   if(!p.classList.contains("you")||t._out)return;
   if(still||!t.getClientRects().length){p.classList.remove("you");return}
   t._out=t.animate([{maxWidth:"0px",paddingLeft:"0px",paddingRight:"0px",marginLeft:"0px",opacity:0,scale:.5}],{duration:260,easing:"cubic-bezier(.4,0,.2,1)",fill:"forwards"});
@@ -4289,7 +4294,7 @@ function renderPlayers(){
     el.classList.toggle("thinking",mode==="ai"&&!over&&turn===aiSide&&s===aiSide);
     /* the name animates only when the name at this seat changes; two
        elements trading seats keep their names still */
-    const nm=$("p"+s+"name");setYou(nm.closest(".player"),mode!=="local"&&isYou(s));if(nm.textContent!==names[s]){nm.textContent=names[s];nm.classList.remove("swap");
+    const nm=$("p"+s+"name");setYou(nm.closest(".player"),mode!=="local"&&isYou(s),flipNow);if(nm.textContent!==names[s]){nm.textContent=names[s];nm.classList.remove("swap");
       if(seatName[pos]!==undefined&&seatName[pos]!==names[s]&&!still){void nm.offsetWidth;nm.classList.add("swap")}}
     seatName[pos]=names[s];
     tick($("p"+s+"score"),score[s]);
@@ -4936,7 +4941,7 @@ function startPing(){
   clearInterval(pingTimer);
   pingTimer=setInterval(()=>{
     if(!room)return;
-    publish({t:"ping",p:partner,b:"2026.11.29·1733",n:myName,av:myAv});
+    publish({t:"ping",p:partner,b:"2026.11.29·1740",n:myName,av:myAv});
     if(isHost){const now=Date.now(),n=aud.size;for(const [id,t] of aud)if(now-t>PEER_LOST)aud.delete(id);
       if(aud.size!==n){audIds=[...aud.keys()];render()}
       if(partner&&now-partnerSeen>PEER_LOST&&aud.size)fillSeat();else pushRoom()}
@@ -4999,7 +5004,7 @@ function onMessage(m){
   heard.set(m.from,Date.now());
   if(m.t==="away")awayIds.add(m.from);else awayIds.delete(m.from);
   if(m.t==="ping"&&typeof m.n==="string")learnWho(m.from,m.n,m.av);
-  if(m.t==="ping"&&typeof m.b==="string"&&m.b!=="2026.11.29·1733"&&!verWarned){verWarned=true;toast("Someone here is on another version of the game. Refresh to play together smoothly")}
+  if(m.t==="ping"&&typeof m.b==="string"&&m.b!=="2026.11.29·1740"&&!verWarned){verWarned=true;toast("Someone here is on another version of the game. Refresh to play together smoothly")}
   if(m.to&&m.to!==myId)return;
   if(m.t==="cheer"&&typeof m.p==="string")cheerFx(m.p,m.from);
   if(m.t==="handover"&&m.to===myId&&!isHost&&(m.e|0)>hostEpoch&&m.keep){takeOverKeep(m);return}
@@ -6290,7 +6295,7 @@ const BL_POS=(()=>{
 document.addEventListener("visibilitychange",()=>{
   if(!room)return;
   if(document.hidden){publish({t:"away"});return}
-  publish({t:"ping",p:partner,b:"2026.11.29·1733",n:myName,av:myAv});
+  publish({t:"ping",p:partner,b:"2026.11.29·1740",n:myName,av:myAv});
   if(isHost){pushRoom();pushState()}else if(role==="player"&&partner)publish({t:"name",n:myName,av:myAv});
   partnerSeen=Date.now();render();
 });
@@ -8098,7 +8103,7 @@ appSync();
    it can never bounce back to the old one, then loads it at a fresh address
    and says "Updated" once it is in. */
 (function staying(){
-  const BUILD="2026.11.29·1733";
+  const BUILD="2026.11.29·1740";
   const row=$("updRow"),bT=$("updT"),bS=$("updS"),btn=$("updBtn");
   /* 2026.11.27·1403 reads as 27 Nov · 14:03 */
   const pretty=v=>{const m=/^(\d{4})\.(\d\d)\.(\d\d)·(\d\d)(\d\d)$/.exec(v||"");if(!m)return v;
