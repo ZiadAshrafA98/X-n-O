@@ -1409,7 +1409,7 @@ a.sh-act{text-decoration:none}
   .app:is([data-mode="ai"],[data-mode="local"]) .actions{flex-wrap:wrap;row-gap:10px}
   .app:is([data-mode="ai"],[data-mode="local"]) .actions::after{content:"";order:2;flex:0 0 100%;height:0}
   .app:is([data-mode="ai"],[data-mode="local"]) .actions :is(#shareBtn,#btnSettings){order:3;flex:0 0 auto;width:auto;height:46px;padding:0 20px 0 16px;gap:8px}
-  .app:is([data-mode="ai"],[data-mode="local"]) .actions .rb-lbl{display:inline}
+  .app:is([data-mode="ai"],[data-mode="local"]) .actions :is(#shareBtn,#btnSettings) .rb-lbl{display:inline}
   .app:is([data-mode="ai"],[data-mode="local"]) .actions .round:not(#shareBtn):not(#btnSettings){flex:none}
 }
 /* short phones keep one row: every round button holds its circle, and against the computer New round keeps just its icon */
@@ -2195,6 +2195,50 @@ html.dragging,html.dragging *{-webkit-user-select:none!important;user-select:non
 .qr.settle .qr-ink{animation:qrsettle .44s ease .09s both}
 .qr.settle::after{animation:qrbadge .45s cubic-bezier(.34,1.5,.5,1) .28s both}
 @keyframes qrsettle{from{opacity:0}}
+
+/* online, mid-round: New round is there too, as a round button (it asks your friend first) */
+.app[data-mode="online"][data-round="on"]:not([data-role="aud"]) #newBtn{display:inline-flex!important;order:0;flex:none;width:52px;height:52px;padding:0;background:var(--chip);color:var(--ink)}
+.app[data-mode="online"][data-round="on"] #newBtn .nb-lbl{display:none}
+.app[data-mode="online"][data-round="on"] #newBtn svg{width:20px;height:20px}
+@media (max-width:1079px) and (orientation:portrait),(max-width:1079px) and (min-height:541px){
+  .app[data-mode="online"][data-round="on"]:not([data-role="aud"]) #newBtn{width:48px;height:48px}
+}
+/* phones too narrow for five buttons with words: every button keeps its circle, nothing is squeezed */
+@media (max-width:429px){
+  .app[data-mode="online"][data-round="on"] .actions .rb-lbl.ol{display:none}
+  .app[data-mode="online"][data-round="on"] :is(#drawBtn,#resignBtn){flex:none;width:48px;padding:0}
+  .app[data-mode="online"][data-round="on"] .actions{justify-content:center;column-gap:12px}
+}
+
+/* the leaderboard sheet on phones: as tall as the screen allows, so the podium and the list sit whole,
+   with no scrolling to see them; on short screens the small print steps aside first */
+@media (max-width:1079px) and (orientation:portrait),(max-width:1079px) and (min-height:541px){
+  #dlgBoard.lbd{max-height:calc(100dvh - 40px)}
+  #dlgBoard .lb-list{height:clamp(240px,calc(100dvh - 352px),420px)}
+}
+@media (max-width:1079px) and (max-height:700px) and (orientation:portrait),(max-width:1079px) and (max-height:700px) and (min-height:541px){
+  #dlgBoard .lb-foot{display:none}
+  #dlgBoard .lb-list{height:clamp(240px,calc(100dvh - 292px),420px)}
+}
+
+/* ---------- the picker morph, on the button-to-bubble motion ----------
+   the button grows into the bubble in 400 ms on one easing; its own label fades and blurs away at once,
+   the options fade in from a 2px blur 120 ms later, in 150 ms; closing runs the same way back, the label
+   returning once the bubble is mostly a button again. A press sinks it to .97 in 150 ms. */
+:root{--mo-dur:400ms;--mo-ease:cubic-bezier(.22,1,.36,1);--mo-delay:120ms;--mo-fade:150ms;--mo-blur:2px}
+.pick-body{transition:width var(--mo-dur) var(--mo-ease),height var(--mo-dur) var(--mo-ease),border-radius var(--mo-dur) var(--mo-ease),background-color var(--mo-dur) var(--mo-ease),box-shadow var(--mo-dur) var(--mo-ease),scale .15s var(--mo-ease)}
+.pick[data-open] .pick-body{border-radius:18px}
+/* the button's tint, made solid, so nothing behind shows through while it grows */
+.pick:not([data-open]) .pick-body{background:color-mix(in srgb,var(--ink) 6%,var(--bg))}
+.pick-pill{transition:opacity var(--mo-fade) ease-in-out var(--mo-delay),filter var(--mo-fade) ease-in-out var(--mo-delay),scale .15s var(--mo-ease)}
+.pick[data-open] .pick-pill{opacity:0;filter:blur(var(--mo-blur));transition-delay:0ms}
+.pick-pill:active{scale:.97}
+.pick-item{transform:none;transition:opacity var(--mo-fade) ease-in-out,filter var(--mo-fade) ease-in-out}
+.pick[data-open] .pick-item{opacity:1;filter:blur(0);transition:opacity var(--mo-fade) ease-in-out var(--mo-delay),filter var(--mo-fade) ease-in-out var(--mo-delay)}
+.pick:not([data-open]) .pick-item{filter:blur(var(--mo-blur))}
+/* a window too short for the whole bubble: it stops at the top edge instead of running off it */
+.pick.pk-tight[data-open] .pick-panel{max-height:var(--panel-h);overflow:auto;scrollbar-width:none}
+@media (prefers-reduced-motion:reduce){.pick-body,.pick-pill,.pick-item{transition-duration:1ms!important;transition-delay:0ms!important}.pick-pill:active{scale:1}}
 </style>
 </head>
 <body>
@@ -2356,7 +2400,7 @@ html.dragging,html.dragging *{-webkit-user-select:none!important;user-select:non
   <div class="foot stag"><button class="btn" id="resetScore" type="button" style="width:100%">Reset score</button></div>
   <div class="upd-row stag" id="updRow" data-s="idle" aria-live="polite">
     <span class="upd-ic" aria-hidden="true"><svg class="i-sync" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.4L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.6 4.4L20 16"/><path d="M20 20.5V16h-4.5"/></svg><svg class="i-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><svg class="i-new" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10.5 5 5 5-5"/><path d="M5 20h14"/></svg></span>
-    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.11.29·1432</span></span>
+    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.11.29·1733</span></span>
     <button class="btn" id="updBtn" type="button">Check</button>
   </div>
 </section>
@@ -4364,10 +4408,22 @@ function nextStarter(){return opt.alt==="1"?other(starter):starter}
    anything that throws away a game needs both players to agree. */
 function doNew(src){
   if(!canNew())return;
-  if(mode==="online"){if(!room)return;if(inReq&&inReq.kind==="again"){answer(true,src);return}request("again",null,src);return}
+  if(mode==="online"){if(!room)return;if(inReq&&inReq.kind==="again"){answer(true,src);return}
+    /* mid-round it throws away a game in progress: say what happens before asking */
+    if(!over&&!src){askRestart();return}
+    request("again",null,src);return}
   if(mode==="ai")aiSide=other(opt.youAre);
   collapseSrc=src||null;
   newRound(history.length||over?nextStarter():starter);
+}
+function askRestart(){
+  const fr=other(me),fn=hasName(fr)||names[fr]||"your friend";
+  $("cfWho").innerHTML=`<span class="orb" style="background:${sideAvBg(me)||MARK_BG[me]}"></span><span class="orb" style="background:${sideAvBg(fr)||MARK_BG[fr]}"></span>`;
+  $("cfTitle").textContent="Start this round again?";
+  $("cfBody").innerHTML=`We'll ask <b>${esc(fn)}</b> to restart. If they say yes, the board clears and nobody gets a point for this round. If they say no, you keep playing.`;
+  $("cfNo").textContent="Keep playing";$("cfYes").textContent="Ask to restart";$("cfYes").className="btn primary";
+  leaveNext=()=>{if(!over&&canNew())request("again",null,null)};openDialog("dlgConfirm",$("newBtn"));
+  setTimeout(()=>{if(openDlg&&openDlg.id==="dlgConfirm")$("cfNo").focus({preventScroll:true})},40);
 }
 $("newBtn").addEventListener("click",()=>doNew(null));
 $("undoBtn").addEventListener("click",()=>{
@@ -4669,20 +4725,22 @@ function placeMThumb(m,instant){
 function pickOpen(){
   if(pick.hasAttribute("data-open"))return;
   /* on a phone on its side the panel may only grow as tall as the room above the picker */
-  const room=typeof landMQ!=="undefined"&&landMQ.matches?pick.getBoundingClientRect().bottom-12:1e4;
+  /* the bubble never runs off the top of the window: it grows only as tall as the room above the picker */
+  const room=pick.getBoundingClientRect().bottom-12;
   pick.style.setProperty("--panel-h",Math.min(pickPanel.scrollHeight,room)+"px");
-  pick.setAttribute("data-sink","");clearTimeout(pickBeat);
+  pick.classList.toggle("pk-tight",pickPanel.scrollHeight>room);
+  clearTimeout(pickBeat);
+  /* it opens on the press itself: the button's own .97 sink is the feedback */
   pickBeat=setTimeout(()=>{
-    pick.removeAttribute("data-sink");
-    pick.querySelectorAll(".pick-item").forEach((it,i)=>it.style.transitionDelay=(90+i*38)+"ms");
+    pick.querySelectorAll(".pick-item").forEach(it=>it.style.transitionDelay="");
     pick.setAttribute("data-open","");pickPill.setAttribute("aria-expanded","true");
     pick.querySelectorAll(".seg[data-opt]").forEach(sg=>placeThumb(sg,false));placeMThumb(opt.youAre==="O"?"O":"X",true);
     setTimeout(()=>{const c=pick.querySelector('.mcard[aria-pressed="true"]');c&&c.focus({preventScroll:true})},still?0:260);
-  },still?0:90);
+  },0);
 }
 function pickClose(focusPill){
   if(!pick.hasAttribute("data-open"))return;
-  pick.querySelectorAll(".pick-item").forEach(it=>it.style.transitionDelay="0ms");
+  pick.querySelectorAll(".pick-item").forEach(it=>it.style.transitionDelay="");
   pick.removeAttribute("data-open");pickPill.setAttribute("aria-expanded","false");
   if(focusPill)pickPill.focus({preventScroll:true});
 }
@@ -4878,7 +4936,7 @@ function startPing(){
   clearInterval(pingTimer);
   pingTimer=setInterval(()=>{
     if(!room)return;
-    publish({t:"ping",p:partner,b:"2026.11.29·1432",n:myName,av:myAv});
+    publish({t:"ping",p:partner,b:"2026.11.29·1733",n:myName,av:myAv});
     if(isHost){const now=Date.now(),n=aud.size;for(const [id,t] of aud)if(now-t>PEER_LOST)aud.delete(id);
       if(aud.size!==n){audIds=[...aud.keys()];render()}
       if(partner&&now-partnerSeen>PEER_LOST&&aud.size)fillSeat();else pushRoom()}
@@ -4941,7 +4999,7 @@ function onMessage(m){
   heard.set(m.from,Date.now());
   if(m.t==="away")awayIds.add(m.from);else awayIds.delete(m.from);
   if(m.t==="ping"&&typeof m.n==="string")learnWho(m.from,m.n,m.av);
-  if(m.t==="ping"&&typeof m.b==="string"&&m.b!=="2026.11.29·1432"&&!verWarned){verWarned=true;toast("Someone here is on another version of the game. Refresh to play together smoothly")}
+  if(m.t==="ping"&&typeof m.b==="string"&&m.b!=="2026.11.29·1733"&&!verWarned){verWarned=true;toast("Someone here is on another version of the game. Refresh to play together smoothly")}
   if(m.to&&m.to!==myId)return;
   if(m.t==="cheer"&&typeof m.p==="string")cheerFx(m.p,m.from);
   if(m.t==="handover"&&m.to===myId&&!isHost&&(m.e|0)>hostEpoch&&m.keep){takeOverKeep(m);return}
@@ -6232,7 +6290,7 @@ const BL_POS=(()=>{
 document.addEventListener("visibilitychange",()=>{
   if(!room)return;
   if(document.hidden){publish({t:"away"});return}
-  publish({t:"ping",p:partner,b:"2026.11.29·1432",n:myName,av:myAv});
+  publish({t:"ping",p:partner,b:"2026.11.29·1733",n:myName,av:myAv});
   if(isHost){pushRoom();pushState()}else if(role==="player"&&partner)publish({t:"name",n:myName,av:myAv});
   partnerSeen=Date.now();render();
 });
@@ -8040,7 +8098,7 @@ appSync();
    it can never bounce back to the old one, then loads it at a fresh address
    and says "Updated" once it is in. */
 (function staying(){
-  const BUILD="2026.11.29·1432";
+  const BUILD="2026.11.29·1733";
   const row=$("updRow"),bT=$("updT"),bS=$("updS"),btn=$("updBtn");
   /* 2026.11.27·1403 reads as 27 Nov · 14:03 */
   const pretty=v=>{const m=/^(\d{4})\.(\d\d)\.(\d\d)·(\d\d)(\d\d)$/.exec(v||"");if(!m)return v;
