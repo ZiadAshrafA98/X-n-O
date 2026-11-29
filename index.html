@@ -2161,6 +2161,19 @@ html.dragging,html.dragging *{-webkit-user-select:none!important;user-select:non
 }
 
 .qs-done{align-self:stretch;height:52px;margin-top:14px;font-size:15.5px;font-weight:600}
+
+/* the YOU tag sits right of your name where the players stand stacked (desktop), and in its own
+   grid cell on phones; either way it grows in instead of popping */
+.pnrow{display:flex;align-items:center;justify-content:center;min-width:0;max-width:var(--rail,100%)}
+.pnrow .pname{min-width:0}
+.ptag{max-width:48px;overflow:hidden;white-space:nowrap;box-sizing:border-box}
+.pnrow .ptag{margin-left:6px}
+.player.you .ptag{animation:tagIn .42s cubic-bezier(.34,1.4,.5,1) both}
+@keyframes tagIn{from{max-width:0;padding-left:0;padding-right:0;margin-left:0;opacity:0;scale:.5}}
+@media (max-width:1079px) and (orientation:portrait),(max-width:1079px) and (min-height:541px){
+  .pnrow{display:contents}
+  .pnrow .ptag{margin-left:0}
+}
 </style>
 </head>
 <body>
@@ -2195,8 +2208,8 @@ html.dragging,html.dragging *{-webkit-user-select:none!important;user-select:non
   <main class="stage" id="stage">
     <p class="status" id="status" role="status" aria-live="polite"><span class="dot"></span><span class="txt"></span></p>
 
-    <div class="player pl" id="pX"><span class="orb" id="pXorb"><span class="dots"><i></i><i></i><i></i></span></span><span class="pname" id="pXname">Player X</span><span class="ptag" aria-hidden="true">You</span><span class="pscore" id="pXscore" aria-label="X score"><span>0</span></span></div>
-    <div class="player pr" id="pO"><span class="orb o" id="pOorb"><span class="dots"><i></i><i></i><i></i></span></span><span class="pname" id="pOname">Player O</span><span class="ptag" aria-hidden="true">You</span><span class="pscore" id="pOscore" aria-label="O score"><span>0</span></span></div>
+    <div class="player pl" id="pX"><span class="orb" id="pXorb"><span class="dots"><i></i><i></i><i></i></span></span><span class="pnrow"><span class="pname" id="pXname">Player X</span><span class="ptag" aria-hidden="true">You</span></span><span class="pscore" id="pXscore" aria-label="X score"><span>0</span></span></div>
+    <div class="player pr" id="pO"><span class="orb o" id="pOorb"><span class="dots"><i></i><i></i><i></i></span></span><span class="pnrow"><span class="pname" id="pOname">Player O</span><span class="ptag" aria-hidden="true">You</span></span><span class="pscore" id="pOscore" aria-label="O score"><span>0</span></span></div>
 
     <div class="board-wrap" id="boardWrap">
       <div class="board" id="board" role="grid" aria-label="Board"></div>
@@ -2322,7 +2335,7 @@ html.dragging,html.dragging *{-webkit-user-select:none!important;user-select:non
   <div class="foot stag"><button class="btn" id="resetScore" type="button" style="width:100%">Reset score</button></div>
   <div class="upd-row stag" id="updRow" data-s="idle" aria-live="polite">
     <span class="upd-ic" aria-hidden="true"><svg class="i-sync" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.4L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.6 4.4L20 16"/><path d="M20 20.5V16h-4.5"/></svg><svg class="i-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><svg class="i-new" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10.5 5 5 5-5"/><path d="M5 20h14"/></svg></span>
-    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.11.29·0243</span></span>
+    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.11.29·1118</span></span>
     <button class="btn" id="updBtn" type="button">Check</button>
   </div>
 </section>
@@ -4170,6 +4183,13 @@ let flipped=false;
 const seatLook={},seatBg={},seatName={};
 /* turn "rgb(..) 0px 0px 0px 4px, …" into the same shadows with no size, for a ring to grow from */
 function ringZero(sh){if(!sh||sh==="none")return null;return sh.split(/,(?![^(]*\))/).map(p=>{const c=(p.trim().match(/^([a-z-]+\([^)]*\)|#[0-9a-f]+|[a-z]+)/i)||["transparent"])[0];return c+" 0px 0px 0px 0px"}).join(", ")}
+/* the YOU tag never pops: it grows in beside the name (CSS), and shrinks away before it goes */
+function setYou(p,on){const t=p.querySelector(".ptag");
+  if(on){if(t._out){t._out.cancel();t._out=null}p.classList.add("you");return}
+  if(!p.classList.contains("you")||t._out)return;
+  if(still||!t.getClientRects().length){p.classList.remove("you");return}
+  t._out=t.animate([{maxWidth:"0px",paddingLeft:"0px",paddingRight:"0px",marginLeft:"0px",opacity:0,scale:.5}],{duration:260,easing:"cubic-bezier(.4,0,.2,1)",fill:"forwards"});
+  t._out.onfinish=()=>{p.classList.remove("you");t._out.cancel();t._out=null}}
 function renderPlayers(){
   if(mode==="online"&&room)setOnlineNames();
   /* you are always the left player: when you play O you simply take the
@@ -4204,7 +4224,7 @@ function renderPlayers(){
     el.classList.toggle("thinking",mode==="ai"&&!over&&turn===aiSide&&s===aiSide);
     /* the name animates only when the name at this seat changes; two
        elements trading seats keep their names still */
-    const nm=$("p"+s+"name");nm.closest(".player").classList.toggle("you",mode!=="local"&&isYou(s));if(nm.textContent!==names[s]){nm.textContent=names[s];nm.classList.remove("swap");
+    const nm=$("p"+s+"name");setYou(nm.closest(".player"),mode!=="local"&&isYou(s));if(nm.textContent!==names[s]){nm.textContent=names[s];nm.classList.remove("swap");
       if(seatName[pos]!==undefined&&seatName[pos]!==names[s]&&!still){void nm.offsetWidth;nm.classList.add("swap")}}
     seatName[pos]=names[s];
     tick($("p"+s+"score"),score[s]);
@@ -4837,7 +4857,7 @@ function startPing(){
   clearInterval(pingTimer);
   pingTimer=setInterval(()=>{
     if(!room)return;
-    publish({t:"ping",p:partner,b:"2026.11.29·0243",n:myName,av:myAv});
+    publish({t:"ping",p:partner,b:"2026.11.29·1118",n:myName,av:myAv});
     if(isHost){const now=Date.now(),n=aud.size;for(const [id,t] of aud)if(now-t>PEER_LOST)aud.delete(id);
       if(aud.size!==n){audIds=[...aud.keys()];render()}
       if(partner&&now-partnerSeen>PEER_LOST&&aud.size)fillSeat();else pushRoom()}
@@ -4900,7 +4920,7 @@ function onMessage(m){
   heard.set(m.from,Date.now());
   if(m.t==="away")awayIds.add(m.from);else awayIds.delete(m.from);
   if(m.t==="ping"&&typeof m.n==="string")learnWho(m.from,m.n,m.av);
-  if(m.t==="ping"&&typeof m.b==="string"&&m.b!=="2026.11.29·0243"&&!verWarned){verWarned=true;toast("Someone here is on another version of the game. Refresh to play together smoothly")}
+  if(m.t==="ping"&&typeof m.b==="string"&&m.b!=="2026.11.29·1118"&&!verWarned){verWarned=true;toast("Someone here is on another version of the game. Refresh to play together smoothly")}
   if(m.to&&m.to!==myId)return;
   if(m.t==="cheer"&&typeof m.p==="string")cheerFx(m.p,m.from);
   if(m.t==="handover"&&m.to===myId&&!isHost&&(m.e|0)>hostEpoch&&m.keep){takeOverKeep(m);return}
@@ -6161,7 +6181,7 @@ const BL_POS=(()=>{
 document.addEventListener("visibilitychange",()=>{
   if(!room)return;
   if(document.hidden){publish({t:"away"});return}
-  publish({t:"ping",p:partner,b:"2026.11.29·0243",n:myName,av:myAv});
+  publish({t:"ping",p:partner,b:"2026.11.29·1118",n:myName,av:myAv});
   if(isHost){pushRoom();pushState()}else if(role==="player"&&partner)publish({t:"name",n:myName,av:myAv});
   partnerSeen=Date.now();render();
 });
@@ -6865,9 +6885,9 @@ addEventListener("beforeunload",e=>{if(leaveCost()){e.preventDefault();e.returnV
     if(seen("M")||seen("offer.M")||roundsDone>0||mode==="online"||openDlg)return;
     try{if(new URLSearchParams(location.search).has("room"))return}catch(e){}
     mark("offer.M");open("M");
-  },700);
+  },250);
   /* (the intro is sometimes skipped without a word, so wait for it to be gone) */
-  const afterIntro=()=>{if(document.getElementById("splash"))setTimeout(afterIntro,300);else firstLook()};
+  const afterIntro=()=>{if(document.getElementById("splash"))setTimeout(afterIntro,100);else firstLook()};
   afterIntro();
   /* the first time Oldest fades is picked */
   window.learnRule=r=>{if(r==="A"&&!seen("A")&&!seen("offer.A")){mark("offer.A");setTimeout(()=>showOffer("A","New rule","See Oldest fades in 15 seconds"),600)}};
@@ -7894,7 +7914,7 @@ appSync();
    it can never bounce back to the old one, then loads it at a fresh address
    and says "Updated" once it is in. */
 (function staying(){
-  const BUILD="2026.11.29·0243";
+  const BUILD="2026.11.29·1118";
   const row=$("updRow"),bT=$("updT"),bS=$("updS"),btn=$("updBtn");
   /* 2026.11.27·1403 reads as 27 Nov · 14:03 */
   const pretty=v=>{const m=/^(\d{4})\.(\d\d)\.(\d\d)·(\d\d)(\d\d)$/.exec(v||"");if(!m)return v;
