@@ -2028,16 +2028,29 @@ a.sh-act{text-decoration:none}
 /* shorter phones: everything a little smaller, still no scrolling */
 @media (max-width:1079px) and (max-height:760px) and (orientation:portrait),(max-width:1079px) and (max-height:760px) and (min-height:541px){
   .card.room[data-view="open"],.card.room[data-view="qr"]{--rch:calc(100dvh - 150px)}
-  .card.room[data-view="open"]{gap:10px;padding:16px 16px 14px}
-  .card.room[data-view="open"] .card-title{font-size:20px}
-  .card.room[data-view="open"] #meOrb,.card.room[data-view="open"] #seat{width:58px;height:58px}
-  .card.room[data-view="open"] #inviteBtn{height:46px}
-  .card.room[data-view="open"] .rc-hint{display:none}
-  .card.room[data-view="open"] .rw{padding:6px 10px}
-  .card.room[data-view="open"] .rw-ic{width:30px;height:30px}
-  .card.room[data-view="open"] #leaveRoom{height:44px}
+  /* sizes follow the height you have (a browser's address bar takes some), so the room is only as
+     tight as it needs to be: full size near 760px tall, smallest near 560px */
+  .card.room[data-view="open"]{gap:clamp(8px,calc(1.7dvh + 1px),14px);padding:clamp(14px,2.6dvh,22px) 18px clamp(12px,2.2dvh,18px)}
+  .card.room[data-view="open"] .card-title{font-size:clamp(19px,2.9dvh,22px)}
+  .card.room[data-view="open"] #meOrb,.card.room[data-view="open"] #seat{width:clamp(56px,calc(10dvh + 0px),76px);height:clamp(56px,calc(10dvh + 0px),76px)}
+  .card.room[data-view="open"] #inviteBtn{height:clamp(46px,6.8dvh,52px)}
+  .card.room[data-view="open"] .rw{padding:clamp(6px,1.2dvh,9px) 12px}
+  .card.room[data-view="open"] .rw-ic{width:clamp(30px,4.5dvh,34px);height:clamp(30px,4.5dvh,34px)}
+  .card.room[data-view="open"] #leaveRoom{height:clamp(44px,6.3dvh,48px)}
   .card.room[data-view="qr"] .qr{width:min(200px,52vw);height:min(200px,52vw);padding:12px}
   .rc-qrv h3{font-size:20px}
+}
+/* only where it really is short does the line under Invite step aside */
+@media (max-width:1079px) and (max-height:700px) and (orientation:portrait),(max-width:1079px) and (max-height:700px) and (min-height:541px){
+  .card.room[data-view="open"] .rc-hint{display:none}
+}
+/* the smallest screens: each way in keeps its name and button, the line under it steps aside */
+@media (max-width:1079px) and (max-height:620px) and (orientation:portrait),(max-width:1079px) and (max-height:620px) and (min-height:541px){
+  .card.room[data-view="open"] .rw-t>span{display:none}
+  .card.room[data-view="open"] .rw-l{display:none}
+}
+@media (max-width:1079px) and (max-height:580px) and (orientation:portrait),(max-width:1079px) and (max-height:580px) and (min-height:541px){
+  .card.room[data-view="open"]{gap:6px;padding-top:10px}
 }
 
 html.dragging,html.dragging *{-webkit-user-select:none!important;user-select:none!important}
@@ -2343,7 +2356,7 @@ html.dragging,html.dragging *{-webkit-user-select:none!important;user-select:non
   <div class="foot stag"><button class="btn" id="resetScore" type="button" style="width:100%">Reset score</button></div>
   <div class="upd-row stag" id="updRow" data-s="idle" aria-live="polite">
     <span class="upd-ic" aria-hidden="true"><svg class="i-sync" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.4L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.6 4.4L20 16"/><path d="M20 20.5V16h-4.5"/></svg><svg class="i-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><svg class="i-new" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10.5 5 5 5-5"/><path d="M5 20h14"/></svg></span>
-    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.11.29·1415</span></span>
+    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.11.29·1432</span></span>
     <button class="btn" id="updBtn" type="button">Check</button>
   </div>
 </section>
@@ -4865,7 +4878,7 @@ function startPing(){
   clearInterval(pingTimer);
   pingTimer=setInterval(()=>{
     if(!room)return;
-    publish({t:"ping",p:partner,b:"2026.11.29·1415",n:myName,av:myAv});
+    publish({t:"ping",p:partner,b:"2026.11.29·1432",n:myName,av:myAv});
     if(isHost){const now=Date.now(),n=aud.size;for(const [id,t] of aud)if(now-t>PEER_LOST)aud.delete(id);
       if(aud.size!==n){audIds=[...aud.keys()];render()}
       if(partner&&now-partnerSeen>PEER_LOST&&aud.size)fillSeat();else pushRoom()}
@@ -4928,7 +4941,7 @@ function onMessage(m){
   heard.set(m.from,Date.now());
   if(m.t==="away")awayIds.add(m.from);else awayIds.delete(m.from);
   if(m.t==="ping"&&typeof m.n==="string")learnWho(m.from,m.n,m.av);
-  if(m.t==="ping"&&typeof m.b==="string"&&m.b!=="2026.11.29·1415"&&!verWarned){verWarned=true;toast("Someone here is on another version of the game. Refresh to play together smoothly")}
+  if(m.t==="ping"&&typeof m.b==="string"&&m.b!=="2026.11.29·1432"&&!verWarned){verWarned=true;toast("Someone here is on another version of the game. Refresh to play together smoothly")}
   if(m.to&&m.to!==myId)return;
   if(m.t==="cheer"&&typeof m.p==="string")cheerFx(m.p,m.from);
   if(m.t==="handover"&&m.to===myId&&!isHost&&(m.e|0)>hostEpoch&&m.keep){takeOverKeep(m);return}
@@ -6219,7 +6232,7 @@ const BL_POS=(()=>{
 document.addEventListener("visibilitychange",()=>{
   if(!room)return;
   if(document.hidden){publish({t:"away"});return}
-  publish({t:"ping",p:partner,b:"2026.11.29·1415",n:myName,av:myAv});
+  publish({t:"ping",p:partner,b:"2026.11.29·1432",n:myName,av:myAv});
   if(isHost){pushRoom();pushState()}else if(role==="player"&&partner)publish({t:"name",n:myName,av:myAv});
   partnerSeen=Date.now();render();
 });
@@ -8027,7 +8040,7 @@ appSync();
    it can never bounce back to the old one, then loads it at a fresh address
    and says "Updated" once it is in. */
 (function staying(){
-  const BUILD="2026.11.29·1415";
+  const BUILD="2026.11.29·1432";
   const row=$("updRow"),bT=$("updT"),bS=$("updS"),btn=$("updBtn");
   /* 2026.11.27·1403 reads as 27 Nov · 14:03 */
   const pretty=v=>{const m=/^(\d{4})\.(\d\d)\.(\d\d)·(\d\d)(\d\d)$/.exec(v||"");if(!m)return v;
