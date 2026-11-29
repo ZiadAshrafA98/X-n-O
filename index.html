@@ -2343,7 +2343,7 @@ html.dragging,html.dragging *{-webkit-user-select:none!important;user-select:non
   <div class="foot stag"><button class="btn" id="resetScore" type="button" style="width:100%">Reset score</button></div>
   <div class="upd-row stag" id="updRow" data-s="idle" aria-live="polite">
     <span class="upd-ic" aria-hidden="true"><svg class="i-sync" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.4L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.6 4.4L20 16"/><path d="M20 20.5V16h-4.5"/></svg><svg class="i-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><svg class="i-new" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10.5 5 5 5-5"/><path d="M5 20h14"/></svg></span>
-    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.11.29·1412</span></span>
+    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.11.29·1415</span></span>
     <button class="btn" id="updBtn" type="button">Check</button>
   </div>
 </section>
@@ -4865,7 +4865,7 @@ function startPing(){
   clearInterval(pingTimer);
   pingTimer=setInterval(()=>{
     if(!room)return;
-    publish({t:"ping",p:partner,b:"2026.11.29·1412",n:myName,av:myAv});
+    publish({t:"ping",p:partner,b:"2026.11.29·1415",n:myName,av:myAv});
     if(isHost){const now=Date.now(),n=aud.size;for(const [id,t] of aud)if(now-t>PEER_LOST)aud.delete(id);
       if(aud.size!==n){audIds=[...aud.keys()];render()}
       if(partner&&now-partnerSeen>PEER_LOST&&aud.size)fillSeat();else pushRoom()}
@@ -4928,7 +4928,7 @@ function onMessage(m){
   heard.set(m.from,Date.now());
   if(m.t==="away")awayIds.add(m.from);else awayIds.delete(m.from);
   if(m.t==="ping"&&typeof m.n==="string")learnWho(m.from,m.n,m.av);
-  if(m.t==="ping"&&typeof m.b==="string"&&m.b!=="2026.11.29·1412"&&!verWarned){verWarned=true;toast("Someone here is on another version of the game. Refresh to play together smoothly")}
+  if(m.t==="ping"&&typeof m.b==="string"&&m.b!=="2026.11.29·1415"&&!verWarned){verWarned=true;toast("Someone here is on another version of the game. Refresh to play together smoothly")}
   if(m.to&&m.to!==myId)return;
   if(m.t==="cheer"&&typeof m.p==="string")cheerFx(m.p,m.from);
   if(m.t==="handover"&&m.to===myId&&!isHost&&(m.e|0)>hostEpoch&&m.keep){takeOverKeep(m);return}
@@ -6219,7 +6219,7 @@ const BL_POS=(()=>{
 document.addEventListener("visibilitychange",()=>{
   if(!room)return;
   if(document.hidden){publish({t:"away"});return}
-  publish({t:"ping",p:partner,b:"2026.11.29·1412",n:myName,av:myAv});
+  publish({t:"ping",p:partner,b:"2026.11.29·1415",n:myName,av:myAv});
   if(isHost){pushRoom();pushState()}else if(role==="player"&&partner)publish({t:"name",n:myName,av:myAv});
   partnerSeen=Date.now();render();
 });
@@ -6786,6 +6786,7 @@ addEventListener("beforeunload",e=>{if(leaveCost()){e.preventDefault();e.returnV
       b.disabled=L.done||L.busy;
     }
     dots.querySelectorAll("i").forEach((d,k)=>{d.classList.toggle("on",k===L.step);d.classList.toggle("past",k<L.step)});
+    coach();
   }
   function say(t,s){
     if(sayT.textContent===t&&sayS.textContent===s)return;
@@ -6793,12 +6794,12 @@ addEventListener("beforeunload",e=>{if(leaveCost()){e.preventDefault();e.returnV
     if(!still)$("lnSay").animate([{opacity:0,transform:"translateY(6px)"},{opacity:1,transform:"none"}],{duration:320,easing:"cubic-bezier(.22,1,.36,1)"});
   }
   /* a mark slides from one square to another, as in the game */
-  function slide(from,to,side){
+  function slide(from,to,side,noAnim){
     const a=cells[from].getBoundingClientRect(),b=cells[to].getBoundingClientRect();
     cells[to]._slid=true;cells[from]._slid=true;
     const list=L[side];list[list.indexOf(from)]=to;
     draw();
-    if(still)return;
+    if(still||noAnim)return;
     cells[to]._mk.animate([{transform:`translate(${a.left-b.left}px,${a.top-b.top}px) scale(1.15)`},{transform:"translateY(3%) scale(.95)",offset:.75},{transform:"none"}],{duration:380,easing:"cubic-bezier(.3,1.15,.5,1)"});
   }
   /* the other side: blocks a line you are about to finish, never wins, and
@@ -6822,10 +6823,10 @@ addEventListener("beforeunload",e=>{if(leaveCost()){e.preventDefault();e.returnV
   const LESSONS={
     M:[
       {t:"Place your marks",s:"You're X. Tap any empty square.",start(){L.X=[];L.O=[]}},
-      {t:"Now move one",s:"Out of marks. Tap one of your X, then an empty square.",start(){}},
-      {t:"This one has to go",s:"The glowing X stayed too long (5 turns in a game). Move it first.",preset:true,
+      {t:"Now move one",s:"Out of marks. Drag one of your X to an empty square.",start(){}},
+      {t:"This one has to go",s:"The glowing X stayed too long (5 turns in a game). Drag it first.",preset:true,
         start(){L.X=[1,3,7];L.O=[0,5,6];L.due=7}},
-      {t:"Line up three",s:"Move one X to finish a line, and win.",preset:true,start(){L.X=[0,1,6];L.O=[3,4,8];L.due=null}}
+      {t:"Line up three",s:"Drag one X to finish a line, and win.",preset:true,start(){L.X=[0,1,6];L.O=[3,4,8];L.due=null}}
     ],
     A:[
       {t:"A fourth mark",s:"Tap an empty square. Your oldest X, number 1, fades.",preset:true,start(){L.X=[7,0,5];L.O=[1,4,8]}},
@@ -6868,7 +6869,7 @@ addEventListener("beforeunload",e=>{if(leaveCost()){e.preventDefault();e.returnV
     if(les===last){
       if(w){L.won=w;draw();await wait(500);finish();return}
       /* not a win: say so, and put the board back */
-      say("Not quite",L.rule==="M"?"Look for the square that finishes a line, then move an X there.":"Remember number 1 leaves. Which square wins with the other two?");
+      say("Not quite",L.rule==="M"?"Look for the square that finishes a line, then drag an X there.":"Remember number 1 leaves. Which square wins with the other two?");
       await wait(1300);const keep=L.step;await go(keep);
       L.goal=2;draw();return;
     }
@@ -6877,6 +6878,7 @@ addEventListener("beforeunload",e=>{if(leaveCost()){e.preventDefault();e.returnV
     await go(L.step+1);
   }
   function tap(i){
+    if(lEat)return;
     if(!L||L.busy||L.done)return;
     const placing=L.rule==="A"||L.X.length<3;
     if(placing){
@@ -6891,6 +6893,79 @@ addEventListener("beforeunload",e=>{if(leaveCost()){e.preventDefault();e.returnV
     }
     if(L.sel<0||!free(i))return;
     const from=L.sel;L.sel=-1;L.due=null;slide(from,i,"X");buzz(8);afterYou();
+  }
+  /* ---- dragging, exactly as in the game: hold one of your X and drag it. It lifts under your finger,
+     the squares it can go to show a dot, the one under your finger lights up, and letting go there
+     moves it. Let go anywhere else and it flies home. A tap, then a tap, still works too. ---- */
+  let ld=null,lEat=false;
+  /* the floating mark and the demo ghost live inside the sheet (it sits in the top layer), placed in its own units */
+  const inDlg=(x,y,w,h,s)=>{const r=dlg.getBoundingClientRect();return`translate(${x-r.left-w/2}px,${y-r.top-h/2}px) scale(${s})`};
+  const lCellAt=(x,y)=>cells.findIndex(c=>{const r=c.getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom});
+  const liftable=i=>!!L&&!L.busy&&!L.done&&L.rule==="M"&&L.X.length===3&&L.X.includes(i)&&(L.due==null||L.due===i);
+  bd.addEventListener("pointerdown",e=>{
+    if(ld||e.button>0)return;const i=lCellAt(e.clientX,e.clientY);
+    if(i<0||!liftable(i))return;
+    ld={id:e.pointerId,from:i,x0:e.clientX,y0:e.clientY,on:false,f:null,over:-1};
+  });
+  function ldStart(e){
+    const d=ld;d.on=true;L.sel=d.from;buzz(6);draw();
+    const src=cells[d.from],cs=getComputedStyle(src._mk),f=document.createElement("span");
+    f.className="drag-mk X";f.textContent="X";Object.assign(f.style,{position:"absolute",fontSize:cs.fontSize,color:cs.color});
+    dlg.appendChild(f);d.f=f;d.w=f.offsetWidth;d.h=f.offsetHeight;
+    src.classList.add("dragging");try{src.setPointerCapture(e.pointerId)}catch(err){}
+    ldMove(e);
+  }
+  function ldMove(e){
+    const d=ld;d.x=e.clientX;d.y=e.clientY;
+    d.f.style.transform=inDlg(d.x,d.y-d.h*.12,d.w,d.h,1.25);
+    const i=lCellAt(d.x,d.y),want=i>=0&&cells[i].classList.contains("dest")?i:-1;
+    if(want!==d.over){if(d.over>=0)cells[d.over].classList.remove("over");if(want>=0){cells[want].classList.add("over");buzz(4)}d.over=want}
+  }
+  addEventListener("pointermove",e=>{
+    const d=ld;if(!d||d.id!==e.pointerId)return;
+    if(!d.on){if(Math.hypot(e.clientX-d.x0,e.clientY-d.y0)<8)return;if(!liftable(d.from)){ld=null;return}ldStart(e);return}
+    e.preventDefault();ldMove(e);
+  },{passive:false});
+  function ldEnd(e,cancel){
+    const d=ld;if(!d||d.id!==e.pointerId)return;ld=null;
+    if(!d.on)return;
+    lEat=true;setTimeout(()=>{lEat=false},0);
+    const src=cells[d.from];if(d.over>=0)cells[d.over].classList.remove("over");
+    if(!cancel&&d.over>=0&&L&&!L.busy&&!L.done){
+      const to=d.over;d.f.remove();src.classList.remove("dragging");
+      L.sel=-1;L.due=null;slide(d.from,to,"X",true);buzz(8);
+      /* it lands from under your finger, with the same little bounce as in the game */
+      if(!still){const b=cells[to].getBoundingClientRect();cells[to].style.zIndex="2";
+        cells[to]._mk.animate([{transform:`translate(${d.x-(b.left+b.width/2)}px,${d.y-(b.top+b.height/2)}px) scale(1.25)`},{transform:"translateY(3%) scale(.94)",offset:.7},{transform:"none"}],{duration:300,easing:"cubic-bezier(.3,1.2,.5,1)"}).onfinish=()=>{cells[to].style.zIndex=""}}
+      afterYou();return;
+    }
+    /* no square: it flies home and is put down again */
+    const r=src.getBoundingClientRect();
+    const back=still?{finished:Promise.resolve()}:d.f.animate([{transform:d.f.style.transform},{transform:inDlg(r.left+r.width/2,r.top+r.height/2,d.w,d.h,1)}],{duration:260,easing:"cubic-bezier(.3,1.2,.5,1)",fill:"forwards"});
+    back.finished.then(()=>{d.f.remove();src.classList.remove("dragging")});
+    if(L){L.sel=-1;draw()}
+  }
+  addEventListener("pointerup",e=>ldEnd(e,false));
+  addEventListener("pointercancel",e=>ldEnd(e,true));
+  /* the demonstration, as in the game: while you have to move and have not picked one up yet, a faint
+     copy of your X glides to an empty square, on a loop */
+  const lGhost=document.createElement("span");lGhost.className="coach-ghost";lGhost.setAttribute("aria-hidden","true");Object.assign(lGhost.style,{position:"absolute"});dlg.appendChild(lGhost);
+  let gAnim=null,gKey="",gT=null;
+  function coach(){
+    const want=!!L&&!L.busy&&!L.done&&L.rule==="M"&&L.X.length===3&&L.sel<0&&!ld&&(L.step===1||L.step===2)&&!still;
+    const key=want?L.step+L.X.join()+L.O.join():"";
+    if(key===gKey)return;gKey=key;clearTimeout(gT);
+    if(gAnim){gAnim.cancel();gAnim=null}lGhost.style.opacity="0";
+    if(!want)return;
+    /* after the board has settled, so the glide starts and ends exactly on the squares */
+    gT=setTimeout(()=>{if(gKey!==key)return;
+      const from=L.due!=null?L.due:L.X[0],empty=[0,1,2,3,4,5,6,7,8].filter(free);
+      const to=empty.sort((a,b)=>Math.hypot(a%3-from%3,(a/3|0)-(from/3|0))-Math.hypot(b%3-from%3,(b/3|0)-(from/3|0)))[0];if(to==null)return;
+      const a=cells[from].getBoundingClientRect(),b=cells[to].getBoundingClientRect(),cs=getComputedStyle(cells[from]._mk);
+      lGhost.textContent="X";lGhost.style.fontSize=cs.fontSize;lGhost.style.color=cs.color;
+      const w=lGhost.offsetWidth,h=lGhost.offsetHeight,P=(r,s)=>inDlg(r.left+r.width/2,r.top+r.height/2,w,h,s);
+      gAnim=lGhost.animate([{transform:P(a,1),opacity:0},{transform:P(a,1.15),opacity:.55,offset:.18},{transform:P(b,1.15),opacity:.55,offset:.62},{transform:P(b,1),opacity:0,offset:.8},{transform:P(b,1),opacity:0}],{duration:2200,delay:200,iterations:Infinity,easing:"cubic-bezier(.45,0,.25,1)"});
+    },360);
   }
   function open(rule){
     L={rule,step:0,X:[],O:[],sel:-1,busy:false,due:null,goal:-1,done:false};
@@ -7952,7 +8027,7 @@ appSync();
    it can never bounce back to the old one, then loads it at a fresh address
    and says "Updated" once it is in. */
 (function staying(){
-  const BUILD="2026.11.29·1412";
+  const BUILD="2026.11.29·1415";
   const row=$("updRow"),bT=$("updT"),bS=$("updS"),btn=$("updBtn");
   /* 2026.11.27·1403 reads as 27 Nov · 14:03 */
   const pretty=v=>{const m=/^(\d{4})\.(\d\d)\.(\d\d)·(\d\d)(\d\d)$/.exec(v||"");if(!m)return v;
