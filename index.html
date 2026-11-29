@@ -2174,6 +2174,14 @@ html.dragging,html.dragging *{-webkit-user-select:none!important;user-select:non
   .pnrow{display:contents}
   .pnrow .ptag{margin-left:0}
 }
+
+/* the code building itself (qrBuild): blank while the dots pop in, then dark, then the badge */
+.qr-build{position:absolute;pointer-events:none}
+.qr.building svg path{opacity:0!important;animation:none!important}
+.qr.building::after{animation:none;opacity:0}
+.qr.settle .qr-ink{animation:qrsettle .44s ease .09s both}
+.qr.settle::after{animation:qrbadge .45s cubic-bezier(.34,1.5,.5,1) .28s both}
+@keyframes qrsettle{from{opacity:0}}
 </style>
 </head>
 <body>
@@ -2335,7 +2343,7 @@ html.dragging,html.dragging *{-webkit-user-select:none!important;user-select:non
   <div class="foot stag"><button class="btn" id="resetScore" type="button" style="width:100%">Reset score</button></div>
   <div class="upd-row stag" id="updRow" data-s="idle" aria-live="polite">
     <span class="upd-ic" aria-hidden="true"><svg class="i-sync" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.4L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.6 4.4L20 16"/><path d="M20 20.5V16h-4.5"/></svg><svg class="i-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><svg class="i-new" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10.5 5 5 5-5"/><path d="M5 20h14"/></svg></span>
-    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.11.29·1118</span></span>
+    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.11.29·1408</span></span>
     <button class="btn" id="updBtn" type="button">Check</button>
   </div>
 </section>
@@ -4857,7 +4865,7 @@ function startPing(){
   clearInterval(pingTimer);
   pingTimer=setInterval(()=>{
     if(!room)return;
-    publish({t:"ping",p:partner,b:"2026.11.29·1118",n:myName,av:myAv});
+    publish({t:"ping",p:partner,b:"2026.11.29·1408",n:myName,av:myAv});
     if(isHost){const now=Date.now(),n=aud.size;for(const [id,t] of aud)if(now-t>PEER_LOST)aud.delete(id);
       if(aud.size!==n){audIds=[...aud.keys()];render()}
       if(partner&&now-partnerSeen>PEER_LOST&&aud.size)fillSeat();else pushRoom()}
@@ -4920,7 +4928,7 @@ function onMessage(m){
   heard.set(m.from,Date.now());
   if(m.t==="away")awayIds.add(m.from);else awayIds.delete(m.from);
   if(m.t==="ping"&&typeof m.n==="string")learnWho(m.from,m.n,m.av);
-  if(m.t==="ping"&&typeof m.b==="string"&&m.b!=="2026.11.29·1118"&&!verWarned){verWarned=true;toast("Someone here is on another version of the game. Refresh to play together smoothly")}
+  if(m.t==="ping"&&typeof m.b==="string"&&m.b!=="2026.11.29·1408"&&!verWarned){verWarned=true;toast("Someone here is on another version of the game. Refresh to play together smoothly")}
   if(m.to&&m.to!==myId)return;
   if(m.t==="cheer"&&typeof m.p==="string")cheerFx(m.p,m.from);
   if(m.t==="handover"&&m.to===myId&&!isHost&&(m.e|0)>hostEpoch&&m.keep){takeOverKeep(m);return}
@@ -5379,7 +5387,7 @@ function qrSheetOpen(behind){
   s.getAnimations().forEach(a=>a.cancel());dim.getAnimations().forEach(a=>a.cancel());s.style.transform="";
   s.hidden=false;dim.hidden=false;qsBehind=behind&&onScreen(behind)?behind:null;keepAwake(true);
   if(still)return;
-  const sv=$("qsQr").querySelector("svg");if(sv){sv.classList.add("drawin");setTimeout(()=>sv.classList.remove("drawin"),950)}
+  qrBuild($("qsQr"));
   s.animate([{transform:"translateY(100%)"},{transform:"none"}],{duration:560,easing:"cubic-bezier(.32,1.12,.42,1)"});
   dim.animate([{opacity:0},{opacity:1}],{duration:400,easing:"ease",fill:"forwards"});
   /* the sheet behind steps back on a linear clock that the QR sheet drives: by itself on open and
@@ -5432,23 +5440,51 @@ function roulette(seat,on){
   seat.appendChild(r);
 }
 /* ---------- QR: show the invite, or scan one ---------- */
-let qrOpen=false,qrFor="";
+let qrOpen=false,qrFor="",qrMods=[],qrN=0;
 function drawQR(text){
   if(typeof qrcode!=="function")return false;
   if(qrFor===text)return true;
   const q=qrcode(0,"H");q.addData(text);q.make();const n=q.getModuleCount();let d="";
   /* soft modules: lightly rounded squares that still touch, so cameras read them */
   /* one shape for all the dots (cheap to draw), drawn twice: dark, and a colourful copy for the draw-in */
-  for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))d+=`M${c} ${r}h1.02v1.02h-1.02z`;
+  qrN=n;qrMods=[];
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c)){d+=`M${c} ${r}h1.02v1.02h-1.02z`;qrMods.push([r,c])}
   $("qr").innerHTML=`<svg viewBox="-1 -1 ${n+2} ${n+2}" aria-hidden="true"><defs><linearGradient id="qrHolo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6fd8"/><stop offset=".35" stop-color="#7af0ff"/><stop offset=".65" stop-color="#b6ff7a"/><stop offset="1" stop-color="#b48cff"/></linearGradient></defs><path class="qr-ink" d="${d}" fill="#26262a"/><path class="qr-holo" d="${d}" fill="url(#qrHolo)"/></svg>`;
   qrFor=text;return true;
+}
+/* The code builds itself: it starts as a blank square, and its dots pop in one by one, in shifting
+   holographic colour, sweeping from one corner with a little scatter. When the last dot lands, the
+   colour gives way to the dark code and the XO badge pops in the middle. One canvas, drawn for about a
+   second, then removed: nothing keeps running on the code afterwards. */
+function qrBuild(box){
+  const sv=box&&box.querySelector("svg");if(!sv||still||!qrMods.length)return;
+  if(box._qb){cancelAnimationFrame(box._qb.raf);box._qb.cv.remove();box._qb=null}
+  box.classList.remove("settle");box.classList.add("building");
+  const cv=document.createElement("canvas");cv.className="qr-build";box.appendChild(cv);
+  const b=box.getBoundingClientRect(),s=sv.getBoundingClientRect();
+  Object.assign(cv.style,{left:(s.left-b.left)+"px",top:(s.top-b.top)+"px",width:s.width+"px",height:s.height+"px"});
+  const dpr=Math.min(2,devicePixelRatio||1),W=cv.width=cv.height=Math.max(1,Math.round(s.width*dpr)),x=cv.getContext("2d");
+  const n=qrN,u=W/(n+2),BUILD=1050,POP=170,c1=1.70158,c3=c1+1;
+  const order=qrMods.map(([r,c])=>[r,c,((r+c)/(2*(n-1))*.62+Math.random()*.38)*(BUILD-POP)]);
+  const st={cv,raf:0};box._qb=st;const t0=performance.now();
+  const settle=()=>{box.classList.remove("building");box.classList.add("settle");
+    cv.animate([{opacity:1},{opacity:0}],{duration:440,delay:90,easing:"ease",fill:"forwards"}).onfinish=()=>{cv.remove();if(box._qb===st)box._qb=null}};
+  const f=now=>{if(!cv.isConnected||box._qb!==st)return;const t=now-t0;
+    x.clearRect(0,0,W,W);
+    /* the colours turn slowly while it builds, like foil catching the light */
+    const a=t/700+.8,R=W*.72,h=W/2,g=x.createLinearGradient(h-Math.cos(a)*R,h-Math.sin(a)*R,h+Math.cos(a)*R,h+Math.sin(a)*R);
+    g.addColorStop(0,"#ff6fd8");g.addColorStop(.35,"#7af0ff");g.addColorStop(.65,"#b6ff7a");g.addColorStop(1,"#b48cff");x.fillStyle=g;
+    for(const [r,c,ti] of order){let p=(t-ti)/POP;if(p<=0)continue;if(p>1)p=1;const q=p-1,k=1+c3*q*q*q+c1*q*q,z=u*1.02*k,o=(u*1.02-z)/2;
+      x.fillRect((c+1)*u+o,(r+1)*u+o,z,z)}
+    if(t<BUILD+30)st.raf=requestAnimationFrame(f);else settle()};
+  st.raf=requestAnimationFrame(f);
 }
 $("qrBtn").addEventListener("click",()=>{
   if(!room)return;
   if(!qrOpen&&!drawQR(linkFor(room))){toast("QR not available");return}
   qrOpen=!qrOpen;$("qrBtn").setAttribute("aria-expanded",String(qrOpen));render();
   /* the draw-in plays once, then nothing keeps running on the code */
-  if(qrOpen&&!still){const s=$("qr").querySelector("svg");if(s){s.classList.remove("drawin");void s.getBoundingClientRect();s.classList.add("drawin");clearTimeout(s._dt);s._dt=setTimeout(()=>s.classList.remove("drawin"),950)}}
+  if(qrOpen)qrBuild($("qr"));
 });
 let scanStream=null,scanTimer=0,scanCanvas=null;
 function loadScript(src){return new Promise((res,rej)=>{const t=document.createElement("script");t.src=src;t.onload=res;t.onerror=rej;document.head.appendChild(t)})}
@@ -6181,7 +6217,7 @@ const BL_POS=(()=>{
 document.addEventListener("visibilitychange",()=>{
   if(!room)return;
   if(document.hidden){publish({t:"away"});return}
-  publish({t:"ping",p:partner,b:"2026.11.29·1118",n:myName,av:myAv});
+  publish({t:"ping",p:partner,b:"2026.11.29·1408",n:myName,av:myAv});
   if(isHost){pushRoom();pushState()}else if(role==="player"&&partner)publish({t:"name",n:myName,av:myAv});
   partnerSeen=Date.now();render();
 });
@@ -7914,7 +7950,7 @@ appSync();
    it can never bounce back to the old one, then loads it at a fresh address
    and says "Updated" once it is in. */
 (function staying(){
-  const BUILD="2026.11.29·1118";
+  const BUILD="2026.11.29·1408";
   const row=$("updRow"),bT=$("updT"),bS=$("updS"),btn=$("updBtn");
   /* 2026.11.27·1403 reads as 27 Nov · 14:03 */
   const pretty=v=>{const m=/^(\d{4})\.(\d\d)\.(\d\d)·(\d\d)(\d\d)$/.exec(v||"");if(!m)return v;
