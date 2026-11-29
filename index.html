@@ -2090,7 +2090,11 @@ html.dragging,html.dragging *{-webkit-user-select:none!important;user-select:non
 /* who is watching while you wait: plain words, no button shape around them */
 #rcPeople{height:auto;min-height:0;padding:4px 6px;gap:7px;background:none!important;box-shadow:none!important;border:0;color:var(--mute);font-size:13.5px;font-weight:500;align-self:center}
 #rcPeople svg{width:16px;height:16px;opacity:.8}
-#rcPeople:hover{color:var(--ink)}
+#rcPeople b{font-weight:600;color:var(--friend)}
+#rcPeople:hover b{text-decoration:underline;text-underline-offset:3px}
+@media (max-width:1079px) and (orientation:portrait),(max-width:1079px) and (min-height:541px){
+  .card.room[data-view="open"] #rcPeople{order:2;margin:-6px auto 0;width:auto}
+}
 </style>
 </head>
 <body>
@@ -2252,7 +2256,7 @@ html.dragging,html.dragging *{-webkit-user-select:none!important;user-select:non
   <div class="foot stag"><button class="btn" id="resetScore" type="button" style="width:100%">Reset score</button></div>
   <div class="upd-row stag" id="updRow" data-s="idle" aria-live="polite">
     <span class="upd-ic" aria-hidden="true"><svg class="i-sync" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.4L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.6 4.4L20 16"/><path d="M20 20.5V16h-4.5"/></svg><svg class="i-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><svg class="i-new" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10.5 5 5 5-5"/><path d="M5 20h14"/></svg></span>
-    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.11.29·0005</span></span>
+    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.11.29·0008</span></span>
     <button class="btn" id="updBtn" type="button">Check</button>
   </div>
 </section>
@@ -4999,7 +5003,7 @@ function renderNet(){
   roulette(seat,seatState==="waiting");
   setText($("seatName"),mmS==="search"?"Searching":mmS==="found"?mmPeer.n:joined?(nameOf(partner)||(isHost?"Friend":"Host")):s==="host-wait"?"Waiting…":s==="guest-wait"?"Host":"Opponent");
   if(room)$("rcCode").textContent=room;
-  $("rcPeopleTxt").textContent=`${audIds.length} watching · Choose opponent`;
+  {const t=`${audIds.length} watching · <b>Choose opponent</b>`,el=$("rcPeopleTxt");if(el.innerHTML!==t)el.innerHTML=t}
   applyVis($("roomCard"),[[pill,!!pt],[$("codeRow"),isHost&&(s==="host-wait"||joined)&&!mmS],[$("createRoom"),(s==="idle"||s==="full")&&!mmS],[$("findMatch"),(s==="idle"||s==="full")&&!mmS],
     [$("rcPeople"),isHost&&s==="host-wait"&&audIds.length>0&&!mmS],[$("inviteBtn"),s==="host-wait"&&!mmS],[$("leaveRoom"),(s==="host-wait"||s==="guest-wait")&&!mmS||mmS==="search"],[$("qrWrap"),qrOpen&&isHost&&s==="host-wait"]]);
   if(s!=="host-wait"&&qrOpen){qrOpen=false;$("qrBtn").setAttribute("aria-expanded","false")}
@@ -7607,7 +7611,7 @@ appSync();
    it can never bounce back to the old one, then loads it at a fresh address
    and says "Updated" once it is in. */
 (function staying(){
-  const BUILD="2026.11.29·0005";
+  const BUILD="2026.11.29·0008";
   const row=$("updRow"),bT=$("updT"),bS=$("updS"),btn=$("updBtn");
   /* 2026.11.27·1403 reads as 27 Nov · 14:03 */
   const pretty=v=>{const m=/^(\d{4})\.(\d\d)\.(\d\d)·(\d\d)(\d\d)$/.exec(v||"");if(!m)return v;
