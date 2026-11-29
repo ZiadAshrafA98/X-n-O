@@ -1905,15 +1905,15 @@ a.sh-act{text-decoration:none}
 /* ---------- the invite QR draws itself in, in shifting colour, then settles dark ---------- */
 /* the colourful copy is wiped in from the top-left corner, then the dark code fades in over it */
 .qr .qr-holo{opacity:0}
-.qr svg.drawin .qr-holo{-webkit-mask-image:linear-gradient(135deg,#000 45%,transparent 55%);mask-image:linear-gradient(135deg,#000 45%,transparent 55%);-webkit-mask-size:300% 300%;mask-size:300% 300%;animation:qrwipe 1.5s cubic-bezier(.3,.6,.4,1) both}
-.qr svg.drawin .qr-ink{animation:qrink 1.5s ease both}
-@keyframes qrwipe{0%{opacity:1;-webkit-mask-position:100% 100%;mask-position:100% 100%}55%{opacity:1;-webkit-mask-position:0 0;mask-position:0 0}80%{opacity:1}100%{opacity:0;-webkit-mask-position:0 0;mask-position:0 0}}
-@keyframes qrink{0%,50%{opacity:0}85%,100%{opacity:1}}
+.qr svg.drawin .qr-holo{-webkit-mask-image:linear-gradient(135deg,#000 45%,transparent 55%);mask-image:linear-gradient(135deg,#000 45%,transparent 55%);-webkit-mask-size:300% 300%;mask-size:300% 300%;animation:qrwipe .85s cubic-bezier(.3,.6,.4,1) both}
+.qr svg.drawin .qr-ink{animation:qrink .85s ease both}
+@keyframes qrwipe{0%{opacity:1;-webkit-mask-position:100% 100%;mask-position:100% 100%}60%{opacity:1;-webkit-mask-position:0 0;mask-position:0 0}100%{opacity:0;-webkit-mask-position:0 0;mask-position:0 0}}
+@keyframes qrink{0%,40%{opacity:0}90%,100%{opacity:1}}
 
 /* ---------- board 1: the room is open (phones) ---------- */
 .rc-hint,.rc-ways,.rc-qrv,.rc-qrcode,.rc-awake{display:none}
 .qr{position:relative}
-.qr::after{content:"XO";position:absolute;left:50%;top:50%;width:22%;height:22%;transform:translate(-50%,-50%);display:grid;place-items:center;border-radius:22%;background:#101011;color:#f5f5f5;font:700 13px var(--sans,Inter),system-ui;letter-spacing:.06em;box-shadow:0 0 0 4px #f4f4f5;animation:qrbadge .5s cubic-bezier(.34,1.5,.5,1) 1.2s both}
+.qr::after{content:"XO";position:absolute;left:50%;top:50%;width:22%;height:22%;transform:translate(-50%,-50%);display:grid;place-items:center;border-radius:22%;background:#101011;color:#f5f5f5;font:700 13px var(--sans,Inter),system-ui;letter-spacing:.06em;box-shadow:0 0 0 4px #f4f4f5;animation:qrbadge .4s cubic-bezier(.34,1.5,.5,1) .55s both}
 @keyframes qrbadge{from{opacity:0;transform:translate(-50%,-50%) scale(.4)}}
 @media (max-width:1079px) and (orientation:portrait),(max-width:1079px) and (min-height:541px){
   .card.room[data-view="open"]{gap:16px;padding:26px 20px 18px}
@@ -2086,6 +2086,11 @@ html.dragging,html.dragging *{-webkit-user-select:none!important;user-select:non
   .lobby .xc-stage{--cs:66px;height:calc(var(--cs) * 1.4)}
   .lobby h3{font-size:20px}
 }
+
+/* who is watching while you wait: plain words, no button shape around them */
+#rcPeople{height:auto;min-height:0;padding:4px 6px;gap:7px;background:none!important;box-shadow:none!important;border:0;color:var(--mute);font-size:13.5px;font-weight:500;align-self:center}
+#rcPeople svg{width:16px;height:16px;opacity:.8}
+#rcPeople:hover{color:var(--ink)}
 </style>
 </head>
 <body>
@@ -2247,7 +2252,7 @@ html.dragging,html.dragging *{-webkit-user-select:none!important;user-select:non
   <div class="foot stag"><button class="btn" id="resetScore" type="button" style="width:100%">Reset score</button></div>
   <div class="upd-row stag" id="updRow" data-s="idle" aria-live="polite">
     <span class="upd-ic" aria-hidden="true"><svg class="i-sync" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.4L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.6 4.4L20 16"/><path d="M20 20.5V16h-4.5"/></svg><svg class="i-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><svg class="i-new" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10.5 5 5 5-5"/><path d="M5 20h14"/></svg></span>
-    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.11.28·2327</span></span>
+    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.11.29·0005</span></span>
     <button class="btn" id="updBtn" type="button">Check</button>
   </div>
 </section>
@@ -4973,7 +4978,8 @@ function renderNet(){
   const prevNet=app.dataset.net;
   app.dataset.net=netShown;
   const s=netShown,joined=s==="joined";
-  if((s==="host-wait"||s==="guest-wait")&&prevNet!==s&&!still&&!viaMatch)
+  /* on a phone the card's own glide carries your face into the room: no extra pop on top of it */
+  if((s==="host-wait"||s==="guest-wait")&&prevNet!==s&&!still&&!viaMatch&&!matchMedia(PHONE_Q).matches)
     $("meOrb").animate([{transform:"scale(.6)"},{transform:"scale(1.14)",offset:.55},{transform:"scale(.96)",offset:.78},{transform:"none"}],{duration:700,easing:"cubic-bezier(.34,1.2,.5,1)"});
   /* a matched room shows "Match found" until it is live: no code, invite or
      waiting seat, because nobody needs to be invited */
@@ -5258,7 +5264,7 @@ $("qrBtn").addEventListener("click",()=>{
   if(!qrOpen&&!drawQR(linkFor(room))){toast("QR not available");return}
   qrOpen=!qrOpen;$("qrBtn").setAttribute("aria-expanded",String(qrOpen));render();
   /* the draw-in plays once, then nothing keeps running on the code */
-  if(qrOpen&&!still){const s=$("qr").querySelector("svg");if(s){s.classList.remove("drawin");void s.getBoundingClientRect();s.classList.add("drawin");clearTimeout(s._dt);s._dt=setTimeout(()=>s.classList.remove("drawin"),1700)}}
+  if(qrOpen&&!still){const s=$("qr").querySelector("svg");if(s){s.classList.remove("drawin");void s.getBoundingClientRect();s.classList.add("drawin");clearTimeout(s._dt);s._dt=setTimeout(()=>s.classList.remove("drawin"),950)}}
 });
 let scanStream=null,scanTimer=0,scanCanvas=null;
 function loadScript(src){return new Promise((res,rej)=>{const t=document.createElement("script");t.src=src;t.onload=res;t.onerror=rej;document.head.appendChild(t)})}
@@ -6663,6 +6669,13 @@ function anchorPop(d,btn,rect){
   d.style.translate="";
   if(narrowMQ.matches||landMQ.matches||!btn||!d.classList.contains("pop")){d.style.left=d.style.bottom=d.style.top=d.style.transformOrigin="";return}
   const r=rect||btn.getBoundingClientRect();
+  if(d.id==="dlgRoom"&&btn&&btn.id==="chipOpen"){
+    /* from the room pill: the room window opens just above it, grown out of it,
+       and never taller than the room above the pill */
+    const w=d.offsetWidth||440,cx=r.left+r.width/2,left=Math.max(12,Math.min(innerWidth-w-12,cx-w/2));
+    d.style.top="";d.style.left=left+"px";d.style.bottom=(innerHeight-r.top+12)+"px";d.style.maxHeight=Math.max(240,r.top-24)+"px";
+    d.style.transformOrigin=`${cx-left}px calc(100% + 18px)`;return;
+  }
   if(d.id==="dlgRoom"){
     /* the room window always opens in the middle of the screen, whichever
        button opened it, so a tall room never runs off the top; it still
@@ -6677,8 +6690,17 @@ function anchorPop(d,btn,rect){
     const left=toLeft?r.left-w-14:Math.min(innerWidth-w-12,r.right+14),top=Math.max(12,Math.min(innerHeight-h-12,cy-h/2));
     d.style.left=left+"px";d.style.top=top+"px";d.style.bottom="";d.style.transformOrigin=`${toLeft?"calc(100% + 14px)":"-14px"} ${cy-top}px`;return;
   }
-  d.style.top="";
-  const w=d.classList.contains("room-pop")?440:336,cx=r.left+r.width/2;
+  d.style.top="";d.style.maxHeight="";
+  const w=d.classList.contains("room-pop")?440:336,cx=r.left+r.width/2,h=d.offsetHeight||500;
+  /* too tall to open above its button: it opens beside the row of controls instead, to their
+     left (next to the reactions), level with the row and always inside the window */
+  if(r.top-12-h<12){
+    const row=btn.closest(".actions"),rr=row?[...row.children].filter(x=>x.offsetParent).map(x=>x.getBoundingClientRect()).reduce((a,b)=>a.left<b.left?a:b,r):r;
+    const toLeft=rr.left-w-14>=12,left=toLeft?rr.left-w-14:Math.min(innerWidth-w-12,r.right+14);
+    const mh=innerHeight-24,hh=Math.min(h,mh),bottom=Math.max(12,Math.min(innerHeight-r.bottom,innerHeight-12-hh));
+    d.style.left=left+"px";d.style.bottom=bottom+"px";d.style.maxHeight=mh+"px";
+    d.style.transformOrigin=`${toLeft?"calc(100% + 14px)":"-14px"} calc(100% - ${Math.max(0,r.bottom-(innerHeight-bottom-hh))}px)`;return;
+  }
   const left=Math.max(12,Math.min(innerWidth-w-12,cx-w/2));
   d.style.left=left+"px";d.style.bottom=(innerHeight-r.top+12)+"px";d.style.transformOrigin=`${cx-left}px calc(100% + 18px)`;
 }
@@ -7585,7 +7607,7 @@ appSync();
    it can never bounce back to the old one, then loads it at a fresh address
    and says "Updated" once it is in. */
 (function staying(){
-  const BUILD="2026.11.28·2327";
+  const BUILD="2026.11.29·0005";
   const row=$("updRow"),bT=$("updT"),bS=$("updS"),btn=$("updBtn");
   /* 2026.11.27·1403 reads as 27 Nov · 14:03 */
   const pretty=v=>{const m=/^(\d{4})\.(\d\d)\.(\d\d)·(\d\d)(\d\d)$/.exec(v||"");if(!m)return v;
