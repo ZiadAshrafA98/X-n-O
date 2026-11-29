@@ -2140,6 +2140,25 @@ html.dragging,html.dragging *{-webkit-user-select:none!important;user-select:non
 /* the Take turns icon sits at the top, by the title */
 .rp-turns{align-items:flex-start}
 .rp-turns .rp-sw{align-self:center}
+
+/* ---------- desktop: the room window in two columns, so it never needs to scroll ---------- */
+@media (min-width:1080px){
+  #dlgRoom{width:min(780px,calc(100vw - 24px));display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:22px;align-content:start;overflow:visible}
+  #dlgRoom>.dlg-head{grid-column:1/-1;grid-row:1}
+  #dlgRoom>.rp-share{grid-column:1;grid-row:2}
+  #dlgRoom>.rp-qrfold{grid-column:1;grid-row:3}
+  #dlgRoom>.rp-l1{grid-column:1;grid-row:4}
+  #dlgRoom>.court{grid-column:1;grid-row:5;align-self:start}
+  #dlgRoom>.rp-me{grid-column:1;grid-row:6;margin:12px 0 0;align-self:end}
+  #dlgRoom>.rp-l2{grid-column:2;grid-row:2;padding-top:6px}
+  #dlgRoom>.stands{grid-column:2;grid-row:3/5;align-self:start}
+  #dlgRoom>.rp-turns{grid-column:2;grid-row:5;align-self:start;margin-top:12px}
+  #dlgRoom>.rp-hint{grid-column:2;grid-row:6;align-self:end;margin:8px 0 0}
+  #dlgRoom>#rpSettings{grid-column:1;grid-row:7;width:100%;margin:12px 0 0}
+  #dlgRoom>#rpLeave{grid-column:2;grid-row:7;width:100%;margin:12px 0 0}
+  #dlgRoom>.grab{grid-column:1/-1}
+  #dlgRoom>#rpSettings[hidden]+#rpLeave{grid-column:1/-1}
+}
 </style>
 </head>
 <body>
@@ -2301,7 +2320,7 @@ html.dragging,html.dragging *{-webkit-user-select:none!important;user-select:non
   <div class="foot stag"><button class="btn" id="resetScore" type="button" style="width:100%">Reset score</button></div>
   <div class="upd-row stag" id="updRow" data-s="idle" aria-live="polite">
     <span class="upd-ic" aria-hidden="true"><svg class="i-sync" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.4L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.6 4.4L20 16"/><path d="M20 20.5V16h-4.5"/></svg><svg class="i-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><svg class="i-new" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10.5 5 5 5-5"/><path d="M5 20h14"/></svg></span>
-    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.11.29·0200</span></span>
+    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.11.29·0215</span></span>
     <button class="btn" id="updBtn" type="button">Check</button>
   </div>
 </section>
@@ -4813,7 +4832,7 @@ function startPing(){
   clearInterval(pingTimer);
   pingTimer=setInterval(()=>{
     if(!room)return;
-    publish({t:"ping",p:partner,b:"2026.11.29·0200"});
+    publish({t:"ping",p:partner,b:"2026.11.29·0215"});
     if(isHost){const now=Date.now(),n=aud.size;for(const [id,t] of aud)if(now-t>PEER_LOST)aud.delete(id);
       if(aud.size!==n){audIds=[...aud.keys()];render()}
       if(partner&&now-partnerSeen>PEER_LOST&&aud.size)fillSeat();else pushRoom()}
@@ -4821,7 +4840,7 @@ function startPing(){
     if(!isHost&&!rejected){const h=role==="aud"?hostId:(roster.host===partner?partner:null),now=Date.now(),hs=h?heard.get(h)??partnerSeen:now;
       if(h&&now-hs>HOST_GONE){
         if(role==="player")takeOver(roster,null,null,hostEpoch+1);
-        else{const alive=x=>x===myId||now-(heard.get(x)||0)<HOST_GONE,g=guestId&&alive(guestId)&&now-(heard.get(guestId)||0)<HOST_GONE;
+        else{const alive=x=>x===myId||now-(heard.get(x)||0)<HOST_GONE,gid=guestId||roster.guest,g=gid&&alive(gid);
           const first=(roster.aud||[]).find(alive);if(!g&&first===myId&&now-hs>HOST_GONE+4000)takeOver(roster,null,null,hostEpoch+1)}}}
     if(partner&&connOpen&&Date.now()-partnerSeen>PEER_LOST){connOpen=false;render()}
   },PING_EVERY);
@@ -4874,12 +4893,12 @@ function onMessage(m){
   if(qs.has("debug"))console.log("[xo]",isHost?"host":"guest",JSON.stringify(m));
   seen.add(m.mid);if(seen.size>2000)seen=new Set([...seen].slice(-500));
   heard.set(m.from,Date.now());
-  if(m.t==="ping"&&typeof m.b==="string"&&m.b!=="2026.11.29·0200"&&!verWarned){verWarned=true;toast("Someone here is on another version of the game. Refresh to play together smoothly")}
+  if(m.t==="ping"&&typeof m.b==="string"&&m.b!=="2026.11.29·0215"&&!verWarned){verWarned=true;toast("Someone here is on another version of the game. Refresh to play together smoothly")}
   if(m.to&&m.to!==myId)return;
   if(m.t==="cheer"&&typeof m.p==="string")cheerFx(m.p,m.from);
   if(m.t==="handover"&&m.to===myId&&!isHost&&(m.e|0)>hostEpoch&&m.keep){takeOverKeep(m);return}
   if(m.t==="handover"&&m.to===myId&&!isHost&&(m.e|0)>hostEpoch){takeOver(m.room||roster,m.from,typeof m.next==="string"?m.next:null,m.e|0);return}
-  if(m.t==="room"&&m.host===m.from&&m.from!==myId&&(m.e|0)>hostEpoch){adoptHost(m);return}
+  if(m.t==="room"&&m.host===m.from&&m.from!==myId&&((m.e|0)>hostEpoch||((m.e|0)===hostEpoch&&isHost&&m.from<myId))){adoptHost(m);return}
   const fromPartner=partner&&m.from===partner;
   const partnerStale=!partner||Date.now()-partnerSeen>PEER_LOST;
 
@@ -4917,7 +4936,7 @@ function onMessage(m){
     else if(m.t==="kick"&&m.from===hostId)kicked();
     else if(m.t==="emote"&&EMO[m.e])receiveEmote(m.e,m.from,!!m.a);
     else if(m.t==="askans"&&m.from===hostId){myAsk=null;toast(m.ok?"The host said yes: you play next":"The host said no",m.ok?"friend":undefined);render()}
-    else if(m.t==="bye"&&m.from===hostId){heard.set(hostId,0);render()}
+    else if(m.t==="bye"&&m.from===hostId){heard.set(hostId,Date.now()-HOST_GONE+6000);render()}
     return;
   }
   if(!isHost&&m.t==="welcome"){
@@ -5090,7 +5109,7 @@ function renderNet(){
    if(room){$("rwCode").textContent=room;$("rcQrCode").textContent=room}keepAwake(open&&qrOpen)}
   /* the host closes the room for everyone; a guest just leaves it */
   $("leaveRoom").textContent=mmS||s==="guest-wait"?"Cancel":isHost?"Close room":"Leave";
-  $("chipLeave").textContent=isHost?"Close room":"Leave";setText($("rpLeaveLbl"),isHost&&!partner&&!aud.size?"Close room":"Leave room");
+  $("chipLeave").textContent=isHost&&!partner&&!aud.size?"Close room":"Leave";setText($("rpLeaveLbl"),isHost&&!partner&&!aud.size?"Close room":"Leave room");
   if(!$("inviteBtn").dataset.busy)$("inviteLbl").textContent="Invite a friend";
   otpEl.classList.toggle("busy",s==="guest-wait"&&!mmS);
   otpEl.classList.toggle("done",joined&&!isHost);
@@ -5116,6 +5135,8 @@ function paintChips(){
    also move your seat while your avatar flies to it). */
 function resetCards(){
   if(room||mm)return;
+  /* the card comes back as "Play a friend" from its first frame, not as the room it used to show */
+  {const rc=$("roomCard");rc._vs=false;rc._vnext=null;rc.dataset.view="";rc.style.opacity="";}
   const set=(id,show)=>{const el=$(id);if(el._out){el._out.cancel();el._out=null}el._want=show;el.hidden=!show};
   ["rcPill","codeRow","rcPeople","inviteBtn","leaveRoom","qrWrap"].forEach(id=>set(id,false));
   ["createRoom","findMatch","joinBtn"].forEach(id=>set(id,true));
@@ -6893,9 +6914,13 @@ function anchorPop(d,btn,rect){
   if(d.id==="dlgRoom"&&btn&&btn.id==="chipOpen"){
     /* from the room pill: the room window opens just above it, grown out of it,
        and never taller than the room above the pill */
-    const w=d.offsetWidth||440,cx=r.left+r.width/2,left=Math.max(12,Math.min(innerWidth-w-12,cx-w/2));
-    d.style.top="";d.style.left=left+"px";d.style.bottom=(innerHeight-r.top+12)+"px";d.style.maxHeight=Math.max(240,r.top-24)+"px";
-    d.style.transformOrigin=`${cx-left}px calc(100% + 18px)`;return;
+    /* it opens above the pill when it fits there, otherwise in the middle of the window; never scrolling */
+    d.style.maxHeight="";d.style.translate="";
+    const w=d.offsetWidth||780,h=d.offsetHeight||480,cx=r.left+r.width/2,left=Math.max(12,Math.min(innerWidth-w-12,cx-w/2));
+    d.style.left=left+"px";
+    if(h<=r.top-24){d.style.top="";d.style.bottom=(innerHeight-r.top+12)+"px";d.style.transformOrigin=`${cx-left}px calc(100% + 18px)`}
+    else{const top=Math.max(12,(innerHeight-h)/2);d.style.bottom="";d.style.top=top+"px";d.style.transformOrigin=`${cx-left}px ${r.top+r.height/2-top}px`;if(h>innerHeight-24)d.style.maxHeight=(innerHeight-24)+"px"}
+    return;
   }
   if(d.id==="dlgRoom"){
     /* the room window always opens in the middle of the screen, whichever
@@ -7829,7 +7854,7 @@ appSync();
    it can never bounce back to the old one, then loads it at a fresh address
    and says "Updated" once it is in. */
 (function staying(){
-  const BUILD="2026.11.29·0200";
+  const BUILD="2026.11.29·0215";
   const row=$("updRow"),bT=$("updT"),bS=$("updS"),btn=$("updBtn");
   /* 2026.11.27·1403 reads as 27 Nov · 14:03 */
   const pretty=v=>{const m=/^(\d{4})\.(\d\d)\.(\d\d)·(\d\d)(\d\d)$/.exec(v||"");if(!m)return v;
