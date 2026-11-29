@@ -2133,6 +2133,13 @@ html.dragging,html.dragging *{-webkit-user-select:none!important;user-select:non
 .result:has(#resNext:not([hidden])) .res-title{font-size:clamp(28px,calc(var(--bs) * .09),44px)}
 /* joined: the green badge spans the code's whole row */
 .otp .capsule{left:0;right:0;width:auto;margin-left:0}
+
+/* online, New round only shows while you look back at a finished board (See board);
+   the result card has its own Play again, and mid-round it has no place */
+.app[data-mode="online"]:not([data-reviewing]) #newBtn{display:none!important}
+/* the Take turns icon sits at the top, by the title */
+.rp-turns{align-items:flex-start}
+.rp-turns .rp-sw{align-self:center}
 </style>
 </head>
 <body>
@@ -2294,7 +2301,7 @@ html.dragging,html.dragging *{-webkit-user-select:none!important;user-select:non
   <div class="foot stag"><button class="btn" id="resetScore" type="button" style="width:100%">Reset score</button></div>
   <div class="upd-row stag" id="updRow" data-s="idle" aria-live="polite">
     <span class="upd-ic" aria-hidden="true"><svg class="i-sync" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.4L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.6 4.4L20 16"/><path d="M20 20.5V16h-4.5"/></svg><svg class="i-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><svg class="i-new" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10.5 5 5 5-5"/><path d="M5 20h14"/></svg></span>
-    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.11.29·0141</span></span>
+    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.11.29·0200</span></span>
     <button class="btn" id="updBtn" type="button">Check</button>
   </div>
 </section>
@@ -4806,7 +4813,7 @@ function startPing(){
   clearInterval(pingTimer);
   pingTimer=setInterval(()=>{
     if(!room)return;
-    publish({t:"ping",p:partner,b:"2026.11.29·0141"});
+    publish({t:"ping",p:partner,b:"2026.11.29·0200"});
     if(isHost){const now=Date.now(),n=aud.size;for(const [id,t] of aud)if(now-t>PEER_LOST)aud.delete(id);
       if(aud.size!==n){audIds=[...aud.keys()];render()}
       if(partner&&now-partnerSeen>PEER_LOST&&aud.size)fillSeat();else pushRoom()}
@@ -4867,9 +4874,10 @@ function onMessage(m){
   if(qs.has("debug"))console.log("[xo]",isHost?"host":"guest",JSON.stringify(m));
   seen.add(m.mid);if(seen.size>2000)seen=new Set([...seen].slice(-500));
   heard.set(m.from,Date.now());
-  if(m.t==="ping"&&typeof m.b==="string"&&m.b!=="2026.11.29·0141"&&!verWarned){verWarned=true;toast("Someone here is on another version of the game. Refresh to play together smoothly")}
+  if(m.t==="ping"&&typeof m.b==="string"&&m.b!=="2026.11.29·0200"&&!verWarned){verWarned=true;toast("Someone here is on another version of the game. Refresh to play together smoothly")}
   if(m.to&&m.to!==myId)return;
   if(m.t==="cheer"&&typeof m.p==="string")cheerFx(m.p,m.from);
+  if(m.t==="handover"&&m.to===myId&&!isHost&&(m.e|0)>hostEpoch&&m.keep){takeOverKeep(m);return}
   if(m.t==="handover"&&m.to===myId&&!isHost&&(m.e|0)>hostEpoch){takeOver(m.room||roster,m.from,typeof m.next==="string"?m.next:null,m.e|0);return}
   if(m.t==="room"&&m.host===m.from&&m.from!==myId&&(m.e|0)>hostEpoch){adoptHost(m);return}
   const fromPartner=partner&&m.from===partner;
@@ -5311,6 +5319,7 @@ function qrSheetOpen(behind){
   if(!room||!drawQR(linkFor(room)))return;
   const s=$("qrSheet"),dim=$("qsDim");if(!s.hidden)return;
   $("qsQr").innerHTML=$("qr").innerHTML.replace(/qrHolo/g,"qsHolo");$("qsCode").textContent=room;
+  s.getAnimations().forEach(a=>a.cancel());dim.getAnimations().forEach(a=>a.cancel());s.style.transform="";
   s.hidden=false;dim.hidden=false;qsBehind=behind&&onScreen(behind)?behind:null;keepAwake(true);
   if(still)return;
   const sv=$("qsQr").querySelector("svg");if(sv){sv.classList.add("drawin");setTimeout(()=>sv.classList.remove("drawin"),950)}
@@ -5320,7 +5329,7 @@ function qrSheetOpen(behind){
 }
 function qrSheetClose(fromDrag){
   const s=$("qrSheet"),dim=$("qsDim");if(s.hidden)return;keepAwake(false);
-  const done=()=>{s.hidden=true;dim.hidden=true;s.style.transform="";dim.getAnimations().forEach(a=>a.cancel())};
+  const done=()=>{s.hidden=true;dim.hidden=true;s.style.transform="";s.getAnimations().forEach(a=>a.cancel());dim.getAnimations().forEach(a=>a.cancel())};
   if(qsBehind){const back=qsBehind.getAnimations().find(a=>a.id==="qsBack");if(back){back.reverse();back.onfinish=()=>back.cancel()}}
   qsBehind=null;
   if(still){done();return}
@@ -5769,6 +5778,31 @@ function handOver(next){
   roster={...r,host:to,guest:next,aud:r.aud.filter(x=>x!==next).concat(myId)};audIds=roster.aud;
   updateMe();saveSession();toast(`You're in the stands: ${nameOf(to)} hosts now`);render();
 }
+/* the host gives the room to someone else. The opponent: you swap who hosts, and both keep playing.
+   A watcher: they take your seat in the game as the new host, and you watch. */
+function makeHost(id){
+  if(!isHost||id===myId||(id!==partner&&!aud.has(id)))return;
+  const r=buildRoster(),e=hostEpoch+1;r.e=e;const wasPartner=id===partner;
+  const msg={t:"handover",to:id,keep:true,e,room:r,v:version+1,s:snapshot()};
+  publish(msg);setTimeout(()=>publish(msg),400);
+  hostEpoch=e;isHost=false;clearTimeout(rotT);rotT=null;rotAt=0;rotId=null;cheers.clear();line=[];approved.clear();asks.clear();
+  if(wasPartner){role="player";partner=id;hostId=null;guestId=null;aud.clear();roster={...r,host:id,guest:myId,aud:r.aud};}
+  else{role="aud";hostId=id;guestId=r.guest;partner=null;aud.clear();roster={...r,host:id,guest:r.guest,aud:r.aud.filter(x=>x!==id).concat(myId)};connOpen=true;partnerSeen=Date.now();netShown="live"}
+  audIds=roster.aud;updateMe();saveSession();closeSeatMenu(true);toast(`${nameOf(id)} hosts the room now`,"friend");render();
+}
+/* ...and on the other side: take the room over without moving anyone else */
+function takeOverKeep(m){
+  const r=m.room||roster,from=m.from,wasGuest=r.guest===myId;hostEpoch=Math.max(hostEpoch+1,m.e|0);
+  isHost=true;role="player";hostId=null;guestId=null;inReq=null;outReq=null;myAsk=null;
+  pname.clear();pav.clear();for(const k of Object.keys(r.names||{}))if(k!==myId)pname.set(k,r.names[k]);for(const k of Object.keys(r.avs||{}))if(k!==myId)pav.set(k,r.avs[k]);
+  const opp=wasGuest?from:r.guest;
+  aud.clear();const now=Date.now();for(const id of (r.aud||[]))if(id!==myId&&id!==opp)aud.set(id,now);if(!wasGuest)aud.set(from,now);
+  cheers.clear();asks.clear();approved.clear();line=(r.line||[]).filter(x=>aud.has(x));line.forEach(x=>approved.add(x));
+  partner=opp||null;partnerSeen=now;connOpen=!!opp;netShown=opp?"live":"host-wait";
+  if(m.s){adopt(m.s,m.v|0);if(wasGuest)hostMark=other(m.s.hostMark||hostMark)}
+  audIds=[...aud.keys()];updateMe();pushRoom();pushState();saveSession();
+  toast("You host the room now","friend");render();
+}
 function answerAsk(id,ok){
   const a=asks.get(id);if(!a||!isHost)return;asks.delete(id);
   publish({t:"askans",to:id,ok:!!ok});
@@ -5985,6 +6019,7 @@ function openSeatMenu(btn){
   let h=`<div class="who">${esc(nameOf(id))}</div>`;
   if(id===partner)h+=item("stands",'<path d="M12 4v10M8 10l4 4 4-4M5 20h14"/>',"Move to the stands",inGame?"Ends this game":"They keep watching");
   else h+=item("play",'<path d="M12 20V10M8 14l4-4 4 4M5 4h14"/>',"Make opponent",inGame?"Restarts with a new coin toss":"They take the open seat");
+  h+=item("host",'<path d="M3 18h18M5 18l-1-9 5 4 3-7 3 7 5-4-1 9"/>',"Make host",id===partner?"You both keep playing":"They take your seat; you watch");
   h+=item("remove",'<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6 1.6 0 3 .6 4.1 1.6M16 15l5 5M21 15l-5 5"/>',"Remove from room","They can't rejoin","danger");
   seatMenu.innerHTML=h;seatMenu.hidden=false;
   const d=$("dlgRoom"),dr=d.getBoundingClientRect(),br=btn.getBoundingClientRect(),mw=220;
@@ -6058,7 +6093,7 @@ seatMenu.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b||!menuFor)return;const id=menuFor,a=b.dataset.a;
   if(a==="remove"&&!b.classList.contains("armed")){b.classList.add("armed");b.querySelector(".l").textContent="Tap again to remove";return}
   closeSeatMenu();
-  if(a==="play")makeOpponent(id);else if(a==="stands")toStands(id);else if(a==="remove")removePerson(id);
+  if(a==="host")makeHost(id);else if(a==="play")makeOpponent(id);else if(a==="stands")toStands(id);else if(a==="remove")removePerson(id);
 });
 seatMenu.addEventListener("keydown",e=>{if(e.key==="Escape"){e.stopPropagation();closeSeatMenu()}});
 $("dlgRoom").addEventListener("pointerdown",e=>{if(!seatMenu.hidden&&!seatMenu.contains(e.target)&&!e.target.closest("button.seatc"))closeSeatMenu()});
@@ -6832,6 +6867,7 @@ function focusResult(revealed){if(revealed&&waveShown&&!openDlg)$("playAgain").f
 function syncWave(){
   const want=over&&!reviewing;
   if(!over)reviewing=false;
+  app.toggleAttribute("data-reviewing",over&&reviewing);
   if(want&&!waveShown){
     if(!waveTimer)waveTimer=setTimeout(()=>{waveTimer=null;if(over&&!reviewing&&!waveShown)showResult(true)},still?0:750);
   }else if(!want){
@@ -7793,7 +7829,7 @@ appSync();
    it can never bounce back to the old one, then loads it at a fresh address
    and says "Updated" once it is in. */
 (function staying(){
-  const BUILD="2026.11.29·0141";
+  const BUILD="2026.11.29·0200";
   const row=$("updRow"),bT=$("updT"),bS=$("updS"),btn=$("updBtn");
   /* 2026.11.27·1403 reads as 27 Nov · 14:03 */
   const pretty=v=>{const m=/^(\d{4})\.(\d\d)\.(\d\d)·(\d\d)(\d\d)$/.exec(v||"");if(!m)return v;
