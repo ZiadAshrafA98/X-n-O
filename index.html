@@ -2322,7 +2322,7 @@ html.dragging,html.dragging *{-webkit-user-select:none!important;user-select:non
   <div class="foot stag"><button class="btn" id="resetScore" type="button" style="width:100%">Reset score</button></div>
   <div class="upd-row stag" id="updRow" data-s="idle" aria-live="polite">
     <span class="upd-ic" aria-hidden="true"><svg class="i-sync" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.4L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.6 4.4L20 16"/><path d="M20 20.5V16h-4.5"/></svg><svg class="i-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><svg class="i-new" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10.5 5 5 5-5"/><path d="M5 20h14"/></svg></span>
-    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.11.29·0233</span></span>
+    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.11.29·0243</span></span>
     <button class="btn" id="updBtn" type="button">Check</button>
   </div>
 </section>
@@ -4837,7 +4837,7 @@ function startPing(){
   clearInterval(pingTimer);
   pingTimer=setInterval(()=>{
     if(!room)return;
-    publish({t:"ping",p:partner,b:"2026.11.29·0233",n:myName,av:myAv});
+    publish({t:"ping",p:partner,b:"2026.11.29·0243",n:myName,av:myAv});
     if(isHost){const now=Date.now(),n=aud.size;for(const [id,t] of aud)if(now-t>PEER_LOST)aud.delete(id);
       if(aud.size!==n){audIds=[...aud.keys()];render()}
       if(partner&&now-partnerSeen>PEER_LOST&&aud.size)fillSeat();else pushRoom()}
@@ -4900,7 +4900,7 @@ function onMessage(m){
   heard.set(m.from,Date.now());
   if(m.t==="away")awayIds.add(m.from);else awayIds.delete(m.from);
   if(m.t==="ping"&&typeof m.n==="string")learnWho(m.from,m.n,m.av);
-  if(m.t==="ping"&&typeof m.b==="string"&&m.b!=="2026.11.29·0233"&&!verWarned){verWarned=true;toast("Someone here is on another version of the game. Refresh to play together smoothly")}
+  if(m.t==="ping"&&typeof m.b==="string"&&m.b!=="2026.11.29·0243"&&!verWarned){verWarned=true;toast("Someone here is on another version of the game. Refresh to play together smoothly")}
   if(m.to&&m.to!==myId)return;
   if(m.t==="cheer"&&typeof m.p==="string")cheerFx(m.p,m.from);
   if(m.t==="handover"&&m.to===myId&&!isHost&&(m.e|0)>hostEpoch&&m.keep){takeOverKeep(m);return}
@@ -5198,31 +5198,40 @@ function setView(card,v){
   ghost.style.animation="none";fixedCard(ghost,r,31);ghost.style.height=r.height+"px";
   ghost.querySelectorAll(".seats .orb,.seats .seat").forEach(n=>n.style.visibility="hidden");
   glide.forEach(([el,rr])=>{const c=el.cloneNode(true);c.removeAttribute("id");Object.assign(c.style,{position:"fixed",left:rr.left+"px",top:rr.top+"px",width:rr.width+"px",height:rr.height+"px",margin:"0",zIndex:"32",pointerEvents:"none",animation:"none",opacity:"1",filter:"none",transition:"none",visibility:"visible"});c.classList.remove("landing");cardHost().appendChild(c);el._stand=c});
-  ghost.animate([{opacity:1,transform:"none",filter:"blur(0)"},{opacity:0,transform:"translateY(-8px) scale(.98)",filter:"blur(3px)"}],{duration:200,easing:"cubic-bezier(.4,0,1,1)",fill:"forwards"}).onfinish=()=>ghost.remove();
+  ghost.animate([{opacity:1,transform:"none"},{opacity:0,transform:"translateY(-6px) scale(.985)"}],{duration:140,easing:"cubic-bezier(.4,0,1,1)",fill:"forwards"}).onfinish=()=>ghost.remove();
   dk.getAnimations().forEach(a=>a.cancel());dk.style.height=dh0+"px";dk.style.overflow="hidden";
   card.style.opacity="0";
-  setTimeout(()=>{
+  /* no waiting: the swap happens as soon as this render has finished (a microtask, before the next paint),
+     so the sheet starts moving on the very frame you tapped, while the old view is still fading */
+  queueMicrotask(()=>{
+    card.getAnimations().forEach(a=>{const k=a.effect&&a.effect.getKeyframes&&a.effect.getKeyframes();if(k&&k[0]&&"height" in k[0])a.cancel()});card.style.overflow="";
     card.dataset.view=v;card.style.opacity="";
     /* the parts that come and go with the room, and the join section, settle at once: the sheet's glide is the only motion */
     /* only the parts' own fades are settled here: running loops (the rolling faces,
        the waiting rings, the status text's cross-fade) are left alone */
     [...card.querySelectorAll("*")].forEach(el=>{if("_want" in el&&el._want!==undefined){if(el._out){el._out.cancel();el._out=null}el.hidden=!el._want}});card._vp=false;
     const jc=$("joinCard");jc.getAnimations().forEach(a=>a.cancel());jc.style.overflow="";jc._busy=false;if(jc._want!==undefined)jc.hidden=!jc._want;
+    /* the glide is the seat's entrance: its own pop would shrink it while we measure, so it skips it */
+    glide.forEach(([el])=>el.getAnimations().forEach(x=>{if(x.animationName==="seatpop"||x.animationName==="pop")x.cancel()}));
     dk.style.height="";const dh1=dk.getBoundingClientRect().height;
     const ends=glide.map(([el])=>el.getBoundingClientRect());
     dk.style.height=dh0+"px";
     /* where each sits on the sheet's first frame: the glide starts from exactly there */
     const starts=glide.map(([el])=>el.getBoundingClientRect());
     const g=dk.animate([{height:dh0+"px"},{height:dh1+"px"}],{duration:540,easing:"cubic-bezier(.32,.72,0,1)"});
+    /* the fading copy rides the sheet's edge while it goes, so nothing old is left standing still */
+    if(ghost.isConnected)ghost.animate([{transform:"none"},{transform:`translateY(${dh0-dh1}px)`}],{duration:540,easing:"cubic-bezier(.32,.72,0,1)",composite:"add"});
     dk.style.height="";g.onfinish=g.oncancel=()=>{dk.style.overflow=""};
     /* the faces start exactly where they were (the sheet's own glide taken off) and land with it */
     glide.forEach(([el,r0],i)=>{const r1=ends[i];if(el._stand){el._stand.remove();el._stand=null}if(!r1.width)return;
       const st=starts[i],s=r0.width/r1.width,dx=r0.left-st.left,dy=r0.top-st.top;el.style.transformOrigin="0 0";
       el.animate([{transform:`translate(${dx}px,${dy}px) scale(${s})`},{transform:"none"}],{duration:540,easing:"cubic-bezier(.32,.72,0,1)"}).onfinish=()=>{el.style.transformOrigin=""}});
-    card.querySelectorAll(".seat-name").forEach(n=>n.animate([{opacity:0},{opacity:getComputedStyle(n).opacity}],{duration:320,delay:180,easing:"ease",fill:"backwards"}));
-    viewParts(card).filter(el=>!el.classList.contains("seats")).concat(jc.hidden?[]:[jc]).forEach((el,i)=>el.animate(visIn(el),{duration:540,delay:60+i*50,easing:"cubic-bezier(.34,1.3,.6,1)",fill:"backwards"}));
+    card.querySelectorAll(".seat-name").forEach(n=>n.animate([{opacity:0},{opacity:getComputedStyle(n).opacity}],{duration:300,delay:120,easing:"ease",fill:"backwards"}));
+    /* the new parts rise in close together: the last lands well inside half a second after the tap */
+    viewParts(card).filter(el=>!el.classList.contains("seats")).concat(jc.hidden?[]:[jc]).forEach((el,i)=>{const op=getComputedStyle(el).opacity;
+      el.animate([{opacity:0,transform:"translateY(12px) scale(.97)"},{opacity:op,transform:"none"}],{duration:440,delay:70+Math.min(i,6)*30,easing:"cubic-bezier(.22,1,.36,1)",fill:"backwards"})});
     viewDone(card,v);
-  },200);
+  });
 }
 function viewDone(card,v){card._vs=false;if(card._vnext!=null&&card._vnext!==v){const n=card._vnext;card._vnext=null;setView(card,n)}else card._vnext=null}
 function applyVis(card,list){
@@ -6152,7 +6161,7 @@ const BL_POS=(()=>{
 document.addEventListener("visibilitychange",()=>{
   if(!room)return;
   if(document.hidden){publish({t:"away"});return}
-  publish({t:"ping",p:partner,b:"2026.11.29·0233",n:myName,av:myAv});
+  publish({t:"ping",p:partner,b:"2026.11.29·0243",n:myName,av:myAv});
   if(isHost){pushRoom();pushState()}else if(role==="player"&&partner)publish({t:"name",n:myName,av:myAv});
   partnerSeen=Date.now();render();
 });
@@ -7885,7 +7894,7 @@ appSync();
    it can never bounce back to the old one, then loads it at a fresh address
    and says "Updated" once it is in. */
 (function staying(){
-  const BUILD="2026.11.29·0233";
+  const BUILD="2026.11.29·0243";
   const row=$("updRow"),bT=$("updT"),bS=$("updS"),btn=$("updBtn");
   /* 2026.11.27·1403 reads as 27 Nov · 14:03 */
   const pretty=v=>{const m=/^(\d{4})\.(\d\d)\.(\d\d)·(\d\d)(\d\d)$/.exec(v||"");if(!m)return v;
