@@ -2320,7 +2320,7 @@ html.dragging,html.dragging *{-webkit-user-select:none!important;user-select:non
   <div class="foot stag"><button class="btn" id="resetScore" type="button" style="width:100%">Reset score</button></div>
   <div class="upd-row stag" id="updRow" data-s="idle" aria-live="polite">
     <span class="upd-ic" aria-hidden="true"><svg class="i-sync" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.4L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.6 4.4L20 16"/><path d="M20 20.5V16h-4.5"/></svg><svg class="i-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><svg class="i-new" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10.5 5 5 5-5"/><path d="M5 20h14"/></svg></span>
-    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.11.29·0215</span></span>
+    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.11.29·0225</span></span>
     <button class="btn" id="updBtn" type="button">Check</button>
   </div>
 </section>
@@ -4686,7 +4686,9 @@ let takeTurns=!!store.get("xo.turns",false),rotT=null,rotAt=0,rotId=null;const R
 /* Hosts come and go. hostEpoch counts the hand-overs, so everyone follows the newest host.
    heard: when each person last said anything. asks: watchers asking the host to play next.
    approved: who the host said yes to (with Take turns on, everyone in line is). */
-let hostEpoch=0,myAsk=null,verWarned=false;const heard=new Map(),asks=new Map(),approved=new Set();const HOST_GONE=15000;
+let hostEpoch=0,myAsk=null,verWarned=false;const heard=new Map(),asks=new Map(),approved=new Set(),awayIds=new Set();
+/* someone silent this long has gone (a closed tab); someone who said they stepped away gets much longer */
+const HOST_GONE=30000,AWAY_GONE=180000;
 /* ---------- names and the room roster ---------- */
 /* Everyone gets a friendly name and a colour from their id, and can rename
    themselves. The host owns the roster (who plays, who watches) and shares
@@ -4832,13 +4834,13 @@ function startPing(){
   clearInterval(pingTimer);
   pingTimer=setInterval(()=>{
     if(!room)return;
-    publish({t:"ping",p:partner,b:"2026.11.29·0215"});
+    publish({t:"ping",p:partner,b:"2026.11.29·0225",n:myName,av:myAv});
     if(isHost){const now=Date.now(),n=aud.size;for(const [id,t] of aud)if(now-t>PEER_LOST)aud.delete(id);
       if(aud.size!==n){audIds=[...aud.keys()];render()}
       if(partner&&now-partnerSeen>PEER_LOST&&aud.size)fillSeat();else pushRoom()}
     if(role==="aud"&&connOpen&&Date.now()-partnerSeen>PEER_LOST){connOpen=false;render()}
     if(!isHost&&!rejected){const h=role==="aud"?hostId:(roster.host===partner?partner:null),now=Date.now(),hs=h?heard.get(h)??partnerSeen:now;
-      if(h&&now-hs>HOST_GONE){
+      if(h&&now-hs>(awayIds.has(h)?AWAY_GONE:HOST_GONE)){
         if(role==="player")takeOver(roster,null,null,hostEpoch+1);
         else{const alive=x=>x===myId||now-(heard.get(x)||0)<HOST_GONE,gid=guestId||roster.guest,g=gid&&alive(gid);
           const first=(roster.aud||[]).find(alive);if(!g&&first===myId&&now-hs>HOST_GONE+4000)takeOver(roster,null,null,hostEpoch+1)}}}
@@ -4893,7 +4895,9 @@ function onMessage(m){
   if(qs.has("debug"))console.log("[xo]",isHost?"host":"guest",JSON.stringify(m));
   seen.add(m.mid);if(seen.size>2000)seen=new Set([...seen].slice(-500));
   heard.set(m.from,Date.now());
-  if(m.t==="ping"&&typeof m.b==="string"&&m.b!=="2026.11.29·0215"&&!verWarned){verWarned=true;toast("Someone here is on another version of the game. Refresh to play together smoothly")}
+  if(m.t==="away")awayIds.add(m.from);else awayIds.delete(m.from);
+  if(m.t==="ping"&&typeof m.n==="string")learnWho(m.from,m.n,m.av);
+  if(m.t==="ping"&&typeof m.b==="string"&&m.b!=="2026.11.29·0225"&&!verWarned){verWarned=true;toast("Someone here is on another version of the game. Refresh to play together smoothly")}
   if(m.to&&m.to!==myId)return;
   if(m.t==="cheer"&&typeof m.p==="string")cheerFx(m.p,m.from);
   if(m.t==="handover"&&m.to===myId&&!isHost&&(m.e|0)>hostEpoch&&m.keep){takeOverKeep(m);return}
@@ -5015,7 +5019,7 @@ function leave(silent){
   const old=clients;clients=[];
   setTimeout(()=>old.forEach(c=>{try{c.end(true)}catch(e){}}),silent?0:300);
   room=null;partner=null;connOpen=false;me=null;rejected=false;netShown="idle";
-  role="player";hostId=null;guestId=null;audIds=[];aud.clear();cheers.clear();line=[];clearTimeout(rotT);rotT=null;rotAt=0;rotId=null;hostEpoch=0;myAsk=null;heard.clear();asks.clear();approved.clear();pname.clear();banned.clear();devOf.clear();roster={host:null,guest:null,aud:[],names:{}};
+  role="player";hostId=null;guestId=null;audIds=[];aud.clear();cheers.clear();line=[];clearTimeout(rotT);rotT=null;rotAt=0;rotId=null;hostEpoch=0;myAsk=null;heard.clear();asks.clear();approved.clear();awayIds.clear();pname.clear();banned.clear();devOf.clear();roster={host:null,guest:null,aud:[],names:{}};
   phase="play";hostMark="X";tossWinner=null;tossId=null;outReq=null;inReq=null;clearTimeout(reqTimer);
   if(!silent){clearSession();setUrlRoom(null);net("")}
 }
@@ -5760,6 +5764,13 @@ function takeRoster(m,from){
   audIds=roster.aud;if(role==="aud")guestId=roster.guest;
 }
 /* someone newer is the host now: follow them (and if that was my seat, join them as a newcomer) */
+/* a name and face heard in a ping: fill in or refresh what we know about that person */
+function learnWho(id,n,av){
+  const nm=cleanName(n),a=cleanAv(av);if(!nm)return;let changed=false;
+  if(isHost){if(pname.get(id)!==nm){pname.set(id,nm);changed=true}if(av!==undefined&&pav.get(id)!==a){pav.set(id,a);changed=true}if(changed&&(id===partner||aud.has(id)))pushRoom()}
+  else{roster.names=roster.names||{};roster.avs=roster.avs||{};if(roster.names[id]!==nm){roster.names[id]=nm;changed=true}if(av!==undefined&&a&&roster.avs[id]!==a){roster.avs[id]=a;changed=true}}
+  if(changed){setOnlineNames();render()}
+}
 function adoptHost(m){
   if(isHost){
     isHost=false;role="player";partner=null;connOpen=false;aud.clear();cheers.clear();line=[];approved.clear();asks.clear();
@@ -6125,6 +6136,16 @@ const BL_POS=(()=>{
   const mid=a=>a.slice().sort((p,q)=>Math.abs(p.x-C)-Math.abs(q.x-C));
   return[...mid(front),...mid(back)].map(p=>({x:p.x,y:p.y-6*((p.x-C)/C)**2}));
 })();
+/* ---------- stepping away from the tab, and coming back ----------
+   Going to another tab says so (nobody takes the room over from you for that);
+   coming back says hello at once with your name and face, and the host shares the room again. */
+document.addEventListener("visibilitychange",()=>{
+  if(!room)return;
+  if(document.hidden){publish({t:"away"});return}
+  publish({t:"ping",p:partner,b:"2026.11.29·0225",n:myName,av:myAv});
+  if(isHost){pushRoom();pushState()}else if(role==="player"&&partner)publish({t:"name",n:myName,av:myAv});
+  partnerSeen=Date.now();render();
+});
 /* ---------- the crowd: cheering, the line to play next ---------- */
 function lineIds(){return isHost?line.filter(x=>aud.has(x)):(roster.line||[]).slice()}
 function cheerOf(id){return isHost?cheers.get(id)||null:(roster.cheer||{})[id]||null}
@@ -7854,7 +7875,7 @@ appSync();
    it can never bounce back to the old one, then loads it at a fresh address
    and says "Updated" once it is in. */
 (function staying(){
-  const BUILD="2026.11.29·0215";
+  const BUILD="2026.11.29·0225";
   const row=$("updRow"),bT=$("updT"),bS=$("updS"),btn=$("updBtn");
   /* 2026.11.27·1403 reads as 27 Nov · 14:03 */
   const pretty=v=>{const m=/^(\d{4})\.(\d\d)\.(\d\d)·(\d\d)(\d\d)$/.exec(v||"");if(!m)return v;
