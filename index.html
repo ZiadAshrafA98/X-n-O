@@ -2241,6 +2241,13 @@ html.dragging,html.dragging *{-webkit-user-select:none!important;user-select:non
 @media (prefers-reduced-motion:reduce){.pick-body,.pick-pill,.pick-item{transition-duration:1ms!important;transition-delay:0ms!important}.pick-pill:active{scale:1}}
 
 .player.tag-still .ptag{animation:none}
+
+/* marks you can move glow softly, so the move is plain even without the gliding shadow;
+   with reduced motion the glow simply holds still */
+.cell.lift.X{--lc:var(--x)}.cell.lift.O{--lc:var(--o)}
+.cell.lift:not(.dragging){box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--lc,currentColor) 38%,transparent);animation:liftglow 2.2s ease-in-out infinite}
+@keyframes liftglow{0%,100%{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--lc,currentColor) 22%,transparent)}50%{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--lc,currentColor) 60%,transparent),0 0 18px color-mix(in srgb,var(--lc,currentColor) 22%,transparent)}}
+@media (prefers-reduced-motion:reduce){.cell.lift:not(.dragging){animation:none}}
 </style>
 </head>
 <body>
@@ -2402,7 +2409,7 @@ html.dragging,html.dragging *{-webkit-user-select:none!important;user-select:non
   <div class="foot stag"><button class="btn" id="resetScore" type="button" style="width:100%">Reset score</button></div>
   <div class="upd-row stag" id="updRow" data-s="idle" aria-live="polite">
     <span class="upd-ic" aria-hidden="true"><svg class="i-sync" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.4L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.6 4.4L20 16"/><path d="M20 20.5V16h-4.5"/></svg><svg class="i-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><svg class="i-new" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10.5 5 5 5-5"/><path d="M5 20h14"/></svg></span>
-    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.11.29·1740</span></span>
+    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.11.30·1420</span></span>
     <button class="btn" id="updBtn" type="button">Check</button>
   </div>
 </section>
@@ -4086,7 +4093,8 @@ function coachUpdate(){
   let busy=false;try{busy=!!morph}catch(e){}
   const free=canAct()&&sel<0&&!drag&&!busy;
   const dueNow=free&&stayOn()&&overdue()&&dueTaught()<2;
-  const want=dueNow||(free&&taught()<3);
+  /* the note shows the first few times; the gliding shadow shows on every turn you have to move */
+  const note=dueNow||(free&&taught()<3),want=free;
   if(!want){coachDone(false);return}
   const key=turn+marks.X.join()+marks.O.join()+(dueNow?"!":"");if(coachOn&&key===coachKey)return;coachKey=key;
   const html=dueNow?`<b>Time to move this one</b><span>This ${turn} has stayed ${lim} turns, so it moves first</span>`:COACH_MOVE;
@@ -4094,9 +4102,9 @@ function coachUpdate(){
   if(dueNow)try{localStorage.setItem("xo.dueT",String(dueTaught()+1))}catch(e){}
   const br=boardEl.getBoundingClientRect();if(!br.width)return;
   coachEl.style.left=(br.left+br.width/2)+"px";coachEl.style.top=br.top+"px";
-  coachOn=true;requestAnimationFrame(()=>coachEl.classList.add("on"));
-  if(dueNow&&ghostAnim){ghostAnim.cancel();ghostAnim=null;ghostEl.style.opacity="0"}
-  if(still||dueNow)return;
+  coachOn=true;if(note)requestAnimationFrame(()=>coachEl.classList.add("on"));else coachEl.classList.remove("on");
+  if(ghostAnim){ghostAnim.cancel();ghostAnim=null;ghostEl.style.opacity="0"}
+  if(still)return;
   /* the demonstration: your first mark glides to the nearest empty square */
   const from=[...movable()][0]??marks[turn][0],empty=[0,1,2,3,4,5,6,7,8].filter(c=>!marks.X.includes(c)&&!marks.O.includes(c));
   const to=empty.sort((a,b)=>Math.hypot(a%3-from%3,(a/3|0)-(from/3|0))-Math.hypot(b%3-from%3,(b/3|0)-(from/3|0)))[0];
@@ -4105,7 +4113,7 @@ function coachUpdate(){
   ghostEl.textContent=turn;ghostEl.style.fontSize=cs.fontSize;ghostEl.style.color=cs.color;
   const w=ghostEl.offsetWidth,h=ghostEl.offsetHeight,P=(r,s)=>`translate(${r.left+r.width/2-w/2}px,${r.top+r.height/2-h/2}px) scale(${s})`;
   if(ghostAnim)ghostAnim.cancel();
-  ghostAnim=ghostEl.animate([{transform:P(a,1),opacity:0},{transform:P(a,1.15),opacity:.55,offset:.18},{transform:P(b,1.15),opacity:.55,offset:.62},{transform:P(b,1),opacity:0,offset:.8},{transform:P(b,1),opacity:0}],{duration:2200,delay:500,iterations:Infinity,easing:"cubic-bezier(.45,0,.25,1)"});
+  ghostAnim=ghostEl.animate([{transform:P(a,1),opacity:0},{transform:P(a,1.15),opacity:.75,offset:.18},{transform:P(b,1.15),opacity:.75,offset:.62},{transform:P(b,1),opacity:0,offset:.8},{transform:P(b,1),opacity:0}],{duration:2200,delay:500,iterations:Infinity,easing:"cubic-bezier(.45,0,.25,1)"});
 }
 addEventListener("resize",()=>{if(coachOn){coachKey="";coachOn=false;coachUpdate()}});
 
@@ -4941,7 +4949,7 @@ function startPing(){
   clearInterval(pingTimer);
   pingTimer=setInterval(()=>{
     if(!room)return;
-    publish({t:"ping",p:partner,b:"2026.11.29·1740",n:myName,av:myAv});
+    publish({t:"ping",p:partner,b:"2026.11.30·1420",n:myName,av:myAv});
     if(isHost){const now=Date.now(),n=aud.size;for(const [id,t] of aud)if(now-t>PEER_LOST)aud.delete(id);
       if(aud.size!==n){audIds=[...aud.keys()];render()}
       if(partner&&now-partnerSeen>PEER_LOST&&aud.size)fillSeat();else pushRoom()}
@@ -5004,7 +5012,7 @@ function onMessage(m){
   heard.set(m.from,Date.now());
   if(m.t==="away")awayIds.add(m.from);else awayIds.delete(m.from);
   if(m.t==="ping"&&typeof m.n==="string")learnWho(m.from,m.n,m.av);
-  if(m.t==="ping"&&typeof m.b==="string"&&m.b!=="2026.11.29·1740"&&!verWarned){verWarned=true;toast("Someone here is on another version of the game. Refresh to play together smoothly")}
+  if(m.t==="ping"&&typeof m.b==="string"&&m.b!=="2026.11.30·1420"&&!verWarned){verWarned=true;toast("Someone here is on another version of the game. Refresh to play together smoothly")}
   if(m.to&&m.to!==myId)return;
   if(m.t==="cheer"&&typeof m.p==="string")cheerFx(m.p,m.from);
   if(m.t==="handover"&&m.to===myId&&!isHost&&(m.e|0)>hostEpoch&&m.keep){takeOverKeep(m);return}
@@ -6295,7 +6303,7 @@ const BL_POS=(()=>{
 document.addEventListener("visibilitychange",()=>{
   if(!room)return;
   if(document.hidden){publish({t:"away"});return}
-  publish({t:"ping",p:partner,b:"2026.11.29·1740",n:myName,av:myAv});
+  publish({t:"ping",p:partner,b:"2026.11.30·1420",n:myName,av:myAv});
   if(isHost){pushRoom();pushState()}else if(role==="player"&&partner)publish({t:"name",n:myName,av:myAv});
   partnerSeen=Date.now();render();
 });
@@ -8103,7 +8111,7 @@ appSync();
    it can never bounce back to the old one, then loads it at a fresh address
    and says "Updated" once it is in. */
 (function staying(){
-  const BUILD="2026.11.29·1740";
+  const BUILD="2026.11.30·1420";
   const row=$("updRow"),bT=$("updT"),bS=$("updS"),btn=$("updBtn");
   /* 2026.11.27·1403 reads as 27 Nov · 14:03 */
   const pretty=v=>{const m=/^(\d{4})\.(\d\d)\.(\d\d)·(\d\d)(\d\d)$/.exec(v||"");if(!m)return v;
