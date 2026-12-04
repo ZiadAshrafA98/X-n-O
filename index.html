@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3064698761107662" crossorigin="anonymous"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>X n O</title>
@@ -58,7 +59,7 @@
   --out:cubic-bezier(.22,1,.36,1); --spring:cubic-bezier(.34,1.56,.64,1); --spring-soft:cubic-bezier(.34,1.36,.64,1);
   --sans:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
   --mono:"Roboto Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
-  --bs:min(456px,calc(100dvh - 300px));
+  --bs:min(456px,calc(var(--vh) - 300px));
   color-scheme:dark;
 }
 :root[data-theme="light"]{
@@ -95,7 +96,7 @@ button{cursor:pointer;-webkit-user-select:none;user-select:none}
 [data-mode="local"] .glow .gl,[data-mode="ai"] .glow .ga,[data-mode="online"] .glow .go{opacity:1}
 
 /* ---------- app frame ---------- */
-.app{position:relative;z-index:1;height:100dvh;display:grid;grid-template-rows:auto 1fr}
+.app{position:relative;z-index:1;height:var(--vh);display:grid;grid-template-rows:auto 1fr}
 .top{position:relative;display:flex;align-items:center;justify-content:space-between;padding:20px 40px 0;min-height:76px}
 /* the logo: a monochrome X and O that write themselves again on hover.
    The X turns a quarter on a spring while its strokes redraw one after the
@@ -426,7 +427,7 @@ button{cursor:pointer;-webkit-user-select:none;user-select:none}
 .dlg-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 6px 14px 12px}
 .dlg-head h2{margin:0;font-size:17px;font-weight:500;letter-spacing:-.01em}
 .pop{width:336px;padding:10px 8px 8px;border-radius:24px}
-.modal{top:50%;left:50%;width:min(780px,calc(100vw - 48px));max-height:calc(100dvh - 48px);overflow:auto;padding:12px;border-radius:36px;translate:-50% -50%}
+.modal{top:50%;left:50%;width:min(780px,calc(100vw - 48px));max-height:calc(var(--vh) - 48px);overflow:auto;padding:12px;border-radius:36px;translate:-50% -50%}
 .group{padding:10px 10px 12px;display:flex;flex-direction:column;gap:10px}
 .group+.group{border-top:1px solid var(--hair)}
 /* Settings uses space, not lines, between its parts */
@@ -734,13 +735,13 @@ button.mark{border:0;background:none;padding:0}
 .bl-seat .orb{position:absolute;left:1px;top:-2px;width:20px;height:20px}
 .bl-seat.me .orb{box-shadow:0 0 0 2px var(--chip),0 0 0 3.5px var(--ink)}
 .bl-seat[data-name]:hover::after{content:attr(data-name);position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%);padding:5px 9px;border-radius:9px;background:var(--slab);box-shadow:var(--float);font:500 11px var(--sans);white-space:nowrap;color:var(--ink);pointer-events:none;animation:meta .2s var(--out) both;z-index:3}
-@media (min-width:1080px){.app[data-stands]{--bs:min(456px,calc(100dvh - 384px))}}
+@media (min-width:1080px){.app[data-stands]{--bs:min(456px,calc(var(--vh) - 384px))}}
 
 /* ---------- room panel: the court and the stands ---------- */
 .chip-open{display:flex;align-items:center;gap:12px;min-width:0;height:44px;padding:0 10px 0 2px;border:0;border-radius:999px;background:none;color:inherit;transition:background-color .16s ease,scale .16s var(--out)}
 .chip-open:hover{background:var(--chip)}
 .chip-open:active{scale:.97}
-.room-pop{width:440px;max-height:calc(100dvh - 130px);overflow:auto;padding:10px 10px 12px}
+.room-pop{width:440px;max-height:calc(var(--vh) - 130px);overflow:auto;padding:10px 10px 12px}
 #dlgRoom .dlg-head h2{display:flex;align-items:baseline;gap:10px}
 #dlgRoom .dlg-head .ccode{font:500 15px var(--mono);letter-spacing:.18em;color:var(--mute)}
 .rp-share{display:flex;gap:8px;padding:0 6px 4px}
@@ -974,7 +975,7 @@ body>canvas{z-index:57!important}
 .learn-say b{line-height:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .learn-say b{font-size:18px;font-weight:600;letter-spacing:-.01em}
 .learn-say span{font-size:14px;line-height:1.4;color:var(--mute)}
-.learn-board{--bs:min(300px,calc(100vw - 72px),calc(100dvh - 330px));width:var(--bs);height:var(--bs);margin:0 auto}
+.learn-board{--bs:min(300px,calc(100vw - 72px),calc(var(--vh) - 330px));width:var(--bs);height:var(--bs);margin:0 auto}
 .learn-board .cell.goal{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--green) 70%,transparent);animation:duepulse 1.4s ease-in-out infinite}
 .learn-board .cell:disabled{cursor:default}
 .learn-foot{display:flex;justify-content:center;gap:10px;margin:16px 0 4px}
@@ -1275,7 +1276,7 @@ a.sh-act{text-decoration:none}
 /* ---------- narrow screens: stacked layout and bottom sheets ---------- */
 /* phones held upright (and taller screens): a phone on its side has its own layout further down */
 @media (max-width:1079px) and (orientation:portrait),(max-width:1079px) and (min-height:541px){
-  :root{--bs:min(calc(100vw - 32px),calc(100dvh - 318px),520px)}
+  :root{--bs:min(calc(100vw - 32px),calc(var(--vh) - 318px),520px)}
   .top{flex-wrap:wrap;row-gap:14px;padding:max(14px,env(safe-area-inset-top)) 16px 0;min-height:0}
   .tabs-wrap{position:static;transform:none;order:3;width:100%}
   .tabs{display:grid;width:100%}
@@ -1304,7 +1305,7 @@ a.sh-act{text-decoration:none}
   .app[data-mode="online"] .actions{flex-wrap:wrap;row-gap:10px}
   .app[data-mode="online"] .chip{order:5;flex:1 1 100%;justify-content:space-between;padding:0 6px 0 8px}
   .app[data-mode="online"] .chip .ccode{flex:1 1 auto;padding-left:4px}
-  .app[data-mode="online"][data-net="live"],.app[data-mode="online"][data-net="lost"]{--bs:min(calc(100vw - 32px),calc(100dvh - 380px),520px)}
+  .app[data-mode="online"][data-net="live"],.app[data-mode="online"][data-net="lost"]{--bs:min(calc(100vw - 32px),calc(var(--vh) - 380px),520px)}
   .pick{--pw:76px}
   .bleachers{display:none!important}
   .stands{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -1359,7 +1360,7 @@ a.sh-act{text-decoration:none}
   .ins-close{display:none}
 }
 @media (max-width:1079px) and (max-height:700px) and (orientation:portrait),(max-width:1079px) and (max-height:700px) and (min-height:541px){
-  :root{--bs:min(calc(100vw - 32px),calc(100dvh - 292px))}
+  :root{--bs:min(calc(100vw - 32px),calc(var(--vh) - 292px))}
   .stage{row-gap:12px;padding-top:10px}
 }
 
@@ -1405,7 +1406,7 @@ a.sh-act{text-decoration:none}
    as labelled pills, so nothing in the row is ever squeezed. The board
    gives up the room for it. */
 @media (max-width:1079px) and (min-height:600px){
-  .app:is([data-mode="ai"],[data-mode="local"]){--bs:min(calc(100vw - 32px),calc(100dvh - 376px),520px)}
+  .app:is([data-mode="ai"],[data-mode="local"]){--bs:min(calc(100vw - 32px),calc(var(--vh) - 376px),520px)}
   .app:is([data-mode="ai"],[data-mode="local"]) .actions{flex-wrap:wrap;row-gap:10px}
   .app:is([data-mode="ai"],[data-mode="local"]) .actions::after{content:"";order:2;flex:0 0 100%;height:0}
   .app:is([data-mode="ai"],[data-mode="local"]) .actions :is(#shareBtn,#btnSettings){order:3;flex:0 0 auto;width:auto;height:46px;padding:0 20px 0 16px;gap:8px}
@@ -1443,7 +1444,7 @@ a.sh-act{text-decoration:none}
 .comp-bar{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid #221d30;font:600 10.5px/1 'Roboto Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:#8a83b0}
 .comp-dot{width:7px;height:7px;border-radius:50%;background:#ff3b78;box-shadow:0 0 8px #ff3b78;animation:compglow 1.6s ease-in-out infinite}
 .comp-live{margin-left:auto;color:#ff3b78}
-.comp-log{height:min(13.4em,calc(100dvh - 590px));min-height:10.4em;padding:12px 14px 6px;overflow-y:auto;scrollbar-width:none;font:500 13px/1.45 'Roboto Mono',monospace;-webkit-mask-image:linear-gradient(180deg,transparent,#000 22px);mask-image:linear-gradient(180deg,transparent,#000 22px)}
+.comp-log{height:min(13.4em,calc(var(--vh) - 590px));min-height:10.4em;padding:12px 14px 6px;overflow-y:auto;scrollbar-width:none;font:500 13px/1.45 'Roboto Mono',monospace;-webkit-mask-image:linear-gradient(180deg,transparent,#000 22px);mask-image:linear-gradient(180deg,transparent,#000 22px)}
 .comp-log::-webkit-scrollbar{display:none}
 .comp-log p{margin:0 0 8px}
 .comp-log .q{color:#b9b2d8}
@@ -1457,7 +1458,7 @@ a.sh-act{text-decoration:none}
 .comp-asks button:hover{background:#241f33;border-color:#3d3458}
 .comp-asks button:disabled{opacity:.45;cursor:default}
 .comp-asks button.in{animation:compin .24s ease-out both}
-@media (max-width:1079px){.comp-id{gap:12px;padding-top:0}.comp-face{width:68px;height:68px}.comp-who h2{font-size:20px}.comp-say{height:1.4em;margin-top:4px}.comp-rec{margin-top:10px}.comp-rec div{padding:6px 4px}.comp-rec b{font-size:17px}.comp-term{margin-top:10px}.comp-bar{padding:8px 14px}.comp-log{height:min(13.4em,calc(100dvh - 500px))}}
+@media (max-width:1079px){.comp-id{gap:12px;padding-top:0}.comp-face{width:68px;height:68px}.comp-who h2{font-size:20px}.comp-say{height:1.4em;margin-top:4px}.comp-rec{margin-top:10px}.comp-rec div{padding:6px 4px}.comp-rec b{font-size:17px}.comp-term{margin-top:10px}.comp-bar{padding:8px 14px}.comp-log{height:min(13.4em,calc(var(--vh) - 500px))}}
 @keyframes compglow{0%,100%{opacity:.35}50%{opacity:1}}
 @keyframes comphit{0%{opacity:1;transform:scale(1.6)}100%{opacity:.4;transform:none}}
 @keyframes compcaret{50%{opacity:0}}
@@ -1529,8 +1530,8 @@ a.sh-act{text-decoration:none}
 @media (orientation:landscape) and (max-height:540px){
   /* the sides take what the screen can spare, never less than a column of buttons */
   /* the top row (logo, status, small buttons) takes 44px; the board gets the rest of the height */
-  :root{--rail:clamp(150px,calc((100vw - 100dvh) / 2),260px);--bs:min(calc(100dvh - 82px),calc(100vw - 2 * var(--rail) - 72px))}
-  .app{display:grid;height:100dvh;grid-template-columns:minmax(0,1fr) var(--bs) minmax(0,1fr);grid-template-rows:44px minmax(0,1fr) auto;
+  :root{--rail:clamp(150px,calc((100vw - var(--vh)) / 2),260px);--bs:min(calc(var(--vh) - 82px),calc(100vw - 2 * var(--rail) - 72px))}
+  .app{display:grid;height:var(--vh);grid-template-columns:minmax(0,1fr) var(--bs) minmax(0,1fr);grid-template-rows:44px minmax(0,1fr) auto;
     grid-template-areas:"logo status icons" "pl board pr" "tabs board actions";column-gap:20px;row-gap:10px;
     padding:14px max(16px,env(safe-area-inset-right)) 14px max(16px,env(safe-area-inset-left))}
   /* the page header and stage dissolve into the grid; ".app>" so nothing else named "top" (the podium rows) is caught */
@@ -1735,7 +1736,7 @@ a.sh-act{text-decoration:none}
   #dlgLearn .learn-say b{font-size:20px;white-space:normal}
   #dlgLearn .learn-say span{font-size:15px}
   #dlgLearn .learn-foot{grid-area:foot;justify-content:flex-start;margin:0}
-  #dlgLearn .learn-board{grid-area:board;align-self:center;--bs:min(calc(100dvh - 52px),380px)}
+  #dlgLearn .learn-board{grid-area:board;align-self:center;--bs:min(calc(var(--vh) - 52px),380px)}
   /* the leaderboard: what it is and the levels on the left, the list on the right, top to bottom */
   #dlgBoard.lbd{width:min(780px,calc(100vw - 24px));display:grid;grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr);column-gap:18px;
     grid-template-rows:auto auto auto minmax(0,1fr);grid-template-areas:"head list" "sub list" "seg list" "foot list"}
@@ -1755,7 +1756,7 @@ a.sh-act{text-decoration:none}
   #dlgComputer .comp-log{flex:1;height:auto;min-height:0}
   #dlgComputer .comp-asks{flex:none}
   /* how it works: the boards a size down, and the tutorial and the makers share one row under them */
-  #dlgRules{display:flex;flex-wrap:wrap;align-content:flex-start;align-items:center;column-gap:8px;bottom:auto!important;top:50%!important;translate:0 -50%!important;max-height:calc(100dvh - 24px)}
+  #dlgRules{display:flex;flex-wrap:wrap;align-content:flex-start;align-items:center;column-gap:8px;bottom:auto!important;top:50%!important;translate:0 -50%!important;max-height:calc(var(--vh) - 24px)}
   #dlgRules>.dlg-head,#dlgRules>.rules-grid{flex:1 1 100%}
   #dlgRules .rule{padding:12px 6px 10px;gap:8px}
   #dlgRules .mini{grid-template-columns:repeat(3,28px)}
@@ -1782,7 +1783,7 @@ a.sh-act{text-decoration:none}
   .app[data-mode="online"] .chip .aud{margin-left:auto}
   .app[data-mode="online"] .chip .chip-up{display:grid}
   .app[data-mode="online"][data-net="live"] .stage,.app[data-mode="online"][data-net="lost"] .stage{padding-bottom:calc(92px + max(16px,env(safe-area-inset-bottom)))}
-  .app[data-mode="online"][data-net="live"],.app[data-mode="online"][data-net="lost"]{--bs:min(calc(100vw - 32px),calc(100dvh - 352px),520px)}
+  .app[data-mode="online"][data-net="live"],.app[data-mode="online"][data-net="lost"]{--bs:min(calc(100vw - 32px),calc(var(--vh) - 352px),520px)}
   /* in a room the mode switcher is not needed: it shrinks, blurs and fades where it is */
   .tabs-wrap{max-height:64px;transition:opacity .35s var(--out),filter .4s var(--out),transform .5s var(--out),max-height .5s var(--out),margin .5s var(--out)}
   .app[data-mode="online"][data-net="live"] .tabs-wrap,.app[data-mode="online"][data-net="lost"] .tabs-wrap{opacity:0;filter:blur(10px);transform:translateY(-6px) scale(.84);max-height:0;margin-top:-14px;pointer-events:none}
@@ -1800,11 +1801,11 @@ a.sh-act{text-decoration:none}
   .player .pscore{grid-area:score;height:26px;min-width:0;font-size:24px;line-height:26px;text-align:left}
   .player.pr .pscore{text-align:right}
   .status{max-width:calc(100vw - 32px)}
-  :root{--bs:min(calc(100vw - 32px),calc(100dvh - 364px),520px)}
-  .app[data-mode="online"][data-net="live"],.app[data-mode="online"][data-net="lost"]{--bs:min(calc(100vw - 32px),calc(100dvh - 398px),520px)}
+  :root{--bs:min(calc(100vw - 32px),calc(var(--vh) - 364px),520px)}
+  .app[data-mode="online"][data-net="live"],.app[data-mode="online"][data-net="lost"]{--bs:min(calc(100vw - 32px),calc(var(--vh) - 398px),520px)}
 }
 @media (max-width:1079px) and (min-height:701px){
-  .app:is([data-mode="ai"],[data-mode="local"]){--bs:min(calc(100vw - 32px),calc(100dvh - 422px),520px)}
+  .app:is([data-mode="ai"],[data-mode="local"]){--bs:min(calc(100vw - 32px),calc(var(--vh) - 422px),520px)}
 }
 
 /* ---------- online, mid-round: React, Offer draw, Resign under the board ---------- */
@@ -1852,10 +1853,10 @@ a.sh-act{text-decoration:none}
   .app[data-mode="online"][data-role="aud"] #emo{order:2}
   .app[data-mode="online"][data-role="aud"] #lineBtn{order:3;flex:1 1 0;height:48px;min-width:0}
   .app[data-mode="online"][data-role="aud"] #emoBtn{width:48px;height:48px}
-  .app[data-mode="online"][data-net="live"],.app[data-mode="online"][data-net="lost"]{--bs:min(calc(100vw - 32px),calc(100dvh - 410px),520px)}
+  .app[data-mode="online"][data-net="live"],.app[data-mode="online"][data-net="lost"]{--bs:min(calc(100vw - 32px),calc(var(--vh) - 410px),520px)}
 }
 @media (max-width:1079px) and (orientation:portrait) and (min-height:701px),(max-width:1079px) and (min-height:701px){
-  .app[data-mode="online"][data-net="live"],.app[data-mode="online"][data-net="lost"]{--bs:min(calc(100vw - 32px),calc(100dvh - 456px),520px)}
+  .app[data-mode="online"][data-net="live"],.app[data-mode="online"][data-net="lost"]{--bs:min(calc(100vw - 32px),calc(var(--vh) - 456px),520px)}
 }
 
 /* ---------- between rounds: one button, the rematch, take turns ---------- */
@@ -2001,12 +2002,12 @@ a.sh-act{text-decoration:none}
 }
 
 @media (max-width:1079px) and (orientation:portrait),(max-width:1079px) and (min-height:541px){
-  .dock:has(.card.room[data-view="open"]),.dock:has(.card.room[data-view="qr"]){max-height:calc(100dvh - 120px)}
+  .dock:has(.card.room[data-view="open"]),.dock:has(.card.room[data-view="qr"]){max-height:calc(var(--vh) - 120px)}
 }
 
 /* ---------- the waiting room and its QR: one fixed height, nothing scrolls ---------- */
 @media (max-width:1079px) and (orientation:portrait),(max-width:1079px) and (min-height:541px){
-  .card.room[data-view="open"],.card.room[data-view="qr"]{--rch:min(600px,calc(100dvh - 186px));height:var(--rch);box-sizing:border-box;overflow:hidden}
+  .card.room[data-view="open"],.card.room[data-view="qr"]{--rch:min(600px,calc(var(--vh) - 186px));height:var(--rch);box-sizing:border-box;overflow:hidden}
   .dock:has(.card.room[data-view="open"]),.dock:has(.card.room[data-view="qr"]){overflow:hidden}
   .card.room[data-view="open"]{gap:14px;padding:22px 18px 18px}
   .card.room[data-view="open"] .card-title{font-size:22px}
@@ -2027,7 +2028,7 @@ a.sh-act{text-decoration:none}
 }
 /* shorter phones: everything a little smaller, still no scrolling */
 @media (max-width:1079px) and (max-height:760px) and (orientation:portrait),(max-width:1079px) and (max-height:760px) and (min-height:541px){
-  .card.room[data-view="open"],.card.room[data-view="qr"]{--rch:calc(100dvh - 150px)}
+  .card.room[data-view="open"],.card.room[data-view="qr"]{--rch:calc(var(--vh) - 150px)}
   /* sizes follow the height you have (a browser's address bar takes some), so the room is only as
      tight as it needs to be: full size near 760px tall, smallest near 560px */
   .card.room[data-view="open"]{gap:clamp(8px,calc(1.7dvh + 1px),14px);padding:clamp(14px,2.6dvh,22px) 18px clamp(12px,2.2dvh,18px)}
@@ -2213,12 +2214,12 @@ html.dragging,html.dragging *{-webkit-user-select:none!important;user-select:non
 /* the leaderboard sheet on phones: as tall as the screen allows, so the podium and the list sit whole,
    with no scrolling to see them; on short screens the small print steps aside first */
 @media (max-width:1079px) and (orientation:portrait),(max-width:1079px) and (min-height:541px){
-  #dlgBoard.lbd{max-height:calc(100dvh - 40px)}
-  #dlgBoard .lb-list{height:clamp(240px,calc(100dvh - 352px),420px)}
+  #dlgBoard.lbd{max-height:calc(var(--vh) - 40px)}
+  #dlgBoard .lb-list{height:clamp(240px,calc(var(--vh) - 352px),420px)}
 }
 @media (max-width:1079px) and (max-height:700px) and (orientation:portrait),(max-width:1079px) and (max-height:700px) and (min-height:541px){
   #dlgBoard .lb-foot{display:none}
-  #dlgBoard .lb-list{height:clamp(240px,calc(100dvh - 292px),420px)}
+  #dlgBoard .lb-list{height:clamp(240px,calc(var(--vh) - 292px),420px)}
 }
 
 /* ---------- the picker morph, on the button-to-bubble motion ----------
@@ -2248,6 +2249,18 @@ html.dragging,html.dragging *{-webkit-user-select:none!important;user-select:non
 .cell.lift:not(.dragging){box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--lc,currentColor) 38%,transparent);animation:liftglow 2.2s ease-in-out infinite}
 @keyframes liftglow{0%,100%{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--lc,currentColor) 22%,transparent)}50%{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--lc,currentColor) 60%,transparent),0 0 18px color-mix(in srgb,var(--lc,currentColor) 22%,transparent)}}
 @media (prefers-reduced-motion:reduce){.cell.lift:not(.dragging){animation:none}}
+
+/* ---------- the ad banner: a strip of its own under the game ----------
+   It takes no room until an ad has really filled it; then the whole game makes room for it,
+   gliding up by the banner's height, so the banner never covers the board or a button. */
+@property --ad-h{syntax:"<length>";inherits:true;initial-value:0px}
+:root{--vh:calc(100dvh - var(--ad-h));--ad-box:58px;transition:--ad-h .5s cubic-bezier(.32,.72,0,1)}
+@media (min-width:1080px){:root{--ad-box:100px}}
+html.ad-on{--ad-h:calc(var(--ad-box) + env(safe-area-inset-bottom))}
+.ad-strip{position:fixed;left:0;right:0;bottom:0;z-index:20;height:var(--ad-h);overflow:hidden;display:flex;justify-content:center;align-items:flex-start;padding-top:4px;box-sizing:border-box;background:var(--bg);border-top:1px solid var(--hair)}
+html:not(.ad-on) .ad-strip{border-top-color:transparent;pointer-events:none}
+.ad-strip ins{display:inline-block}
+.dock,.app[data-mode="online"][data-net="live"] .chip,.app[data-mode="online"][data-net="lost"] .chip{margin-bottom:var(--ad-h)}
 </style>
 </head>
 <body>
@@ -2409,7 +2422,7 @@ html.dragging,html.dragging *{-webkit-user-select:none!important;user-select:non
   <div class="foot stag"><button class="btn" id="resetScore" type="button" style="width:100%">Reset score</button></div>
   <div class="upd-row stag" id="updRow" data-s="idle" aria-live="polite">
     <span class="upd-ic" aria-hidden="true"><svg class="i-sync" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.4L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.6 4.4L20 16"/><path d="M20 20.5V16h-4.5"/></svg><svg class="i-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><svg class="i-new" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10.5 5 5 5-5"/><path d="M5 20h14"/></svg></span>
-    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.11.30·1425</span></span>
+    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.12.04·1739</span></span>
     <button class="btn" id="updBtn" type="button">Check</button>
   </div>
 </section>
@@ -2580,6 +2593,7 @@ html.dragging,html.dragging *{-webkit-user-select:none!important;user-select:non
 
 <script src="qr.js"></script>
 <script src="mqtt.min.js"></script>
+<div class="ad-strip" id="adStrip" aria-label="Advertisement"></div>
 <script>
 (() => {
 "use strict";
@@ -4951,7 +4965,7 @@ function startPing(){
   clearInterval(pingTimer);
   pingTimer=setInterval(()=>{
     if(!room)return;
-    publish({t:"ping",p:partner,b:"2026.11.30·1425",n:myName,av:myAv});
+    publish({t:"ping",p:partner,b:"2026.12.04·1739",n:myName,av:myAv});
     if(isHost){const now=Date.now(),n=aud.size;for(const [id,t] of aud)if(now-t>PEER_LOST)aud.delete(id);
       if(aud.size!==n){audIds=[...aud.keys()];render()}
       if(partner&&now-partnerSeen>PEER_LOST&&aud.size)fillSeat();else pushRoom()}
@@ -5014,7 +5028,7 @@ function onMessage(m){
   heard.set(m.from,Date.now());
   if(m.t==="away")awayIds.add(m.from);else awayIds.delete(m.from);
   if(m.t==="ping"&&typeof m.n==="string")learnWho(m.from,m.n,m.av);
-  if(m.t==="ping"&&typeof m.b==="string"&&m.b!=="2026.11.30·1425"&&!verWarned){verWarned=true;toast("Someone here is on another version of the game. Refresh to play together smoothly")}
+  if(m.t==="ping"&&typeof m.b==="string"&&m.b!=="2026.12.04·1739"&&!verWarned){verWarned=true;toast("Someone here is on another version of the game. Refresh to play together smoothly")}
   if(m.to&&m.to!==myId)return;
   if(m.t==="cheer"&&typeof m.p==="string")cheerFx(m.p,m.from);
   if(m.t==="handover"&&m.to===myId&&!isHost&&(m.e|0)>hostEpoch&&m.keep){takeOverKeep(m);return}
@@ -6305,7 +6319,7 @@ const BL_POS=(()=>{
 document.addEventListener("visibilitychange",()=>{
   if(!room)return;
   if(document.hidden){publish({t:"away"});return}
-  publish({t:"ping",p:partner,b:"2026.11.30·1425",n:myName,av:myAv});
+  publish({t:"ping",p:partner,b:"2026.12.04·1739",n:myName,av:myAv});
   if(isHost){pushRoom();pushState()}else if(role==="player"&&partner)publish({t:"name",n:myName,av:myAv});
   partnerSeen=Date.now();render();
 });
@@ -8113,7 +8127,7 @@ appSync();
    it can never bounce back to the old one, then loads it at a fresh address
    and says "Updated" once it is in. */
 (function staying(){
-  const BUILD="2026.11.30·1425";
+  const BUILD="2026.12.04·1739";
   const row=$("updRow"),bT=$("updT"),bS=$("updS"),btn=$("updBtn");
   /* 2026.11.27·1403 reads as 27 Nov · 14:03 */
   const pretty=v=>{const m=/^(\d{4})\.(\d\d)\.(\d\d)·(\d\d)(\d\d)$/.exec(v||"");if(!m)return v;
@@ -8455,6 +8469,19 @@ appSync();
   /* a drag is not a tap */
   btn.addEventListener("click",e=>{if(dragged){e.stopImmediatePropagation();e.preventDefault();dragged=false}},true);
 })();
+/* ---------- the ad banner ----------
+   A fixed-size display unit (320x50 on phones, 728x90 on wide screens) in its own strip at the bottom.
+   AD_SLOT is the ad unit's id from AdSense (Ads, By ad unit, Display ads); with none set, nothing shows. */
+{const AD_CLIENT="ca-pub-3064698761107662",AD_SLOT="";
+ const host=$("adStrip"),local=/^(localhost|127\.)/.test(location.hostname);
+ if(AD_SLOT&&host&&!local){
+   const wide=matchMedia("(min-width:1080px)").matches,ins=document.createElement("ins");
+   ins.className="adsbygoogle";ins.style.width=(wide?728:320)+"px";ins.style.height=(wide?90:50)+"px";
+   ins.setAttribute("data-ad-client",AD_CLIENT);ins.setAttribute("data-ad-slot",AD_SLOT);host.appendChild(ins);
+   /* the game makes room only once an ad is really there */
+   new MutationObserver(()=>{document.documentElement.classList.toggle("ad-on",ins.getAttribute("data-ad-status")==="filled")}).observe(ins,{attributes:true,attributeFilter:["data-ad-status"]});
+   try{(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch(e){}
+ }}
 })();
 </script>
 </body>
