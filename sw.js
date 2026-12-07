@@ -4,7 +4,7 @@
    instead, and Same device and Computer play as usual. Everything else the
    game is made of is kept from install and served from here. Fonts are kept
    the first time they load. Online play still needs the internet. */
-const V="2026.12.07·2101",CACHE="xno-"+V,FONTS="xno-fonts";
+const V="2026.12.07·2120",CACHE="xno-"+V,FONTS="xno-fonts";
 const CORE=["./","site.webmanifest","mqtt.min.js","qr.js","jsqr.js","wave.js","favicon.svg","favicon-32.png","apple-touch-icon.png","icon-192.png","icon-512.png","icon-maskable-512.png"];
 
 self.addEventListener("install",e=>{
@@ -36,8 +36,10 @@ self.addEventListener("fetch",e=>{
     e.respondWith(fetch(u.href,{cache:"no-cache",credentials:"same-origin",redirect:"manual"}).then(res=>{
       /* a moved page comes back as a redirect the browser itself then follows */
       if(res.type==="opaqueredirect")return r.mode==="navigate"?res:fetch(r);
-      if(res.ok){const cp=res.clone();caches.open(CACHE).then(c=>c.put("./",cp))}return res})
-      .catch(()=>caches.match("./",{ignoreSearch:true}).then(m=>m||caches.match(r,{ignoreSearch:true}))));
+      if(res.ok){const cp=res.clone(),home=u.pathname===new URL("./",self.registration.scope).pathname||u.pathname.endsWith("/index.html")&&!u.pathname.includes("/privacy/");
+        /* only the game itself is the saved home page; other pages (privacy) keep their own copy */
+        caches.open(CACHE).then(c=>c.put(home?"./":u.pathname,cp))}return res})
+      .catch(()=>caches.match(u.pathname.includes("/privacy")?u.pathname:"./",{ignoreSearch:true}).then(m=>m||caches.match(r,{ignoreSearch:true}))));
     return;
   }
   /* everything else: saved copy first, network for anything new */

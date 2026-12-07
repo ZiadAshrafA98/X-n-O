@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Privacy · X n O</title>
+<meta name="description" content="What X n O keeps, and how the ads work.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://xando.space/privacy/">
+<script>try{const q=new URLSearchParams(location.search).get("lang"),l=q||localStorage.getItem("xo.lang")||((navigator.language||"").startsWith("ar")?"ar":"en"),h=document.documentElement;if(l==="ar"){h.lang="ar";h.dir="rtl"}const t=JSON.parse(localStorage.getItem("xo.theme"));if(t==="light"||t==="dark")h.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#101011;--ink:#f5f5f5;--ink-2:#d8d8dc;--mute:#9b9ba1;--faint:#8a8a90;--chip:#1c1c1e;--chip-2:#242427;--hair:rgba(255,255,255,.07);--out:cubic-bezier(.22,1,.36,1);color-scheme:dark}
+:root[data-theme="light"]{--bg:#f6f6f7;--ink:#0d0d0d;--ink-2:#2a2a2e;--mute:#5e6073;--faint:#66666c;--chip:#fff;--chip-2:#f1f1f3;--hair:rgba(0,0,0,.08);color-scheme:light}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100dvh;background:var(--bg);color:var(--ink);font:400 15px/1.55 Inter,"IBM Plex Sans Arabic",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+:root[lang="ar"] .en,:root:not([lang="ar"]) .ar{display:none!important}
+.wrap{max-width:600px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(32px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;height:44px}
+.logo{font:600 20px Inter,sans-serif;letter-spacing:-.04em;color:var(--ink);text-decoration:none;direction:ltr}
+.btns{display:flex;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 15px;border:0;border-radius:999px;background:var(--chip);color:var(--ink);text-decoration:none;font:500 14px/1 inherit;font-family:inherit;cursor:pointer;transition:background-color .2s ease,scale .16s var(--out)}
+.chip:hover{background:var(--chip-2)}.chip:active{scale:.96}
+.chip svg{width:16px;height:16px;flex:none}
+:root[dir="rtl"] .chip .bk{transform:scaleX(-1)}
+h1{margin:28px 4px 4px;font-size:30px;line-height:1.15;font-weight:600;letter-spacing:-.03em}
+:root[lang="ar"] h1{letter-spacing:0}
+.lead{margin:0 4px 20px;color:var(--mute)}
+.list{display:grid;border-radius:22px;background:var(--chip);overflow:hidden}
+.row{display:flex;gap:14px;padding:15px 16px}
+.row+.row{border-top:1px solid var(--hair)}
+.ic{width:36px;height:36px;flex:none;border-radius:11px;background:color-mix(in srgb,var(--ink) 7%,transparent);display:grid;place-items:center;color:var(--ink-2)}
+.ic svg{width:18px;height:18px}
+.row b{display:block;font-size:15px;font-weight:600;margin-bottom:2px}
+.row p{margin:0;font-size:13.5px;color:var(--mute)}
+.row a{color:var(--ink);text-underline-offset:3px;overflow-wrap:anywhere}
+.foot{margin:18px 4px 0;font-size:12.5px;color:var(--faint);text-align:center}
+/* the page comes in softly */
+.wrap>*{animation:in .5s var(--out) backwards}
+.wrap>:nth-child(2){animation-delay:.04s}.wrap>:nth-child(3){animation-delay:.08s}.wrap>:nth-child(4){animation-delay:.12s}
+@keyframes in{from{opacity:0;transform:translateY(8px);filter:blur(3px)}}
+@media (prefers-reduced-motion:reduce){.wrap>*{animation:none}}
+/* a phone on its side: wider page, the rows in two columns, so most of it shows at once */
+@media (orientation:landscape) and (max-height:540px){
+  .wrap{max-width:920px;padding-top:max(10px,env(safe-area-inset-top))}
+  h1{margin-top:12px;font-size:26px}
+  .lead{margin-bottom:14px}
+  .list{grid-template-columns:1fr 1fr;column-gap:1px;background:var(--hair)}
+  .row,.row+.row{border-top:0;background:var(--chip)}
+  .row:nth-child(n+3){border-top:1px solid var(--hair)}
+  .row:last-child{grid-column:1/-1}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="logo" href="/">X n O</a>
+    <div class="btns">
+      <button class="chip" id="lang" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span class="en">العربية</span><span class="ar">English</span></button>
+      <a class="chip" href="/"><svg class="bk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span class="en">Back to the game</span><span class="ar">ارجع للعبة</span></a>
+    </div>
+  </div>
+  <h1><span class="en">Privacy</span><span class="ar">الخصوصية</span></h1>
+  <p class="lead"><span class="en">X n O is a small game made by two cousins. Here is everything it keeps, in plain words.</span><span class="ar">X n O لعبة صغيرة عملها اتنين ولاد عم. ده كل اللي بتحفظه، بكلام بسيط.</span></p>
+  <div class="list">
+    <div class="row"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg></span><div><b><span class="en">On your device</span><span class="ar">على جهازك</span></b><p><span class="en">Your name, character, scores and settings stay in your browser. Nothing is sent to us. Clearing the site's data removes them.</span><span class="ar">اسمك وشخصيتك ونتايجك وإعداداتك بيفضلوا في المتصفح عندك. مفيش حاجة بتوصلنا. لو مسحت بيانات الموقع بيتمسحوا.</span></p></div></div>
+    <div class="row"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span><div><b><span class="en">Online play</span><span class="ar">اللعب أونلاين</span></b><p><span class="en">Moves and names pass through a relay server to reach your friend. Nothing is saved once the room closes.</span><span class="ar">الحركات والأسامي بتعدي على سيرفر وسيط عشان توصل لصاحبك. مفيش حاجة بتتحفظ بعد ما الأوضة تتقفل.</span></p></div></div>
+    <div class="row"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 15h4M7 11h10"/></svg></span><div><b><span class="en">Ads</span><span class="ar">الإعلانات</span></b><p><span class="en">Google shows the banner at the bottom and uses cookies to pick ads and count visits.</span><span class="ar">جوجل بتعرض الإعلان اللي تحت، وبتستخدم الكوكيز عشان تختار الإعلانات وتعد الزيارات.</span> <a href="https://policies.google.com/technologies/partner-sites"><span class="en">How Google uses this</span><span class="ar">جوجل بتستخدمها إزاي</span></a> · <a href="https://adssettings.google.com"><span class="en">Turn off personalised ads</span><span class="ar">اقفل الإعلانات المخصصة</span></a></p></div></div>
+    <div class="row"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 8-7 9-4-1-7-4.5-7-9V6z"/></svg></span><div><b><span class="en">Nothing else</span><span class="ar">ومفيش غير كده</span></b><p><span class="en">No accounts, no sign-up, no selling of data.</span><span class="ar">مفيش حسابات، ولا تسجيل، ولا بيع بيانات.</span></p></div></div>
+    <div class="row"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg></span><div><b><span class="en">Questions</span><span class="ar">عندك سؤال؟</span></b><p><a href="mailto:zyad.ashraf1998@gmail.com" dir="ltr">zyad.ashraf1998@gmail.com</a></p></div></div>
+  </div>
+  <p class="foot"><span class="en">Updated December 2026</span><span class="ar">آخر تحديث: ديسمبر 2026</span></p>
+</div>
+<script>
+document.getElementById("lang").addEventListener("click",()=>{const h=document.documentElement,l=h.lang==="ar"?"en":"ar";
+  const go=()=>{h.lang=l;h.dir=l==="ar"?"rtl":"ltr";try{localStorage.setItem("xo.lang",l)}catch(e){}};
+  if(document.startViewTransition&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.startViewTransition(go);else go()});
+</script>
+</body>
+</html>
