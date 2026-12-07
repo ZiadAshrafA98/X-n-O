@@ -2440,7 +2440,7 @@ html:not(.ad-on) .ad-strip{border-top-color:transparent;pointer-events:none}
   <div class="foot stag"><button class="btn" id="resetScore" type="button" style="width:100%">Reset score</button></div>
   <div class="upd-row stag" id="updRow" data-s="idle" aria-live="polite">
     <span class="upd-ic" aria-hidden="true"><svg class="i-sync" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.4L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.6 4.4L20 16"/><path d="M20 20.5V16h-4.5"/></svg><svg class="i-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><svg class="i-new" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10.5 5 5 5-5"/><path d="M5 20h14"/></svg></span>
-    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.12.07·2019</span></span>
+    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.12.07·2026</span></span>
     <button class="btn" id="updBtn" type="button">Check</button>
   </div>
 </section>
@@ -3389,6 +3389,8 @@ function shareText(){
   const r=recOf(shareLevel),lv=LEVEL_NAME[shareLevel];
   const brag=r.best>1?`I won ${r.best} in a row against the ${lv} computer in X n O.`:`I beat the ${lv} computer in X n O${r.fast?` in ${r.fast} moves`:""}.`;
   const how=rule==="M"?"You only get three marks, then you move one.":"You only keep three marks, the oldest fades.";
+  if(LANG==="ar"){const lvA="ال"+(AR[lv]||lv),b2=r.best>1?`كسبت ${r.best} مرات ورا بعض ضد الكمبيوتر ${lvA} في X n O.`:`غلبت الكمبيوتر ${lvA} في X n O${r.fast?` في ${r.fast} حركات`:""}.`;
+    return`${b2} ${AR[how]||how} تفتكر تقدر تعمل زيي؟`}
   return`${brag} ${how} Think you can beat that?`;
 }
 function roundRect(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
@@ -3744,11 +3746,26 @@ const CARD_FONTS={
   collect:["900 40px Rubik","800 12px Rubik"],wanted:["400 40px Rye","400 15px 'Special Elite'","400 19px 'IM Fell English SC'"],
   fight:["400 40px 'Bebas Neue'"],editorial:["800 40px 'Inter Tight'","500 12px 'Inter Tight'"],meltdown:["400 40px 'Dela Gothic One'"]
 };
+/* Arabic cards: each Latin face gets an Arabic partner of the same mood, used only for Arabic letters */
+const CARD_AR_CSS="https://fonts.googleapis.com/css2?family=Lalezar&family=Aref+Ruqaa:wght@400;700&family=Rakkas&family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@500;800;900&display=swap";
+const AR_FACE={"'Lilita One'":"Lalezar","'Archivo Black'":"Lalezar",UnifrakturMaguntia:"'Aref Ruqaa'",Anton:"Lalezar","'Source Serif 4'":"Amiri",Rubik:"Cairo",Rye:"Rakkas","'Special Elite'":"Amiri","'IM Fell English SC'":"Amiri","'Bebas Neue'":"Lalezar","'Inter Tight'":"Cairo","'Dela Gothic One'":"Lalezar",Inter:"'IBM Plex Sans Arabic'","'Roboto Mono'":"'IBM Plex Sans Arabic'"};
+const CAR=()=>LANG==="ar",AR_LET=/[\u0600-\u06FF]/,L=(en,ar)=>CAR()?ar:en;
+function arFace(f){return f.replace(/(\d+(?:\.\d+)?px\s+)('[^']+'|[A-Za-z][\w ]*?)(\s*,|\s*$)/,(m,a,fam,c)=>a+fam+", "+(AR_FACE[fam.trim()]||"'IBM Plex Sans Arabic'")+c)}
+/* in Arabic every font the card sets carries its Arabic partner, so measuring and drawing agree */
+function arCtx(g){
+  if(!CAR()||g.__ar)return g;g.__ar=1;const d=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,"font");
+  Object.defineProperty(g,"font",{get(){return d.get.call(this)},set(v){d.set.call(this,arFace(v))},configurable:true});g.direction="ltr";return g}
+let cardArP=null;
 let cardCssP=null;
 /* the card fonts are fetched only when sharing, and a slow network never holds the card back for long */
 function cardFonts(id){
   if(!cardCssP)cardCssP=new Promise(res=>{const l=document.createElement("link");l.rel="stylesheet";l.href=CARD_FONT_CSS;l.onload=l.onerror=()=>res();document.head.appendChild(l);setTimeout(res,2500)});
   const want=["600 18px Inter","500 12px 'Roboto Mono'",...(CARD_FONTS[id]||[])];
+  if(CAR()){
+    if(!cardArP)cardArP=new Promise(res=>{const l=document.createElement("link");l.rel="stylesheet";l.href=CARD_AR_CSS;l.onload=l.onerror=()=>res();document.head.appendChild(l);setTimeout(res,2500)});
+    const fx=["400 40px Lalezar","700 40px 'Aref Ruqaa'","400 40px Rakkas","400 16px Amiri","italic 400 16px Amiri","900 40px Cairo","800 12px Cairo","500 12px 'IBM Plex Sans Arabic'"];
+    return Promise.all([cardCssP,cardArP]).then(()=>Promise.race([Promise.all([...want.map(f=>document.fonts.load(f).catch(()=>{})),...fx.map(f=>document.fonts.load(f,"مكسب").catch(()=>{}))]),new Promise(r=>setTimeout(r,2500))]));
+  }
   return cardCssP.then(()=>Promise.race([Promise.all(want.map(f=>document.fonts.load(f).catch(()=>{}))),new Promise(r=>setTimeout(r,2500))]));
 }
 /* ---- art ---- */
@@ -3781,11 +3798,11 @@ function toned(img,w,h,mode){
 }
 /* ---- type ---- */
 function cfont(g,f){g.font=f}
-function track(g,em){if("letterSpacing" in g)g.letterSpacing=em+"px"}
+function track(g,em){if("letterSpacing" in g)g.letterSpacing=(g.__ar?0:em)+"px"}
 function fitFont(g,tpl,size,maxW,text,min){let s=size;for(;s>(min||10);s-=2){g.font=tpl.replace("$",s);if(g.measureText(text).width<=maxW)break}return s}
 function wrapLines(g,text,maxW){const words=String(text).split(" "),out=[];let line="";for(const w of words){const t=line?line+" "+w:w;if(g.measureText(t).width>maxW&&line){out.push(line);line=w}else line=t}if(line)out.push(line);return out}
-function txt(g,s,x,y,o){o=o||{};g.save();if(o.font)g.font=o.font;g.fillStyle=o.color||"#000";g.textAlign=o.align||"left";g.textBaseline=o.base||"top";track(g,o.track||0);g.fillText(s,x,y);g.restore()}
-function pill(g,s,x,y,o){g.save();g.font=o.font;track(g,o.track||0);const w=g.measureText(s).width+(o.padX||12)*2,h=o.h||24,X=o.right?x-w:x;g.fillStyle=o.bg;roundRect(g,X,y,w,h,h/2);g.fill();g.fillStyle=o.color;g.textBaseline="middle";g.textAlign="left";g.fillText(s,X+(o.padX||12),y+h/2+.5);g.restore();return w}
+function txt(g,s,x,y,o){o=o||{};g.save();if(o.font)g.font=o.font;g.fillStyle=o.color||"#000";g.textAlign=o.align||"left";if(g.__ar)g.direction=AR_LET.test(s)?"rtl":"ltr";g.textBaseline=o.base||"top";track(g,o.track||0);g.fillText(s,x,y);g.restore()}
+function pill(g,s,x,y,o){g.save();g.font=o.font;track(g,o.track||0);const w=g.measureText(s).width+(o.padX||12)*2,h=o.h||24,X=o.right?x-w:x;g.fillStyle=o.bg;roundRect(g,X,y,w,h,h/2);g.fill();g.fillStyle=o.color;g.textBaseline="middle";g.textAlign="left";if(g.__ar)g.direction=AR_LET.test(s)?"rtl":"ltr";g.fillText(s,X+(o.padX||12),y+h/2+.5);g.restore();return w}
 function cardURL(){return SHARE_URL.replace(/^https?:\/\//,"").replace(/\/$/,"")}
 function P(d){return new Path2D(d)}
 /* what the big number counts */
@@ -3795,11 +3812,19 @@ function cardData(){
   const short=kind==="row"?"in a row":kind==="fast"?(n===1?"move to win":"moves to win"):(n===1?"win":"wins");
   const long=kind==="row"?"wins in a row":short;
   const d=new Date(),idx=Math.max(0,Object.keys(AVATARS).indexOf(myAv))+1;
+  if(CAR()){
+    const lvA=AR[lv]||lv,shortA=kind==="row"?"ورا بعض":kind==="fast"?(n===1?"حركة للمكسب":"حركات للمكسب"):(n===1?"مكسب":"مكاسب");
+    const loc="ar-EG-u-nu-latn";
+    return{r,lv:lvA,lvD:"ال"+lvA,n,kind,short:shortA,long:kind==="row"?"مكاسب ورا بعض":shortA,name:arName(myName||"You"),av:AVATARS[myAv]?myAv:"fox",idx,url:cardURL(),
+      day:d.toLocaleDateString(loc,{weekday:"long",day:"numeric",month:"long"}),date:d.toLocaleDateString(loc,{day:"numeric",month:"long",year:"numeric"})};
+  }
   return{r,lv,n,kind,short,long,name:myName||"You",av:AVATARS[myAv]?myAv:"fox",idx,url:cardURL(),
     day:d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"}),date:d.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})};
 }
 const NUMWORD=["zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve"];
 const nword=n=>NUMWORD[n]||String(n);
+/* Arabic counts: the noun changes with the number */
+const arTimes=n=>n===1?"مرة واحدة":n===2?"مرتين":n<=10?n+" مرات":n+" مرة",arMoves=n=>n<=10?n+" حركات":n+" حركة",arGames=n=>n<=10?n+" جيمات":n+" جيم";
 
 /* ---------- 0 · Habitat: your character peeking up from its home ---------- */
 /* Each avatar has a scene of its own (hab/<avatar>.svg, fetched only when you
@@ -3807,24 +3832,24 @@ const nword=n=>NUMWORD[n]||String(n);
    and the number sits in the sun or moon. Colours are per scene:
    [number, the "in a row" line, the tagline, the small text] */
 const HAB={
-  frog:["#2a5a3a","#f4ff9a","The pond has a new champion.","238,246,216"],
-  fox:["#6b2a3a","#ffe3a8","Nothing moves in the tall grass.","255,241,224"],
-  panda:["#2f5d3a","#4a3510","Not even the bamboo saw it coming.","36,69,44"],
-  owl:["#1d2f5e","#f4f1d8","The whole forest is watching.","244,241,216"],
-  cat:["#5a3326","#f6e3c2","Wide awake. Still undefeated.","246,227,194"],
-  hero:["#2a5fa8","#ffffff","Faster than the computer can think.","255,255,255"],
-  robot:["#0b3a52","#ffffff","Even the servers are impressed.","207,234,255"],
-  lion:["#8a3b1a","#ffe29a","Nobody on the savanna argues.","255,236,200"]
+  frog:["#2a5a3a","#f4ff9a","The pond has a new champion.|البركة ليها بطل جديد.","238,246,216"],
+  fox:["#6b2a3a","#ffe3a8","Nothing moves in the tall grass.|مفيش حاجة بتتحرك في الحشيش العالي.","255,241,224"],
+  panda:["#2f5d3a","#4a3510","Not even the bamboo saw it coming.|حتى البامبو ما شافهاش جاية.","36,69,44"],
+  owl:["#1d2f5e","#f4f1d8","The whole forest is watching.|الغابة كلها بتتفرج.","244,241,216"],
+  cat:["#5a3326","#f6e3c2","Wide awake. Still undefeated.|صاحية خالص. ولسه محدش غلبها.","246,227,194"],
+  hero:["#2a5fa8","#ffffff","Faster than the computer can think.|أسرع من تفكير الكمبيوتر.","255,255,255"],
+  robot:["#0b3a52","#ffffff","Even the servers are impressed.|حتى السيرفرات منبهرة.","207,234,255"],
+  lion:["#8a3b1a","#ffe29a","Nobody on the savanna argues.|محدش في السافانا بيجادل.","255,236,200"]
 };
 function habImg(k){const key="hab-"+k;if(!cardImgs[key])cardImgs[key]=loadImg("hab/"+k+".svg");return cardImgs[key]}
-async function cardHabitat(g,D){
-  const k=HAB[D.av]?D.av:"fox",[num,line,tag,ink]=HAB[k];
+async function cardHabitat(g,D){arCtx(g);
+  const k=HAB[D.av]?D.av:"fox",[num,line,tag0,ink]=HAB[k],tag=L(tag0.split("|")[0],tag0.split("|")[1]);
   const img=await habImg(k);
   if(!img)return cardPond(g,D);
   g.drawImage(img,0,0,540,675);
   const soft=a=>`rgba(${ink},${a})`;
   txt(g,"X n O",32,30,{font:"600 18px Inter, sans-serif",color:soft(1),track:-.3});
-  txt(g,D.name+" vs the computer",32,70,{font:"500 11.5px 'Roboto Mono', monospace",color:soft(.78)});
+  txt(g,L(D.name+" vs the computer",D.name+" ضد الكمبيوتر"),32,70,{font:"500 11.5px 'Roboto Mono', monospace",color:soft(.78)});
   txt(g,D.url,508,70,{font:"500 11.5px 'Roboto Mono', monospace",color:soft(.78),align:"right"});
   /* the level, as a tilted sticker with a three-bar meter */
   const bars={easy:1,medium:2,perfect:3}[shareLevel]||3;
@@ -3843,7 +3868,7 @@ async function cardHabitat(g,D){
 }
 
 /* ---------- 1 · Pond: your character at home, the number in the moon ---------- */
-async function cardPond(g,D){
+async function cardPond(g,D){arCtx(g);
   const bg=g.createLinearGradient(0,0,0,675);bg.addColorStop(0,"#0b2233");bg.addColorStop(.58,"#10405a");bg.addColorStop(1,"#0e5a5e");g.fillStyle=bg;g.fillRect(0,0,540,675);
   g.fillStyle="#f7f1d8";for(const [x,y,r,o] of [[48,70,1.6,.7],[120,40,1.1,.5],[470,60,1.5,.7],[505,140,1,.5],[30,190,1.2,.5],[420,28,1,.6],[90,250,1,.4],[500,270,1.3,.5]]){g.globalAlpha=o;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
   g.fillStyle="#f6e7a6";for(const [r,o] of [[150,.1],[128,.14]]){g.globalAlpha=o;g.beginPath();g.arc(270,208,r,0,7);g.fill()}
@@ -3862,72 +3887,72 @@ async function cardPond(g,D){
   pill(g,D.lv,508,28,{font:"500 12px 'Roboto Mono', monospace",bg:"rgba(247,241,216,.12)",color:"#f7f1d8",right:1,h:26});
   const ns=String(D.n);fitFont(g,"400 $px 'Lilita One', sans-serif",150,190,ns,60);txt(g,ns,270,214,{font:g.font,color:"#10405a",align:"center",base:"middle"});
   txt(g,D.short,270,326,{font:"400 34px 'Lilita One', sans-serif",color:"#f7eab4",align:"center"});
-  txt(g,"The pond has gone very quiet.",270,366,{font:"500 15px Inter, sans-serif",color:"rgba(247,241,216,.72)",align:"center"});
+  txt(g,L("The pond has gone very quiet.","البركة بقت هادية أوي."),270,366,{font:"500 15px Inter, sans-serif",color:"rgba(247,241,216,.72)",align:"center"});
   if(D.av==="frog"){const f=await cardImg("frog",CARD_FROG);if(f)g.drawImage(f,174,380,192,213)}
   else{const h=await headImg(D.av);if(h)g.drawImage(h,192,436,156,156)}
-  txt(g,D.name+" vs the computer",32,637,{font:"500 12px 'Roboto Mono', monospace",color:"rgba(247,241,216,.7)"});
+  txt(g,L(D.name+" vs the computer",D.name+" ضد الكمبيوتر"),32,637,{font:"500 12px 'Roboto Mono', monospace",color:"rgba(247,241,216,.7)"});
   txt(g,D.url,508,637,{font:"500 12px 'Roboto Mono', monospace",color:"rgba(247,241,216,.7)",align:"right"});
 }
 
 /* ---------- 2 · The makers look up at your score ---------- */
-async function cardMakers(g,D){
+async function cardMakers(g,D){arCtx(g);
   g.fillStyle="#ffd23f";g.fillRect(0,0,540,675);
   g.strokeStyle="#17120a";g.lineWidth=3;g.lineCap="round";g.globalAlpha=.75;g.stroke(P("M150 300l-22 -16M140 330l-28 -2M392 300l22 -16M402 330l28 -2M270 92v-22M220 100l-10 -18M320 100l10 -18"));g.globalAlpha=1;
   txt(g,"X n O",32,30,{font:"600 18px Inter, sans-serif",color:"#17120a",track:-.3});
   pill(g,D.lv,508,28,{font:"500 12px 'Roboto Mono', monospace",bg:"#17120a",color:"#ffd23f",right:1,h:26});
   const ns=String(D.n);fitFont(g,"400 $px 'Archivo Black', sans-serif",230,440,ns,80);txt(g,ns,270,104,{font:g.font,color:"#17120a",align:"center",track:-6});
   fitFont(g,"400 $px 'Archivo Black', sans-serif",40,250,D.short,20);txt(g,D.short,270,318,{font:g.font,color:"#17120a",align:"center",track:-.8});
-  txt(g,"The people who made the computer are not okay.",270,368,{font:"500 16px Inter, sans-serif",color:"#5a4712",align:"center"});
+  txt(g,L("The people who made the computer are not okay.","اللي عملوا الكمبيوتر مش كويسين خالص."),270,368,{font:"500 16px Inter, sans-serif",color:"#5a4712",align:"center"});
   const [z,a]=await Promise.all([makerImg(0),makerImg(1)]);
   if(z)g.drawImage(z,36,452,236,354);if(a)g.drawImage(a,268,448,236,354);
   g.fillStyle="#17120a";g.fillRect(0,629,540,46);
-  txt(g,"Ziad and Adham, watching",32,645,{font:"500 12px 'Roboto Mono', monospace",color:"#ffd23f"});
+  txt(g,L("Ziad and Adham, watching","زياد وأدهم بيتفرجوا"),32,645,{font:"500 12px 'Roboto Mono', monospace",color:"#ffd23f"});
   txt(g,D.url,508,645,{font:"500 12px 'Roboto Mono', monospace",color:"#ffd23f",align:"right"});
 }
 
 /* ---------- 3 · Front page news ---------- */
-async function cardNews(g,D){
+async function cardNews(g,D){arCtx(g);
   const ink="#151310",paper="#f1ebdc",red="#d6331f";
   g.fillStyle=paper;g.fillRect(0,0,540,675);
   const mono="500 10px 'Roboto Mono', monospace";
-  txt(g,"Late edition",28,22,{font:mono,color:ink});txt(g,D.day,270,22,{font:mono,color:ink,align:"center"});txt(g,"Price: one rematch",512,22,{font:mono,color:ink,align:"right"});
+  txt(g,L("Late edition","طبعة متأخرة"),28,22,{font:mono,color:ink});txt(g,D.day,270,22,{font:mono,color:ink,align:"center"});txt(g,L("Price: one rematch","السعر: ماتش تاني"),512,22,{font:mono,color:ink,align:"right"});
   g.fillStyle=ink;g.fillRect(28,40,484,1);
-  txt(g,"The Daily X n O",28,52,{font:"400 48px UnifrakturMaguntia, serif",color:ink});
+  txt(g,L("The Daily X n O","جريدة X n O"),28,52,{font:"400 48px UnifrakturMaguntia, serif",color:ink});
   g.strokeStyle=ink;g.lineWidth=1;g.strokeRect(408.5,58.5,103,34);
-  txt(g,"Forecast",460,63,{font:"500 9.5px 'Roboto Mono', monospace",color:ink,align:"center"});txt(g,"Grim, for computers",460,76,{font:"500 9.5px 'Roboto Mono', monospace",color:ink,align:"center"});
+  txt(g,L("Forecast","الطقس"),460,63,{font:"500 9.5px 'Roboto Mono', monospace",color:ink,align:"center"});txt(g,L("Grim, for computers","كئيب، على الكمبيوترات"),460,76,{font:"500 9.5px 'Roboto Mono', monospace",color:ink,align:"center"});
   g.fillRect(28,108,484,1);g.fillRect(28,110,484,1);
-  g.font="400 13px Anton, sans-serif";track(g,1);const ew=g.measureText("EXCLUSIVE").width+16;track(g,0);g.fillStyle=red;g.fillRect(28,128,ew,22);txt(g,"EXCLUSIVE",36,133,{font:"400 13px Anton, sans-serif",color:"#fff6ee",track:1});
+  g.font="400 13px Anton, sans-serif";track(g,1);const ew=g.measureText(L("EXCLUSIVE","حصري")).width+16;track(g,0);g.fillStyle=red;g.fillRect(28,128,ew,22);txt(g,L("EXCLUSIVE","حصري"),36,133,{font:"400 13px Anton, sans-serif",color:"#fff6ee",track:1});
   /* the headline and everything under it flow, so a long name never runs into the next line */
-  const head=(D.r.w>1?D.name+" does it again":D.name+" strikes").toUpperCase();
+  const head=CAR()?(D.r.w>1?D.name+" يعملها تاني":D.name+" يضرب ضربته"):(D.r.w>1?D.name+" does it again":D.name+" strikes").toUpperCase();
   let size=60,lines;for(;size>=40;size-=4){g.font=`400 ${size}px Anton, sans-serif`;lines=wrapLines(g,head,484);if(lines.length<=2)break}
-  let y=160;for(const l of lines){txt(g,l,28,y,{font:g.font,color:ink});y+=size*.94}
-  const sub=D.kind==="row"?`Local player ${D.name} beats the ${D.lv} computer ${nword(D.n)} times in a row. Computer says it is “reviewing its options”.`
+  let y=160;for(const l of lines){txt(g,l,CAR()?512:28,y,{font:g.font,color:ink,align:CAR()?"right":"left"});y+=size*.94}
+  const sub=CAR()?"اللاعب المحلي "+D.name+(D.kind==="row"?" يغلب الكمبيوتر "+D.lvD+" "+arTimes(D.n)+" ورا بعض.":D.kind==="fast"?" يغلب الكمبيوتر "+D.lvD+" في "+arMoves(D.n)+" بس.":" غلب الكمبيوتر "+D.lvD+" "+arTimes(D.n)+" لحد دلوقتي.")+" والكمبيوتر بيقول إنه «بيراجع اختياراته».":D.kind==="row"?`Local player ${D.name} beats the ${D.lv} computer ${nword(D.n)} times in a row. Computer says it is “reviewing its options”.`
     :D.kind==="fast"?`Local player ${D.name} beats the ${D.lv} computer in just ${nword(D.n)} moves. Computer says it is “reviewing its options”.`
     :`Local player ${D.name} has now beaten the ${D.lv} computer ${D.n===1?"once":nword(D.n)+" times"}. Computer says it is “reviewing its options”.`;
-  g.font="600 16px 'Source Serif 4', Georgia, serif";const sl=wrapLines(g,sub,484);y+=12;for(const l of sl){txt(g,l,28,y,{font:g.font,color:ink});y+=21}
+  g.font="600 16px 'Source Serif 4', Georgia, serif";const sl=wrapLines(g,sub,484);y+=12;for(const l of sl){txt(g,l,CAR()?512:28,y,{font:g.font,color:ink,align:CAR()?"right":"left"});y+=21}
   const top=y+30,bot=607,H=Math.max(180,bot-top);
   /* the photo: halftone dots, a pale glow, the head in grey, a caption bar */
   const dots=document.createElement("canvas");dots.width=dots.height=12;const dx=dots.getContext("2d");dx.fillStyle="#d8cfba";dx.fillRect(0,0,12,12);dx.fillStyle=ink;dx.beginPath();dx.arc(6,6,2.2,0,7);dx.fill();
   g.save();g.beginPath();g.rect(28,top,262,H);g.clip();g.save();g.scale(.5,.5);g.fillStyle=g.createPattern(dots,"repeat");g.fillRect(56,top*2,524,H*2);g.restore();
   const glow=g.createRadialGradient(159,top+H*.62,0,159,top+H*.62,150);glow.addColorStop(0,paper);glow.addColorStop(.45,paper);glow.addColorStop(1,"rgba(241,235,220,0)");g.fillStyle=glow;g.fillRect(28,top,262,H);
   const hi=await headImg(D.av);const hs=Math.min(280,(H-22)*1.15),hy=top+(H-22)/2-hs*.49;g.drawImage(toned(hi,hs,hs,"grey"),159-hs/2,hy,hs,hs);
-  g.fillStyle=ink;g.fillRect(28,top+H-22,262,22);txt(g,D.name+", moments after the win.",36,top+H-16,{font:"500 9.5px 'Roboto Mono', monospace",color:paper});
+  g.fillStyle=ink;g.fillRect(28,top+H-22,262,22);txt(g,L(D.name+", moments after the win.",D.name+"، بعد المكسب بلحظات."),36,top+H-16,{font:"500 9.5px 'Roboto Mono', monospace",color:paper});
   g.restore();g.strokeStyle=ink;g.lineWidth=1;g.strokeRect(28.5,top+.5,261,H-1);
   /* the side column: the number in red, a quote, one more line */
   g.fillStyle=red;g.fillRect(308,top,204,126);
   const ns=String(D.n);fitFont(g,"400 $px Anton, sans-serif",92,180,ns,40);txt(g,ns,410,top+10,{font:g.font,color:"#fff6ee",align:"center"});
   fitFont(g,"400 $px Anton, sans-serif",20,180,D.short.toUpperCase(),12);txt(g,D.short.toUpperCase(),410,top+98,{font:g.font,color:"#fff6ee",align:"center",track:1});
   let qy=top+138;g.fillStyle=ink;g.fillRect(308,qy,204,2);
-  txt(g,"“It was rude.”",308,qy+9,{font:"italic 500 18px 'Source Serif 4', Georgia, serif",color:ink});
-  txt(g,"The board, speaking for the first time",308,qy+34,{font:"500 9.5px 'Roboto Mono', monospace",color:ink});
+  txt(g,L("“It was rude.”","«كانت قلة أدب.»"),308,qy+9,{font:"italic 500 18px 'Source Serif 4', Georgia, serif",color:ink});
+  txt(g,L("The board, speaking for the first time","اللوحة، بتتكلم لأول مرة"),308,qy+34,{font:"500 9.5px 'Roboto Mono', monospace",color:ink});
   g.fillRect(308,qy+52,204,1);
-  g.font="400 12.5px 'Source Serif 4', Georgia, serif";let ly=qy+64;for(const l of wrapLines(g,"The computer was last seen recounting its own pieces.",204)){txt(g,l,308,ly,{font:g.font,color:ink});ly+=17}
+  g.font="400 12.5px 'Source Serif 4', Georgia, serif";let ly=qy+64;for(const l of wrapLines(g,L("The computer was last seen recounting its own pieces.","آخر مرة الكمبيوتر اتشاف كان بيعدّ قطعه من تاني."),204)){txt(g,l,308,ly,{font:g.font,color:ink});ly+=17}
   g.fillStyle=ink;g.fillRect(0,625,540,50);
-  txt(g,"Inside: Computer books therapy, p.4",28,645,{font:mono,color:paper});txt(g,D.url,512,645,{font:mono,color:paper,align:"right"});
+  txt(g,L("Inside: Computer books therapy, p.4","جوه العدد: الكمبيوتر حجز عند دكتور نفسي، ص 4"),28,645,{font:mono,color:paper});txt(g,D.url,512,645,{font:mono,color:paper,align:"right"});
 }
 
 /* ---------- 4 · Collectible card ---------- */
-async function cardCollect(g,D){
+async function cardCollect(g,D){arCtx(g);
   const ink="#2a1a05",cream="#fff6dc";
   const foil=g.createConicGradient?g.createConicGradient(3.67,270,337):g.createLinearGradient(0,0,540,675);
   ["#ffd36b","#ff8fb1","#9b8cff","#6fe3ff","#9dffb0","#ffd36b"].forEach((c,i,a)=>foil.addColorStop(i/(a.length-1),c));g.fillStyle=foil;g.fillRect(0,0,540,675);
@@ -3967,7 +3992,7 @@ async function cardCollect(g,D){
 }
 
 /* ---------- 5 · Wanted, by the computer ---------- */
-async function cardWanted(g,D){
+async function cardWanted(g,D){arCtx(g);
   const ink="#3a2414";
   const bg=g.createRadialGradient(270,283,0,270,283,420);bg.addColorStop(0,"#f6e3b8");bg.addColorStop(.58,"#ecd09a");bg.addColorStop(1,"#d9b072");g.fillStyle=bg;g.fillRect(0,0,540,675);
   /* burnt edges */
@@ -3975,9 +4000,9 @@ async function cardWanted(g,D){
   g.fillStyle="#b98a4c";g.globalAlpha=.35;for(const [x,y,r] of [[96,140,22],[460,560,30],[430,110,12],[70,520,16]]){g.beginPath();g.arc(x,y,r,0,7);g.fill()}g.globalAlpha=1;
   g.strokeStyle=ink;g.lineWidth=3;roundRect(g,20,20,500,635,6);g.stroke();g.lineWidth=1;roundRect(g,28,28,484,619,3);g.stroke();
   for(const [x,y] of [[44,44],[496,44],[44,631],[496,631]]){g.fillStyle="#2b190c";g.beginPath();g.arc(x,y,5,0,7);g.fill();g.fillStyle="#8a6440";g.beginPath();g.arc(x-1,y-1,1.6,0,7);g.fill()}
-  fitFont(g,"400 $px Rye, serif",86,440,"WANTED",40);txt(g,"WANTED",270,40,{font:g.font,color:ink,align:"center",track:1.7});
+  fitFont(g,"400 $px Rye, serif",86,440,L("WANTED","مطلوب"),40);txt(g,L("WANTED","مطلوب"),270,40,{font:g.font,color:ink,align:"center",track:1.7});
   g.strokeStyle=ink;g.lineWidth=2;g.stroke(P("M70 136H226M314 136H470"));g.fillStyle=ink;g.fill(P("M270 127L279 136L270 145L261 136Z M240 132L246 136L240 140L234 136Z M300 132L306 136L300 140L294 136Z"));
-  txt(g,"by the "+D.lv+" Computer",270,150,{font:"400 19px 'IM Fell English SC', serif",color:ink,align:"center",track:2.3});
+  txt(g,L("by the "+D.lv+" Computer","من الكمبيوتر "+D.lvD),270,150,{font:"400 19px 'IM Fell English SC', serif",color:ink,align:"center",track:2.3});
   /* the portrait, with the head bigger than its frame */
   g.fillStyle="#ead5a6";g.fillRect(145,200,250,212);g.strokeStyle=ink;g.lineWidth=3;g.strokeRect(146.5,201.5,247,209);g.lineWidth=1;g.strokeRect(152.5,207.5,235,197);
   const hi=await headImg(D.av);g.drawImage(toned(hi,266,266,"sepia"),137,164,266,266);
@@ -3987,45 +4012,45 @@ async function cardWanted(g,D){
   const ns=String(D.n);fitFont(g,"400 $px Rye, serif",42,64,ns,20);txt(g,ns,0,-4,{font:g.font,color:"#a3261a",align:"center",base:"middle"});
   fitFont(g,"400 $px 'Special Elite', monospace",11,66,D.short.toUpperCase(),7);txt(g,D.short.toUpperCase(),0,22,{font:g.font,color:"#a3261a",align:"center",base:"middle"});g.restore();
   fitFont(g,"400 $px Rye, serif",54,440,D.name.toUpperCase(),26);txt(g,D.name.toUpperCase(),270,428,{font:g.font,color:ink,align:"center",track:2});
-  const crime=D.kind==="row"?`For winning ${nword(D.n)} games in a row and showing the computer no mercy`:D.kind==="fast"?`For beating the computer in just ${nword(D.n)} moves and showing it no mercy`:`For beating the computer ${D.n===1?"once":nword(D.n)+" times"} and showing it no mercy`;
+  const crime=CAR()?(D.kind==="row"?"عشان كسب "+arGames(D.n)+" ورا بعض وما رحمش الكمبيوتر":D.kind==="fast"?"عشان غلب الكمبيوتر في "+arMoves(D.n)+" بس وما رحمهوش":"عشان غلب الكمبيوتر "+arTimes(D.n)+" وما رحمهوش"):D.kind==="row"?`For winning ${nword(D.n)} games in a row and showing the computer no mercy`:D.kind==="fast"?`For beating the computer in just ${nword(D.n)} moves and showing it no mercy`:`For beating the computer ${D.n===1?"once":nword(D.n)+" times"} and showing it no mercy`;
   g.font="400 15px 'Special Elite', monospace";let y=492;for(const l of wrapLines(g,crime,400)){txt(g,l,270,y,{font:g.font,color:ink,align:"center"});y+=21.75}
   g.fillStyle=ink;g.fillRect(28,548,484,66);
-  g.font="400 16px 'IM Fell English SC', serif";track(g,2.2);const rw=g.measureText("Reward").width;track(g,0);g.font="400 30px Rye, serif";const ow=g.measureText("One Rematch").width;
-  const rx=270-(rw+18+6+18+ow)/2;txt(g,"Reward",rx,581,{font:"400 16px 'IM Fell English SC', serif",color:"#f2dcae",base:"middle",track:2.2});
-  g.save();g.translate(rx+rw+21,581);g.rotate(Math.PI/4);g.fillStyle="#f2dcae";g.fillRect(-3,-3,6,6);g.restore();
-  txt(g,"One Rematch",rx+rw+42,583,{font:"400 30px Rye, serif",color:"#f2dcae",base:"middle"});
-  txt(g,"Last seen at "+D.url,270,624,{font:"400 11px 'Special Elite', monospace",color:"rgba(58,36,20,.85)",align:"center"});
+  g.font="400 16px 'IM Fell English SC', serif";track(g,2.2);const rw=g.measureText(L("Reward","المكافأة")).width;track(g,0);g.font="400 30px Rye, serif";const ow=g.measureText(L("One Rematch","ماتش تاني")).width;
+  const rx=270-(rw+18+6+18+ow)/2;const rtl=CAR(),rX=rtl?rx+ow+42:rx,oX=rtl?rx:rx+rw+42,dX=rtl?rx+ow+21:rx+rw+21;txt(g,L("Reward","المكافأة"),rX,581,{font:"400 16px 'IM Fell English SC', serif",color:"#f2dcae",base:"middle",track:2.2});
+  g.save();g.translate(dX,581);g.rotate(Math.PI/4);g.fillStyle="#f2dcae";g.fillRect(-3,-3,6,6);g.restore();
+  txt(g,L("One Rematch","ماتش تاني"),oX,583,{font:"400 30px Rye, serif",color:"#f2dcae",base:"middle"});
+  txt(g,L("Last seen at ","آخر ظهور: ")+D.url,270,624,{font:"400 11px 'Special Elite', monospace",color:"rgba(58,36,20,.85)",align:"center"});
 }
 
 /* ---------- 6 · Fight night ---------- */
-async function cardFight(g,D){
+async function cardFight(g,D){arCtx(g);
   g.fillStyle="#0b0d12";g.fillRect(0,0,540,675);
   const red=g.createLinearGradient(0,0,286,0);red.addColorStop(0,"#7d1010");red.addColorStop(1,"#e0352b");g.fillStyle=red;g.fill(P("M0 134H286L262 200L292 262L256 330L288 390L270 440H0Z"));
   const blue=g.createLinearGradient(256,0,540,0);blue.addColorStop(0,"#2a4cc9");blue.addColorStop(1,"#0e1a4a");g.fillStyle=blue;g.fill(P("M286 134H540V440H270L288 390L256 330L292 262L262 200Z"));
   const spot=g.createRadialGradient(270,134,0,270,134,430);spot.addColorStop(0,"rgba(255,255,255,.18)");spot.addColorStop(1,"rgba(255,255,255,0)");g.fillStyle=spot;g.fillRect(0,134,540,306);
   g.strokeStyle="#ffd23f";g.lineWidth=5;g.lineJoin="round";g.stroke(P("M286 134L262 200L292 262L256 330L288 390L270 440"));g.lineWidth=3;g.stroke(P("M0 134H540M0 440H540"));
   g.fillStyle="#e0352b";g.fill(P("M0 446H262L250 492H0Z"));g.fillStyle="#1f3aa8";g.fill(P("M278 446H540V492H266Z"));
-  txt(g,"X n O presents",30,26,{font:"500 11px 'Roboto Mono', monospace",color:"#c9ccd6",track:.4});txt(g,"Main event · "+D.lv,510,26,{font:"500 11px 'Roboto Mono', monospace",color:"#c9ccd6",align:"right",track:.4});
-  const head=D.kind==="row"||D.r.l===0?"UNDEFEATED":"CHAMPION";txt(g,head,270,46,{font:"400 86px 'Bebas Neue', sans-serif",color:"#fff",align:"center",track:2.6});
+  txt(g,L("X n O presents","X n O بتقدّم"),30,26,{font:"500 11px 'Roboto Mono', monospace",color:"#c9ccd6",track:.4});txt(g,L("Main event · ","الماتش الكبير · ")+D.lv,510,26,{font:"500 11px 'Roboto Mono', monospace",color:"#c9ccd6",align:"right",track:.4});
+  const head=D.kind==="row"||D.r.l===0?L("UNDEFEATED","محدش غلبه"):L("CHAMPION","البطل");txt(g,head,270,46,{font:"400 86px 'Bebas Neue', sans-serif",color:"#fff",align:"center",track:2.6});
   const [me,bot]=await Promise.all([headImg(D.av),headImg("robot")]);if(me)g.drawImage(me,-10,140,290,290);if(bot)g.drawImage(bot,270,148,270,270);
   g.fillStyle="#0b0d12";g.beginPath();g.arc(270,287,42,0,7);g.fill();g.fillStyle="#ffd23f";g.beginPath();g.arc(270,287,38,0,7);g.fill();
   txt(g,"VS",270,290,{font:"400 44px 'Bebas Neue', sans-serif",color:"#0b0d12",align:"center",base:"middle"});
   fitFont(g,"400 $px 'Bebas Neue', sans-serif",40,210,D.name.toUpperCase(),20);txt(g,D.name.toUpperCase(),30,469,{font:g.font,color:"#fff",base:"middle",track:.8});
-  txt(g,(D.lv+" computer").toUpperCase(),510,469,{font:"400 34px 'Bebas Neue', sans-serif",color:"#fff",align:"right",base:"middle",track:.7});
+  txt(g,L((D.lv+" computer").toUpperCase(),"الكمبيوتر "+D.lvD),510,469,{font:"400 34px 'Bebas Neue', sans-serif",color:"#fff",align:"right",base:"middle",track:.7});
   const score=D.kind==="row"?D.n+"–0":D.r.w+"–"+D.r.l;
-  const l1=D.kind==="row"?"Wins":D.kind==="fast"?"Moves":"Wins",l2=D.kind==="row"?"in a row":D.kind==="fast"?"to win":"so far";
+  const l1=CAR()?(D.kind==="fast"?"حركات":"مكاسب"):D.kind==="row"?"Wins":D.kind==="fast"?"Moves":"Wins",l2=CAR()?(D.kind==="row"?"ورا بعض":D.kind==="fast"?"للمكسب":"لحد دلوقتي"):D.kind==="row"?"in a row":D.kind==="fast"?"to win":"so far";
   g.font="400 132px 'Bebas Neue', sans-serif";track(g,1.3);const sw=Math.min(300,g.measureText(score).width);track(g,0);g.font="400 34px 'Bebas Neue', sans-serif";const lw=Math.max(g.measureText(l1).width,g.measureText(l2).width,120);
   const x0=270-(sw+20+lw)/2;fitFont(g,"400 $px 'Bebas Neue', sans-serif",132,300,score,60);txt(g,score,x0,632,{font:g.font,color:"#ffd23f",base:"alphabetic",track:1.3});
   txt(g,l1.toUpperCase(),x0+sw+20,540,{font:"400 34px 'Bebas Neue', sans-serif",color:"#fff",track:.7});txt(g,l2.toUpperCase(),x0+sw+20,572,{font:"400 34px 'Bebas Neue', sans-serif",color:"#fff",track:.7});
-  const belt=D.name+" keeps the belt";fitFont(g,"500 $px Inter, sans-serif",13,510-(x0+sw+20),belt,8);if(g.measureText(belt).width>510-(x0+sw+20))txt(g,"Keeps the belt",x0+sw+20,612,{font:"500 13px Inter, sans-serif",color:"#9aa0b0"});else txt(g,belt,x0+sw+20,612,{font:g.font,color:"#9aa0b0"});
+  const belt=L(D.name+" keeps the belt",D.name+" محتفظ بالحزام");fitFont(g,"500 $px Inter, sans-serif",13,510-(x0+sw+20),belt,8);if(g.measureText(belt).width>510-(x0+sw+20))txt(g,L("Keeps the belt","محتفظ بالحزام"),x0+sw+20,612,{font:"500 13px Inter, sans-serif",color:"#9aa0b0"});else txt(g,belt,x0+sw+20,612,{font:g.font,color:"#9aa0b0"});
   txt(g,D.url,270,644,{font:"500 10.5px 'Roboto Mono', monospace",color:"#7d8394",align:"center"});
 }
 
 /* ---------- 7 · Editorial ---------- */
-async function cardEditorial(g,D){
+async function cardEditorial(g,D){arCtx(g);
   const ink="#0e0e0e",red="#ff3b1f";g.fillStyle="#fff";g.fillRect(0,0,540,675);
   txt(g,"X n O",30,30,{font:"800 18px 'Inter Tight', Inter, sans-serif",color:ink,track:-.5});
-  txt(g,"Record, "+D.lv+" computer",277,31,{font:"500 12px 'Inter Tight', Inter, sans-serif",color:"#555"});txt(g,D.name+", "+D.date,277,48,{font:"500 12px 'Inter Tight', Inter, sans-serif",color:"#555"});
+  txt(g,L("Record, "+D.lv+" computer","السجل، الكمبيوتر "+D.lvD),277,31,{font:"500 12px 'Inter Tight', Inter, sans-serif",color:"#555"});txt(g,D.name+L(", ","، ")+D.date,277,48,{font:"500 12px 'Inter Tight', Inter, sans-serif",color:"#555"});
   const ns=String(D.n);fitFont(g,"800 $px 'Inter Tight', Inter, sans-serif",520,ns.length>1?330:300,ns,160);const big=parseInt(g.font.match(/(\d+)px/)[1]);
   txt(g,ns,16,72+big*.73,{font:g.font,color:ink,base:"alphabetic",track:-big*.08});
   g.fillStyle=red;g.fillRect(ns.length>1?436:322,144,66,66);
@@ -4043,7 +4068,7 @@ async function cardEditorial(g,D){
 function avBgColor(k){const m=avSVG(k).match(/<rect width="100" height="100" fill="([^"]*)"/);return m?m[1]:"#2b6b66"}
 
 /* ---------- 8 · Computer meltdown ---------- */
-async function cardMeltdown(g,D){
+async function cardMeltdown(g,D){arCtx(g);
   g.fillStyle="#8a3ffc";g.fillRect(0,0,540,675);
   g.fillStyle="#9a56ff";g.beginPath();g.arc(270,520,240,0,7);g.fill();g.fillStyle="#ab72ff";g.beginPath();g.arc(270,520,160,0,7);g.fill();
   g.strokeStyle="#14113a";g.lineWidth=4;g.lineCap="round";g.stroke(P("M146 404l-20 -10M140 434h-26M394 404l20 -10M400 434h26"));
@@ -4051,15 +4076,15 @@ async function cardMeltdown(g,D){
   pill(g,D.lv,510,28,{font:"500 12px 'Roboto Mono', monospace",bg:"#14113a",color:"#fff",right:1,h:26});
   const ns=String(D.n);fitFont(g,"400 $px 'Dela Gothic One', sans-serif",120,420,ns,50);const f=g.font;
   txt(g,ns,265,72,{font:f,color:"#ff4fa3",align:"center"});txt(g,ns,275,72,{font:f,color:"#4fe6ff",align:"center"});txt(g,ns,270,72,{font:f,color:"#fff",align:"center"});
-  const say=D.kind==="row"?"LOSSES IN A ROW":D.kind==="fast"?"MOVES. THAT'S ALL.":"LOSSES SO FAR";
+  const say=CAR()?(D.kind==="row"?"خسارات ورا بعض":D.kind==="fast"?"حركات. بس كده.":"خسارات لحد دلوقتي"):D.kind==="row"?"LOSSES IN A ROW":D.kind==="fast"?"MOVES. THAT'S ALL.":"LOSSES SO FAR";
   g.save();g.translate(270,201);g.rotate(-2*Math.PI/180);fitFont(g,"400 $px 'Dela Gothic One', sans-serif",30,470,say,16);txt(g,say,0,0,{font:g.font,color:"#fff",align:"center",base:"middle"});g.restore();
-  txt(g,"said the "+D.lv+" computer, to nobody",270,228,{font:"600 14px Inter, sans-serif",color:"rgba(255,255,255,.8)",align:"center"});
+  txt(g,L("said the "+D.lv+" computer, to nobody","قالها الكمبيوتر "+D.lvD+"، لنفسه"),270,228,{font:"600 14px Inter, sans-serif",color:"rgba(255,255,255,.8)",align:"center"});
   /* speech bubble with its tail */
   g.save();g.translate(400,322);g.rotate(3*Math.PI/180);g.fillStyle="#fff";g.strokeStyle="#14113a";g.lineWidth=3;roundRect(g,-100,-32,200,64,18);g.fill();g.stroke();
-  g.font="700 15px Inter, sans-serif";let ly=-32+10+1;for(const l of wrapLines(g,"please. i have a family of processors.",166)){txt(g,l,-86,ly,{font:g.font,color:"#14113a"});ly+=19.5}g.restore();
+  g.font="700 15px Inter, sans-serif";let ly=-32+10+1;for(const l of wrapLines(g,L("please. i have a family of processors.","أبوس إيدك. عندي عيلة بروسيسورات."),166)){txt(g,l,CAR()?80:-86,ly,{font:g.font,color:"#14113a",align:CAR()?"right":"left"});ly+=19.5}g.restore();
   g.fillStyle="#fff";g.strokeStyle="#14113a";g.lineWidth=3;g.lineJoin="round";const tail=P("M330 352L312 382L346 360Z");g.fill(tail);g.stroke(tail);g.strokeStyle="#fff";g.lineWidth=4;g.stroke(P("M318 355L342 354"));
   const c=await cryImg();if(c)g.drawImage(c,120,352,300,300);
-  txt(g,"Beaten by "+D.name,30,642,{font:"500 11px 'Roboto Mono', monospace",color:"#fff"});txt(g,D.url,510,642,{font:"500 11px 'Roboto Mono', monospace",color:"#fff",align:"right"});
+  txt(g,L("Beaten by ","اتهزم على إيد ")+D.name,30,642,{font:"500 11px 'Roboto Mono', monospace",color:"#fff"});txt(g,D.url,510,642,{font:"500 11px 'Roboto Mono', monospace",color:"#fff",align:"right"});
 }
 
 const CARD_DRAW={habitat:cardHabitat,pond:cardPond,makers:cardMakers,news:cardNews,collect:cardCollect,wanted:cardWanted,fight:cardFight,editorial:cardEditorial,meltdown:cardMeltdown};
@@ -5212,7 +5237,7 @@ function startPing(){
   clearInterval(pingTimer);
   pingTimer=setInterval(()=>{
     if(!room)return;
-    publish({t:"ping",p:partner,b:"2026.12.07·2019",n:myName,av:myAv});
+    publish({t:"ping",p:partner,b:"2026.12.07·2026",n:myName,av:myAv});
     if(isHost){const now=Date.now(),n=aud.size;for(const [id,t] of aud)if(now-t>PEER_LOST)aud.delete(id);
       if(aud.size!==n){audIds=[...aud.keys()];render()}
       if(partner&&now-partnerSeen>PEER_LOST&&aud.size)fillSeat();else pushRoom()}
@@ -5275,7 +5300,7 @@ function onMessage(m){
   heard.set(m.from,Date.now());
   if(m.t==="away")awayIds.add(m.from);else awayIds.delete(m.from);
   if(m.t==="ping"&&typeof m.n==="string")learnWho(m.from,m.n,m.av);
-  if(m.t==="ping"&&typeof m.b==="string"&&m.b!=="2026.12.07·2019"&&!verWarned){verWarned=true;toast("Someone here is on another version of the game. Refresh to play together smoothly")}
+  if(m.t==="ping"&&typeof m.b==="string"&&m.b!=="2026.12.07·2026"&&!verWarned){verWarned=true;toast("Someone here is on another version of the game. Refresh to play together smoothly")}
   if(m.to&&m.to!==myId)return;
   if(m.t==="cheer"&&typeof m.p==="string")cheerFx(m.p,m.from);
   if(m.t==="handover"&&m.to===myId&&!isHost&&(m.e|0)>hostEpoch&&m.keep){takeOverKeep(m);return}
@@ -6566,7 +6591,7 @@ const BL_POS=(()=>{
 document.addEventListener("visibilitychange",()=>{
   if(!room)return;
   if(document.hidden){publish({t:"away"});return}
-  publish({t:"ping",p:partner,b:"2026.12.07·2019",n:myName,av:myAv});
+  publish({t:"ping",p:partner,b:"2026.12.07·2026",n:myName,av:myAv});
   if(isHost){pushRoom();pushState()}else if(role==="player"&&partner)publish({t:"name",n:myName,av:myAv});
   partnerSeen=Date.now();render();
 });
@@ -8373,7 +8398,7 @@ appSync();
    it can never bounce back to the old one, then loads it at a fresh address
    and says "Updated" once it is in. */
 (function staying(){
-  const BUILD="2026.12.07·2019";
+  const BUILD="2026.12.07·2026";
   const row=$("updRow"),bT=$("updT"),bS=$("updS"),btn=$("updBtn");
   /* 2026.11.27·1403 reads as 27 Nov · 14:03 */
   const pretty=v=>{const m=/^(\d{4})\.(\d\d)\.(\d\d)·(\d\d)(\d\d)$/.exec(v||"");if(!m)return v;
