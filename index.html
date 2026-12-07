@@ -2303,6 +2303,9 @@ html:not(.ad-on) .ad-strip{border-top-color:transparent;pointer-events:none}
 
 /* language menu */
 .lang{position:relative;display:inline-flex}
+/* the menu grows out of the pill and covers it; the pill steps aside so no edge of it shows at the corner */
+.lang-pill{transition:background-color .2s ease,color .2s ease,scale .16s var(--out),opacity .18s ease .12s}
+.lang-pill[aria-expanded="true"]{opacity:0;transition:opacity .1s ease}
 .lang-menu{position:absolute;top:0;inset-inline-end:0;z-index:70;min-width:212px;padding:6px;display:flex;flex-direction:column;gap:2px;border-radius:22px;background:var(--slab);box-shadow:var(--float)}
 .lang-menu[hidden]{display:none}
 .lang-opt{display:flex;align-items:center;gap:12px;min-height:50px;padding:0 14px;border:0;border-radius:16px;background:none;color:var(--ink);text-align:start;font:inherit;transition:background-color .2s}
@@ -2485,7 +2488,7 @@ html:not(.ad-on) .ad-strip{border-top-color:transparent;pointer-events:none}
   <div class="foot stag"><button class="btn" id="resetScore" type="button" style="width:100%">Reset score</button></div>
   <div class="upd-row stag" id="updRow" data-s="idle" aria-live="polite">
     <span class="upd-ic" aria-hidden="true"><svg class="i-sync" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.4L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.6 4.4L20 16"/><path d="M20 20.5V16h-4.5"/></svg><svg class="i-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><svg class="i-new" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10.5 5 5 5-5"/><path d="M5 20h14"/></svg></span>
-    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.12.07·2120</span></span>
+    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.12.07·2126</span></span>
     <button class="btn" id="updBtn" type="button">Check</button>
   </div>
 </section>
@@ -2808,7 +2811,7 @@ const AR={
 "This app’s browser can’t install games":"متصفح التطبيق ده مش بينزّل ألعاب","One step in Safari":"خطوة واحدة في سفاري","Firefox on a computer can’t install games":"فايرفوكس على الكمبيوتر مش بينزّل ألعاب",
 "From your browser’s menu":"من قايمة المتصفح","You’re offline":"إنت مش متصل","You're offline":"إنت مش متصل","Updated":"اتحدّثت","Local build":"نسخة محلية","Update ready":"التحديث جاهز",
 "Ends this round":"بينهي الجولة دي","Update and restart":"حدّث وابدأ من جديد","You're on the latest":"إنت على آخر نسخة","Updates":"التحديثات","Restarting ends this round":"إعادة التشغيل هتنهي الجولة دي",
-"Restart to get it":"ابدأ من جديد عشان توصلك","New version ready":"نسخة جديدة جاهزة","Any second now":"ثواني","Restarting":"بنعيد التشغيل","Updating":"بنحدّث",
+"Restart to get it":"ابدأ من جديد عشان توصلك","New version ready":"نسخة جديدة جاهزة","Any second now":"ثواني","Restarting":"بنعيد التشغيل","Restart":"ابدأ من جديد","Updating":"بنحدّث",
 "Almost there · still on its way":"قربنا · لسه جاية","Still on its way":"لسه جاية","Checking":"بنتأكد","Couldn't check":"ما عرفناش نتأكد","Try again in a moment":"جرّب تاني كمان شوية","Update on its way":"التحديث جاي",
 "Jan":"يناير","Feb":"فبراير","Mar":"مارس","Apr":"أبريل","May":"مايو","Jun":"يونيو","Jul":"يوليو","Aug":"أغسطس","Sep":"سبتمبر","Oct":"أكتوبر","Nov":"نوفمبر","Dec":"ديسمبر",
 };
@@ -2834,7 +2837,7 @@ const AR_RX=[
 [/^this ([XO]) has stayed (\d+) turns · move it$/,"الـ$1 دي قعدت $2 أدوار · حرّكها"],[/^drag a mark · each stays up to (\d+)$/,"اسحب علامة · كل واحدة تقعد لحد $1 أدوار"],
 [/^A mark can stay (\d+) turns, then it must move$/,"العلامة تقعد $1 أدوار، وبعدين لازم تتحرك"],[/^This round, a mark can stay (\d+) turns$/,"الجولة دي، العلامة تقعد $1 أدوار"],
 [/^(\d+) turns$/,"$1 أدوار"],[/^(\d+) people watching$/,"$1 بيتفرجوا"],[/^(\d+) in the stands$/,"$1 في المدرجات"],[/^(\d+) watching$/,"$1 بيتفرجوا"],
-[/^Edit player (.+)$/,"عدّل اللاعب $1"],[/^Found (.+)$/,"لقينا $1"],[/^Ready in (.+)$/,"جاهز خلال $1"],[/^Version (.+)$/,"النسخة $1"],
+[/^Edit player (.+)$/,"عدّل اللاعب $1"],[/^Found (.+)$/,"لقينا $1"],[/^Ready in (.+)$/,"جاهز خلال $1"],[/^Version (.+)$/,"النسخة $1"],[/^Loading (.+)$/,"بنحمّل $1"],[/^You.re on (.+)$/,"إنت على $1"],
 [/^Playing the (\w+) computer$/,m=>"بتلعب ضد الكمبيوتر "+(AR[m[1]]||m[1])],[/^Not counted for your record: (.+)$/,m=>"مش هتتحسب في سجلّك: "+(AR[m[1]]||m[1])],
 [/^This ([XO]) has stayed (\d+) turns, so it moves first$/,"الـ$1 دي قعدت $2 أدوار، فلازم تتحرك الأول"],
 [/^in a row on (\w+)$/,m=>"ورا بعض على "+(AR[m[1]]||m[1])],[/^on (\w+)$/,m=>"على "+(AR[m[1]]||m[1])],
@@ -5286,7 +5289,7 @@ function startPing(){
   clearInterval(pingTimer);
   pingTimer=setInterval(()=>{
     if(!room)return;
-    publish({t:"ping",p:partner,b:"2026.12.07·2120",n:myName,av:myAv});
+    publish({t:"ping",p:partner,b:"2026.12.07·2126",n:myName,av:myAv});
     if(isHost){const now=Date.now(),n=aud.size;for(const [id,t] of aud)if(now-t>PEER_LOST)aud.delete(id);
       if(aud.size!==n){audIds=[...aud.keys()];render()}
       if(partner&&now-partnerSeen>PEER_LOST&&aud.size)fillSeat();else pushRoom()}
@@ -5349,7 +5352,7 @@ function onMessage(m){
   heard.set(m.from,Date.now());
   if(m.t==="away")awayIds.add(m.from);else awayIds.delete(m.from);
   if(m.t==="ping"&&typeof m.n==="string")learnWho(m.from,m.n,m.av);
-  if(m.t==="ping"&&typeof m.b==="string"&&m.b!=="2026.12.07·2120"&&!verWarned){verWarned=true;toast("Someone here is on another version of the game. Refresh to play together smoothly")}
+  if(m.t==="ping"&&typeof m.b==="string"&&m.b!=="2026.12.07·2126"&&!verWarned){verWarned=true;toast("Someone here is on another version of the game. Refresh to play together smoothly")}
   if(m.to&&m.to!==myId)return;
   if(m.t==="cheer"&&typeof m.p==="string")cheerFx(m.p,m.from);
   if(m.t==="handover"&&m.to===myId&&!isHost&&(m.e|0)>hostEpoch&&m.keep){takeOverKeep(m);return}
@@ -6640,7 +6643,7 @@ const BL_POS=(()=>{
 document.addEventListener("visibilitychange",()=>{
   if(!room)return;
   if(document.hidden){publish({t:"away"});return}
-  publish({t:"ping",p:partner,b:"2026.12.07·2120",n:myName,av:myAv});
+  publish({t:"ping",p:partner,b:"2026.12.07·2126",n:myName,av:myAv});
   if(isHost){pushRoom();pushState()}else if(role==="player"&&partner)publish({t:"name",n:myName,av:myAv});
   partnerSeen=Date.now();render();
 });
@@ -8449,7 +8452,7 @@ appSync();
    it can never bounce back to the old one, then loads it at a fresh address
    and says "Updated" once it is in. */
 (function staying(){
-  const BUILD="2026.12.07·2120";
+  const BUILD="2026.12.07·2126";
   const row=$("updRow"),bT=$("updT"),bS=$("updS"),btn=$("updBtn");
   /* 2026.11.27·1403 reads as 27 Nov · 14:03 */
   const pretty=v=>{const m=/^(\d{4})\.(\d\d)\.(\d\d)·(\d\d)(\d\d)$/.exec(v||"");if(!m)return v;
