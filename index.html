@@ -727,7 +727,7 @@ button.mark{border:0;background:none;padding:0}
 .lg-t{display:flex;flex-direction:column;flex:1;min-width:0}
 .lg-t b{font-size:14.5px;font-weight:600}
 .lg-t span{font-size:12.5px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-:root[dir="rtl"] .lg-t span[dir="ltr"]{text-align:right}
+.lg-t:dir(rtl) span[dir="ltr"]{text-align:right}
 .lg-b{flex:none;display:inline-flex;align-items:center;height:32px;padding:0 13px;font-size:13px;border-radius:999px;color:var(--ink);background:color-mix(in srgb,var(--ink) 9%,transparent);font-weight:500;transition:scale .16s var(--out)}
 .lg-row:active .lg-b{scale:.95}
 /* short phones held upright: smaller faces and the two rows side by side, so made by never scrolls */
@@ -2316,12 +2316,12 @@ html:not(.ad-on) .ad-strip{border-top-color:transparent;pointer-events:none}
 .lo-txt small{font-size:12px;color:var(--faint)}
 .lo-tick{width:18px;height:18px;flex:none;opacity:0;scale:.5;transition:opacity .2s,scale .4s var(--spring)}
 .lang-opt[aria-checked="true"] .lo-tick{opacity:1;scale:1}
-:root[lang="ar"]{--sans:Inter,"IBM Plex Sans Arabic",-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif}
+:root[lang="ar"],.lw-layer[lang="ar"]{--sans:Inter,"IBM Plex Sans Arabic",-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif}
 .lw-stage{position:fixed;inset:0;z-index:300;overflow:hidden;background:var(--bg);pointer-events:none}
-.lw-stage>.lw-layer{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;margin:0!important;background:var(--bg);pointer-events:none}
+.lw-stage>.lw-layer{font-family:var(--sans);position:absolute!important;inset:0!important;width:100%!important;height:100%!important;margin:0!important;background:var(--bg);pointer-events:none}
 .lw-stage .lw-layer,.lw-stage .lw-layer *{animation:none!important;transition:none!important}
 /* in Arabic the page reads right to left, but the board and room codes keep one order for everyone in a room */
-:root[dir="rtl"] :is(.board,.otp,.ccode,.rw-code,.code-row,.status .code){direction:ltr}
+:is(.board,.otp,.ccode,.rw-code,.code-row,.status .code):dir(rtl){direction:ltr}
 /* the game itself never mirrors: X keeps the left side and the cards keep their shape; only the words turn */
 .player.pl:dir(rtl){grid-area:pr}
 .player.pr:dir(rtl){grid-area:pl}
@@ -2488,7 +2488,7 @@ html:not(.ad-on) .ad-strip{border-top-color:transparent;pointer-events:none}
   <div class="foot stag"><button class="btn" id="resetScore" type="button" style="width:100%">Reset score</button></div>
   <div class="upd-row stag" id="updRow" data-s="idle" aria-live="polite">
     <span class="upd-ic" aria-hidden="true"><svg class="i-sync" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.4L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.6 4.4L20 16"/><path d="M20 20.5V16h-4.5"/></svg><svg class="i-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><svg class="i-new" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10.5 5 5 5-5"/><path d="M5 20h14"/></svg></span>
-    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.12.07·2153</span></span>
+    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.12.07·2213</span></span>
     <button class="btn" id="updBtn" type="button">Check</button>
   </div>
 </section>
@@ -5289,7 +5289,7 @@ function startPing(){
   clearInterval(pingTimer);
   pingTimer=setInterval(()=>{
     if(!room)return;
-    publish({t:"ping",p:partner,b:"2026.12.07·2153",n:myName,av:myAv});
+    publish({t:"ping",p:partner,b:"2026.12.07·2213",n:myName,av:myAv});
     if(isHost){const now=Date.now(),n=aud.size;for(const [id,t] of aud)if(now-t>PEER_LOST)aud.delete(id);
       if(aud.size!==n){audIds=[...aud.keys()];render()}
       if(partner&&now-partnerSeen>PEER_LOST&&aud.size)fillSeat();else pushRoom()}
@@ -5352,7 +5352,7 @@ function onMessage(m){
   heard.set(m.from,Date.now());
   if(m.t==="away")awayIds.add(m.from);else awayIds.delete(m.from);
   if(m.t==="ping"&&typeof m.n==="string")learnWho(m.from,m.n,m.av);
-  if(m.t==="ping"&&typeof m.b==="string"&&m.b!=="2026.12.07·2153"&&!verWarned){verWarned=true;toast("Someone here is on another version of the game. Refresh to play together smoothly")}
+  if(m.t==="ping"&&typeof m.b==="string"&&m.b!=="2026.12.07·2213"&&!verWarned){verWarned=true;toast("Someone here is on another version of the game. Refresh to play together smoothly")}
   if(m.to&&m.to!==myId)return;
   if(m.t==="cheer"&&typeof m.p==="string")cheerFx(m.p,m.from);
   if(m.t==="handover"&&m.to===myId&&!isHost&&(m.e|0)>hostEpoch&&m.keep){takeOverKeep(m);return}
@@ -6643,7 +6643,7 @@ const BL_POS=(()=>{
 document.addEventListener("visibilitychange",()=>{
   if(!room)return;
   if(document.hidden){publish({t:"away"});return}
-  publish({t:"ping",p:partner,b:"2026.12.07·2153",n:myName,av:myAv});
+  publish({t:"ping",p:partner,b:"2026.12.07·2213",n:myName,av:myAv});
   if(isHost){pushRoom();pushState()}else if(role==="player"&&partner)publish({t:"name",n:myName,av:myAv});
   partnerSeen=Date.now();render();
 });
@@ -8452,7 +8452,7 @@ appSync();
    it can never bounce back to the old one, then loads it at a fresh address
    and says "Updated" once it is in. */
 (function staying(){
-  const BUILD="2026.12.07·2153";
+  const BUILD="2026.12.07·2213";
   const row=$("updRow"),bT=$("updT"),bS=$("updS"),btn=$("updBtn");
   /* 2026.11.27·1403 reads as 27 Nov · 14:03 */
   const pretty=v=>{const m=/^(\d{4})\.(\d\d)\.(\d\d)·(\d\d)(\d\d)$/.exec(v||"");if(!m)return v;
@@ -8830,6 +8830,10 @@ appSync();
  }
  /* the language change uses the same wave as the end of a round, over the whole screen: a still copy
     of the page before, a still copy after, and the ring opens from the language button between them */
+ /* both languages' letters, every weight the game uses, fetched while the page is idle so a switch never waits */
+ const fontsFor=l=>{if(!document.fonts)return Promise.resolve();const fam=l==="ar"?'"IBM Plex Sans Arabic"':"Inter",txt=l==="ar"?"أبجد هوز":"Aa";
+   return Promise.all(["400","500","600"].map(w=>document.fonts.load(`${w} 16px ${fam}`,txt).catch(()=>{}))).then(()=>document.fonts.ready)};
+ setTimeout(()=>(window.requestIdleCallback||setTimeout)(()=>{fontsFor("ar");fontsFor("en")}),2500);
  let langBusy=false;
  /* only what is on screen is copied: hidden parts would only slow the picture down */
  function snapLayer(dir,lng){
@@ -8844,6 +8848,7 @@ appSync();
      const n=document.createElementNS(NS,"path");n.setAttribute("fill","currentColor");
      n.setAttribute("d",light?"M17.04 12A5.04 5.04 0 1 1 6.96 12A5.04 5.04 0 1 1 17.04 12Z":"M20.98 12.57A9 9 0 1 1 11.43 3.02A7 7 0 0 0 20.98 12.57Z");
      x.replaceWith(n);n.closest("svg")?.querySelector("mask")?.remove()});
+   c.querySelectorAll(".lang-pill").forEach(x=>x.style.opacity="1");
    c.removeAttribute("id");c.classList.add("lw-layer");c.setAttribute("dir",dir);c.setAttribute("lang",lng);c.inert=true;return c}
  async function langWave(run,from,to){
    const m=waveMod||await import("./wave.js").catch(()=>null);
@@ -8854,6 +8859,11 @@ appSync();
    const bw=wave;if(bw){clearTimeout(bw.refreshTimer);bw.scheduleRefresh=()=>{}}
    const free=()=>{if(bw){delete bw.scheduleRefresh;setTimeout(()=>{try{bw.scheduleRefresh(true)}catch(e){}},600)}};
    run();await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+   /* the after picture waits for the new language's letters, or it is measured with a stand-in font and
+      everything shifts a little when the real page comes back */
+   await Promise.race([fontsFor(to),new Promise(r=>setTimeout(r,1500))]);
+   try{placeAll()}catch(e){}
+   await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
    app.getAnimations({subtree:true}).forEach(x=>{try{if(isFinite(x.effect?.getComputedTiming().endTime))x.finish()}catch(e){}});
    const B=snapLayer(to==="ar"?"rtl":"ltr",to);stage.appendChild(B);
    let w=null;
