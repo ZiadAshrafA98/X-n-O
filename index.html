@@ -44,7 +44,17 @@
 <script>try{const t=JSON.parse(localStorage.getItem("xo.theme"));if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Roboto+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="preload" href="/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/inter-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<!-- the game's own fonts, served from this site: the wave reads them to draw its picture, which cross-site files made unreliable -->
+<style>@font-face{font-family:Inter;font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/inter-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Inter;font-style:normal;font-weight:500;font-display:swap;src:url(/fonts/inter-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Inter;font-style:normal;font-weight:600;font-display:swap;src:url(/fonts/inter-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"IBM Plex Sans Arabic";font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:"IBM Plex Sans Arabic";font-style:normal;font-weight:500;font-display:swap;src:url(/fonts/ibm-plex-sans-arabic-arabic-500-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:"IBM Plex Sans Arabic";font-style:normal;font-weight:600;font-display:swap;src:url(/fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:"IBM Plex Sans Arabic";font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:"Roboto Mono";font-style:normal;font-weight:500;font-display:swap;src:url(/fonts/roboto-mono-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
 <style>
 :root{
   --bg:#101011; --slab:#1c1c1e; --slab-2:#242427; --ink:#f5f5f5; --ink-2:#d8d8dc; --mute:#9b9ba1; --faint:#8a8a90;
@@ -1196,6 +1206,11 @@ a.sh-act{text-decoration:none}
 .sh-act:active .ic{scale:.92}
 /* bottom of every sheet: one clear way out */
 .sheet-foot{display:none}
+/* sheets never show a scroll bar; on a phone the content is sized to fit instead */
+.pop,.modal,.dock,.room-pop,.lb-list,.dlg *{scrollbar-width:none}
+.pop::-webkit-scrollbar,.modal::-webkit-scrollbar,.dock::-webkit-scrollbar,.room-pop::-webkit-scrollbar,.dlg *::-webkit-scrollbar{display:none}
+.set-a,.set-b,.set-c{display:contents}
+
 .prof-name input{flex:none;width:100%;min-width:0;height:42px;padding:0 12px;border:0;border-radius:12px;background:var(--chip);box-shadow:inset 0 0 0 1px var(--hair);color:var(--ink);font:500 14px var(--sans)}
 .prof-name input:focus{outline:none;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ink) 40%,transparent)}
 #rpLeave{width:calc(100% - 12px);margin:4px 6px 0}
@@ -1596,6 +1611,26 @@ a.sh-act{text-decoration:none}
   .pop,.modal{top:12px!important;bottom:12px!important;right:max(12px,env(safe-area-inset-right))!important;left:auto!important;translate:none!important;
     width:min(420px,calc(100vw - 24px));max-height:none;overflow:auto;border-radius:28px;padding:12px 12px 14px;transform-origin:100% 50%}
   .dlg .grab{display:none}
+  /* settings on a phone held sideways: two columns, so all of it fits the height */
+  #dlgSettings{width:min(780px,calc(100vw - 24px));display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);column-gap:8px;align-content:start}
+  #dlgSettings>.dlg-head{grid-column:1/-1;padding-bottom:4px}
+  #dlgSettings .inst-row{padding:8px 10px}
+  #dlgSettings .inst-row .inst-t span{display:none}
+  #dlgSettings .group-label{font-size:11.5px}
+  #dlgSettings{grid-template-rows:auto auto 1fr;grid-template-areas:"h h" "a b" "c b"}
+  #dlgSettings>.dlg-head{grid-area:h}
+  #dlgSettings .set-a,#dlgSettings .set-b,#dlgSettings .set-c{display:flex;flex-direction:column;min-width:0}
+  #dlgSettings .set-a{grid-area:a}#dlgSettings .set-b{grid-area:b}#dlgSettings .set-c{grid-area:c}
+  #dlgSettings .set-c .upd-row{margin:6px 0 0}
+  #dlgSettings .set-c .foot{padding:4px 8px 0}
+  #dlgSettings .rcard small{display:none}
+  #dlgSettings .rcard svg{width:32px;height:32px;margin-bottom:0}
+  #dlgSettings .rcard{padding:11px 8px 8px}
+  #dlgSettings .group{padding:6px 8px 7px;gap:6px}
+  #dlgSettings .seg button{height:34px}
+  #dlgSettings .foot .btn{height:40px}
+  #dlgSettings .inst-row{margin:0 0 4px}
+  #dlgSettings .upd-row{margin:8px 8px 0;padding:6px 8px 6px 10px}
   /* leaderboard: the list takes the panel's remaining height and scrolls inside it */
   .lbd{display:flex;flex-direction:column}
   .lbd .lb-sub{font-size:12px;margin:-8px 12px 10px}
@@ -2304,7 +2339,13 @@ html:not(.ad-on) .ad-strip{border-top-color:transparent;pointer-events:none}
 /* language menu */
 .lang{position:relative;display:inline-flex}
 /* the menu grows out of the pill and covers it; the pill steps aside so no edge of it shows at the corner */
-.lang-pill{transition:background-color .2s ease,color .2s ease,scale .16s var(--out),opacity .18s ease .12s}
+.lang-pill{transition:background-color .2s ease,color .2s ease,scale .16s var(--out),opacity .26s ease .2s}
+/* the globe turns, slowly: two meridians sweep across the face, one following the other */
+.lang-pill .globe .gm{transform-box:fill-box;transform-origin:center;animation:globeTurn 7s cubic-bezier(.45,0,.55,1) infinite}
+.lang-pill .globe .gm2{animation-delay:-3.5s}
+@keyframes globeTurn{0%{transform:scaleX(1);opacity:1}25%{transform:scaleX(.08);opacity:.55}50%{transform:scaleX(1);opacity:1}75%{transform:scaleX(1.9);opacity:0}100%{transform:scaleX(1);opacity:1}}
+.lang-pill:hover .globe .gm{animation-duration:2.4s}
+@media (prefers-reduced-motion:reduce){.lang-pill .globe .gm{animation:none}.lang-pill .globe .gm2{display:none}}
 .lang-pill[aria-expanded="true"]{opacity:0;transition:opacity .1s ease}
 .lang-menu{position:absolute;top:0;inset-inline-end:0;z-index:70;min-width:212px;padding:6px;display:flex;flex-direction:column;gap:2px;border-radius:22px;background:var(--slab);box-shadow:var(--float)}
 .lang-menu[hidden]{display:none}
@@ -2327,6 +2368,50 @@ html:not(.ad-on) .ad-strip{border-top-color:transparent;pointer-events:none}
 .player.pr:dir(rtl){grid-area:pl}
 .player:dir(rtl){direction:ltr}
 .player:dir(rtl) :is(.pname,.pnrow){unicode-bidi:plaintext}
+/* phones held upright, shorter than a big phone: everything in the sheets tightens a step at a time */
+@media (orientation:portrait) and (max-width:600px) and (max-height:900px){
+  #dlgSettings .group{padding:8px 10px 9px;gap:8px}
+  #dlgSettings .rcard{padding:10px 8px 10px}
+  #dlgSettings .rcard svg{width:42px;height:42px;margin-bottom:2px}
+  #dlgSettings .inst-row{padding:9px 12px}
+  #dlgSettings .upd-row{padding:8px 10px 8px 12px}
+  .dlg-head{padding-bottom:8px}
+  .rule{padding:12px 8px 10px;gap:8px}
+}
+@media (orientation:portrait) and (max-width:600px) and (max-height:800px){
+  .pop,.modal{max-height:calc(100dvh - 12px)}
+  #dlgSettings .rcard small{display:none}
+  #dlgSettings .rcard svg{width:36px;height:36px}
+  #dlgSettings .group{padding:6px 10px 7px;gap:7px}
+  #dlgSettings .seg button{height:36px}
+  .mini{grid-template-columns:repeat(3,28px)}
+  .mini i{width:28px;height:28px;font-size:14px;border-radius:8px}
+  #dlgRules .learn-play{margin-top:10px}
+  #dlgRules .made-by{margin-top:6px}
+  .lb-list{height:clamp(190px,34dvh,400px)}
+}
+@media (orientation:portrait) and (max-width:600px) and (max-height:700px){
+  #dlgSettings .rcard svg{display:none}
+  #dlgSettings .rcard{padding:12px 8px}
+  #dlgSettings .seg button{height:32px}
+  #dlgSettings .tog-row{padding-block:2px}
+  #dlgSettings .foot .btn{height:42px}
+  #dlgSettings .inst-row span span{display:none}
+  .sheet-foot .btn{height:46px}
+  .mini{grid-template-columns:repeat(3,22px);gap:3px;padding:3px;border-radius:10px}
+  .mini i{width:22px;height:22px;font-size:12px;border-radius:6px}
+  .rule{padding:10px 6px 8px;gap:6px;border-radius:20px}
+  .rule figcaption{font-size:12px}
+  /* the tutorial and the makers share one line */
+  #dlgRules{display:flex;flex-wrap:wrap;align-items:center}
+  #dlgRules>*{flex:1 1 100%}
+  #dlgRules>.grab{flex:0 0 40px;margin:0 calc(50% - 20px) 10px}
+  #dlgRules .learn-play{flex:0 0 auto;margin:8px 0 0 4px;height:40px}
+  #dlgRules .made-by{flex:0 0 auto;margin:8px 0 0 auto}
+  #dlgRules .sheet-foot{flex-basis:100%}
+}
+@media (orientation:landscape) and (max-height:370px){#dlgSettings .group{padding:4px 8px 5px;gap:5px}#dlgSettings>.dlg-head{padding-bottom:0}}
+.lw-layer .status .txt{text-overflow:clip;overflow:visible}
 </style>
 </head>
 <body>
@@ -2353,7 +2438,7 @@ html:not(.ad-on) .ad-strip{border-top-color:transparent;pointer-events:none}
     <div class="icons">
       <button class="ibtn" id="btnBoard" type="button" aria-label="Leaderboard" title="Leaderboard" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21V10h6v11M3 21v-7h6M15 21v-5h6v5M2 21h20"/><path d="m12 3 .9 1.9 2.1.3-1.5 1.5.4 2.1L12 7.8l-1.9 1 .4-2.1L9 5.2l2.1-.3Z"/></svg></button>
       <button class="ibtn" id="btnRules" type="button" aria-label="How to play" title="How to play" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4.1"/><path d="M12 17.6h.01"/></svg></button>
-      <div class="lang" id="lang"><button class="win-pill lang-pill" id="btnLang" type="button" aria-label="Language" aria-haspopup="menu" aria-expanded="false" aria-controls="langMenu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span class="wp-lbl" id="langLbl" data-noi18n>English</span></button><div class="lang-menu" id="langMenu" role="menu" aria-label="Language" hidden><button type="button" class="lang-opt" role="menuitemradio" data-lang="en" aria-checked="true" data-noi18n><span class="lo-txt"><b lang="en" dir="ltr">English</b></span><svg class="lo-tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button><button type="button" class="lang-opt" role="menuitemradio" data-lang="ar" aria-checked="false" data-noi18n><span class="lo-txt"><b lang="ar" dir="rtl">العربية</b><small lang="ar" dir="rtl">مصري</small></span><svg class="lo-tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button></div></div>
+      <div class="lang" id="lang"><button class="win-pill lang-pill" id="btnLang" type="button" aria-label="Language" aria-haspopup="menu" aria-expanded="false" aria-controls="langMenu"><svg class="globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><ellipse class="gm" cx="12" cy="12" rx="4.6" ry="9"/><ellipse class="gm gm2" cx="12" cy="12" rx="4.6" ry="9"/></svg><span class="wp-lbl" id="langLbl" data-noi18n>English</span></button><div class="lang-menu" id="langMenu" role="menu" aria-label="Language" hidden><button type="button" class="lang-opt" role="menuitemradio" data-lang="en" aria-checked="true" data-noi18n><span class="lo-txt"><b lang="en" dir="ltr">English</b></span><svg class="lo-tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button><button type="button" class="lang-opt" role="menuitemradio" data-lang="ar" aria-checked="false" data-noi18n><span class="lo-txt"><b lang="ar" dir="rtl">العربية</b><small lang="ar" dir="rtl">مصري</small></span><svg class="lo-tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button></div></div>
       <button class="ibtn" id="btnTheme" type="button" aria-label="Switch light or dark theme"><svg viewBox="0 0 24 24" aria-hidden="true"><mask id="tiMask"><rect x="-4" y="-4" width="32" height="32" fill="#fff"/><circle class="ti-cut" cx="17.5" cy="6.5" r="7" fill="#000"/></mask><circle class="ti-body" cx="12" cy="12" r="9" fill="currentColor" mask="url(#tiMask)"/><g class="ti-rays" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 1.5v2.2M12 20.3v2.2M1.5 12h2.2M20.3 12h2.2M4.6 4.6l1.5 1.5M17.9 17.9l1.5 1.5M4.6 19.4l1.5-1.5M17.9 6.1l1.5-1.5"/></g></svg></button>
     </div>
   </header>
@@ -2477,19 +2562,25 @@ html:not(.ad-on) .ad-strip{border-top-color:transparent;pointer-events:none}
 <section class="dlg pop" id="dlgSettings" role="dialog" aria-modal="true" aria-labelledby="setTitle" tabindex="-1" hidden>
   <span class="grab" aria-hidden="true"></span>
   <div class="dlg-head"><h2 id="setTitle">Settings</h2><button class="sq" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+  <div class="set-a">
   <div class="inst-row stag" id="instRow" hidden><span class="inst-ic" aria-hidden="true"></span><span class="inst-t"><b>Install X n O</b><span>Full screen, and plays offline</span></span><button class="btn primary" id="instBtn" type="button">Install</button></div>
   <div class="group stag"><span class="group-label" id="gl-rule">After three marks</span><div class="rcards" role="group" aria-labelledby="gl-rule"></div></div>
+  </div>
+  <div class="set-b">
   <div class="group stag grp-stay" data-hide="online"><div class="fold-in"><span class="group-label" id="gl-stay">Turns a mark can stay put</span><div class="seg sm full" data-opt="stay" role="group" aria-labelledby="gl-stay"><span class="thumb"></span><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button><button type="button" data-v="6">6</button><button type="button" data-v="r">Random</button></div></div></div>
   <div class="group stag grp-stay" data-for="online"><div class="fold-in"><span class="group-label" id="gl-stayo">Turns a mark can stay put</span><div class="seg sm full" data-opt="stay" role="group" aria-labelledby="gl-stayo"><span class="thumb"></span><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button><button type="button" data-v="6">6</button><button type="button" data-v="r">Random</button><button type="button" data-v="any">Any</button></div></div></div>
   <div class="group stag tog-row" data-hide="online"><div class="tog-in"><span class="tog-lbl" id="gl-hints">Hints</span><button class="liq-sw" type="button" role="switch" data-opt="hints" aria-checked="false" aria-labelledby="gl-hints"><span class="liq-sw-blobs" aria-hidden="true"><span class="liq-thumb"></span></span></button></div></div>
   <div class="group stag tog-row grp-age"><div class="tog-in"><span class="tog-lbl" id="gl-age">Mark order numbers</span><button class="liq-sw" type="button" role="switch" data-opt="age" aria-checked="false" aria-labelledby="gl-age"><span class="liq-sw-blobs" aria-hidden="true"><span class="liq-thumb"></span></span></button></div></div>
   <div class="group stag tog-row" data-for="online"><div class="tog-in"><span class="tog-lbl" id="gl-sfx">Reaction sounds</span><button class="liq-sw" type="button" role="switch" data-opt="sfx" aria-checked="false" aria-labelledby="gl-sfx"><span class="liq-sw-blobs" aria-hidden="true"><span class="liq-thumb"></span></span></button></div></div>
   <div class="group stag"><span class="group-label" id="gl-alt">Who starts next round</span><div class="seg sm full" data-opt="alt" role="group" aria-labelledby="gl-alt"><span class="thumb"></span><button type="button" data-v="1">Take turns</button><button type="button" data-v="0">Same player</button></div></div>
+  </div>
+  <div class="set-c">
   <div class="foot stag"><button class="btn" id="resetScore" type="button" style="width:100%">Reset score</button></div>
   <div class="upd-row stag" id="updRow" data-s="idle" aria-live="polite">
     <span class="upd-ic" aria-hidden="true"><svg class="i-sync" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.4L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.6 4.4L20 16"/><path d="M20 20.5V16h-4.5"/></svg><svg class="i-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><svg class="i-new" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10.5 5 5 5-5"/><path d="M5 20h14"/></svg></span>
-    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.12.07·2239</span></span>
+    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.12.07·2343</span></span>
     <button class="btn" id="updBtn" type="button">Check</button>
+  </div>
   </div>
 </section>
 
@@ -2837,7 +2928,7 @@ const AR_RX=[
 [/^this ([XO]) has stayed (\d+) turns · move it$/,"الـ$1 دي قعدت $2 أدوار · حرّكها"],[/^drag a mark · each stays up to (\d+)$/,"اسحب علامة · كل واحدة تقعد لحد $1 أدوار"],
 [/^A mark can stay (\d+) turns, then it must move$/,"العلامة تقعد $1 أدوار، وبعدين لازم تتحرك"],[/^This round, a mark can stay (\d+) turns$/,"الجولة دي، العلامة تقعد $1 أدوار"],
 [/^(\d+) turns$/,"$1 أدوار"],[/^(\d+) people watching$/,"$1 بيتفرجوا"],[/^(\d+) in the stands$/,"$1 في المدرجات"],[/^(\d+) watching$/,"$1 بيتفرجوا"],
-[/^Edit player (.+)$/,"عدّل اللاعب $1"],[/^Found (.+)$/,"لقينا $1"],[/^Ready in (.+)$/,"جاهز خلال $1"],[/^Version (.+)$/,"النسخة $1"],[/^Loading (.+)$/,"بنحمّل $1"],[/^You.re on (.+)$/,"إنت على $1"],
+[/^Edit player (.+)$/,"عدّل اللاعب $1"],[/^Found (.+)$/,"لقينا $1"],[/^Ready in (.+)$/,"جاهز خلال $1"],[/^Version (.+)$/,"النسخة \u2066$1\u2069"],[/^Loading (.+)$/,"بنحمّل \u2066$1\u2069"],[/^You.re on (.+)$/,"إنت على \u2066$1\u2069"],
 [/^Playing the (\w+) computer$/,m=>"بتلعب ضد الكمبيوتر "+(AR[m[1]]||m[1])],[/^Not counted for your record: (.+)$/,m=>"مش هتتحسب في سجلّك: "+(AR[m[1]]||m[1])],
 [/^This ([XO]) has stayed (\d+) turns, so it moves first$/,"الـ$1 دي قعدت $2 أدوار، فلازم تتحرك الأول"],
 [/^in a row on (\w+)$/,m=>"ورا بعض على "+(AR[m[1]]||m[1])],[/^on (\w+)$/,m=>"على "+(AR[m[1]]||m[1])],
@@ -5289,7 +5380,7 @@ function startPing(){
   clearInterval(pingTimer);
   pingTimer=setInterval(()=>{
     if(!room)return;
-    publish({t:"ping",p:partner,b:"2026.12.07·2239",n:myName,av:myAv});
+    publish({t:"ping",p:partner,b:"2026.12.07·2343",n:myName,av:myAv});
     if(isHost){const now=Date.now(),n=aud.size;for(const [id,t] of aud)if(now-t>PEER_LOST)aud.delete(id);
       if(aud.size!==n){audIds=[...aud.keys()];render()}
       if(partner&&now-partnerSeen>PEER_LOST&&aud.size)fillSeat();else pushRoom()}
@@ -5352,7 +5443,7 @@ function onMessage(m){
   heard.set(m.from,Date.now());
   if(m.t==="away")awayIds.add(m.from);else awayIds.delete(m.from);
   if(m.t==="ping"&&typeof m.n==="string")learnWho(m.from,m.n,m.av);
-  if(m.t==="ping"&&typeof m.b==="string"&&m.b!=="2026.12.07·2239"&&!verWarned){verWarned=true;toast("Someone here is on another version of the game. Refresh to play together smoothly")}
+  if(m.t==="ping"&&typeof m.b==="string"&&m.b!=="2026.12.07·2343"&&!verWarned){verWarned=true;toast("Someone here is on another version of the game. Refresh to play together smoothly")}
   if(m.to&&m.to!==myId)return;
   if(m.t==="cheer"&&typeof m.p==="string")cheerFx(m.p,m.from);
   if(m.t==="handover"&&m.to===myId&&!isHost&&(m.e|0)>hostEpoch&&m.keep){takeOverKeep(m);return}
@@ -6643,7 +6734,7 @@ const BL_POS=(()=>{
 document.addEventListener("visibilitychange",()=>{
   if(!room)return;
   if(document.hidden){publish({t:"away"});return}
-  publish({t:"ping",p:partner,b:"2026.12.07·2239",n:myName,av:myAv});
+  publish({t:"ping",p:partner,b:"2026.12.07·2343",n:myName,av:myAv});
   if(isHost){pushRoom();pushState()}else if(role==="player"&&partner)publish({t:"name",n:myName,av:myAv});
   partnerSeen=Date.now();render();
 });
@@ -8452,7 +8543,7 @@ appSync();
    it can never bounce back to the old one, then loads it at a fresh address
    and says "Updated" once it is in. */
 (function staying(){
-  const BUILD="2026.12.07·2239";
+  const BUILD="2026.12.07·2343";
   const row=$("updRow"),bT=$("updT"),bS=$("updS"),btn=$("updBtn");
   /* 2026.11.27·1403 reads as 27 Nov · 14:03 */
   const pretty=v=>{const m=/^(\d{4})\.(\d\d)\.(\d\d)·(\d\d)(\d\d)$/.exec(v||"");if(!m)return v;
@@ -8825,8 +8916,10 @@ appSync();
    if(!open)return;open=false;pill.setAttribute("aria-expanded","false");if(focus)pill.focus({preventScroll:true});
    if(still){menu.hidden=true;return}
    anim&&anim.cancel();
-   anim=menu.animate([{clipPath:"inset(0 0 0 0 round 22px)",opacity:1},{clipPath:clipFrom(),opacity:0}],{duration:240,easing:"cubic-bezier(.4,0,.2,1)"});
-   anim.onfinish=()=>{if(!open)menu.hidden=true};
+   /* closing is as unhurried as opening: the rows fade first, then the bubble folds back into the pill */
+   const rows=opts.map((o,i)=>o.animate([{opacity:1,transform:"none",filter:"none"},{opacity:0,transform:"translateY(-4px)",filter:"blur(2px)"}],{duration:170,delay:(opts.length-1-i)*35,easing:"ease-in",fill:"forwards"}));
+   anim=menu.animate([{clipPath:"inset(0 0 0 0 round 22px)",opacity:1,offset:0},{clipPath:"inset(0 0 0 0 round 22px)",opacity:1,offset:.18},{clipPath:clipFrom(),opacity:0,offset:1}],{duration:420,easing:"cubic-bezier(.32,.72,0,1)"});
+   anim.onfinish=()=>{if(!open)menu.hidden=true;rows.forEach(x=>x.cancel())};
  }
  /* the language change uses the same wave as the end of a round, over the whole screen: a still copy
     of the page before, a still copy after, and the ring opens from the language button between them */
@@ -8893,7 +8986,7 @@ appSync();
    langBusy=true;langWave(run,from,l).finally(()=>{langBusy=false});
  }
  pill.addEventListener("click",()=>open?hide(false):show());
- opts.forEach(o=>o.addEventListener("click",()=>{const l=o.dataset.lang;opts.forEach(x=>x.setAttribute("aria-checked",String(x===o)));hide(true);setTimeout(()=>setLang(l),still?0:270)}));
+ opts.forEach(o=>o.addEventListener("click",()=>{const l=o.dataset.lang;opts.forEach(x=>x.setAttribute("aria-checked",String(x===o)));hide(true);setTimeout(()=>setLang(l),still?0:460)}));
  document.addEventListener("pointerdown",e=>{if(open&&e.isTrusted&&!wrap.contains(e.target))hide(false)});
  wrap.addEventListener("keydown",e=>{
    if(e.key==="Escape"&&open){e.stopPropagation();hide(true)}

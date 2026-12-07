@@ -8,11 +8,11 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="canonical" href="https://xando.space/privacy/">
 <script>try{const q=new URLSearchParams(location.search).get("lang"),l=q||localStorage.getItem("xo.lang")||((navigator.language||"").startsWith("ar")?"ar":"en"),h=document.documentElement;if(l==="ar"){h.lang="ar";h.dir="rtl"}const t=JSON.parse(localStorage.getItem("xo.theme"));if(t==="light"||t==="dark")h.dataset.theme=t}catch(e){}</script>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<style>@font-face{font-family:Inter;font-weight:400;font-display:swap;src:url(/fonts/inter-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:Inter;font-weight:500;font-display:swap;src:url(/fonts/inter-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:Inter;font-weight:600;font-display:swap;src:url(/fonts/inter-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"IBM Plex Sans Arabic";font-weight:400;font-display:swap;src:url(/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}@font-face{font-family:"IBM Plex Sans Arabic";font-weight:500;font-display:swap;src:url(/fonts/ibm-plex-sans-arabic-arabic-500-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}@font-face{font-family:"IBM Plex Sans Arabic";font-weight:600;font-display:swap;src:url(/fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}</style>
 <style>
 :root{--bg:#101011;--ink:#f5f5f5;--ink-2:#d8d8dc;--mute:#9b9ba1;--faint:#8a8a90;--chip:#1c1c1e;--chip-2:#242427;--hair:rgba(255,255,255,.07);--out:cubic-bezier(.22,1,.36,1);color-scheme:dark}
 :root[data-theme="light"]{--bg:#f6f6f7;--ink:#0d0d0d;--ink-2:#2a2a2e;--mute:#5e6073;--faint:#66666c;--chip:#fff;--chip-2:#f1f1f3;--hair:rgba(0,0,0,.08);color-scheme:light}
+@view-transition{navigation:auto}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;min-height:100dvh;background:var(--bg);color:var(--ink);font:400 15px/1.55 Inter,"IBM Plex Sans Arabic",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
@@ -20,7 +20,7 @@ body{margin:0;min-height:100dvh;background:var(--bg);color:var(--ink);font:400 1
 .wrap{max-width:600px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(32px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px;height:44px}
 .logo{font:600 20px Inter,sans-serif;letter-spacing:-.04em;color:var(--ink);text-decoration:none;direction:ltr}
-.btns{display:flex;gap:8px}
+.btns{display:flex;align-items:center;gap:14px}
 .chip{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 15px;border:0;border-radius:999px;background:var(--chip);color:var(--ink);text-decoration:none;font:500 14px/1 inherit;font-family:inherit;cursor:pointer;transition:background-color .2s ease,scale .16s var(--out)}
 .chip:hover{background:var(--chip-2)}.chip:active{scale:.96}
 .chip svg{width:16px;height:16px;flex:none}
@@ -57,10 +57,10 @@ h1{margin:28px 4px 4px;font-size:30px;line-height:1.15;font-weight:600;letter-sp
 <body>
 <div class="wrap">
   <div class="top">
-    <a class="logo" href="/">X n O</a>
+    <a class="chip" id="back" href="/"><svg class="bk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span class="en">Back to the game</span><span class="ar">ارجع للعبة</span></a>
     <div class="btns">
       <button class="chip" id="lang" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span class="en">العربية</span><span class="ar">English</span></button>
-      <a class="chip" href="/"><svg class="bk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span class="en">Back to the game</span><span class="ar">ارجع للعبة</span></a>
+      <a class="logo" href="/">X n O</a>
     </div>
   </div>
   <h1><span class="en">Privacy</span><span class="ar">الخصوصية</span></h1>
@@ -75,6 +75,8 @@ h1{margin:28px 4px 4px;font-size:30px;line-height:1.15;font-weight:600;letter-sp
   <p class="foot"><span class="en">Updated December 2026</span><span class="ar">آخر تحديث: ديسمبر 2026</span></p>
 </div>
 <script>
+/* back to the game: step back in history when the game is the page before, so it comes back as it was, without loading again */
+document.getElementById("back").addEventListener("click",e=>{try{const r=document.referrer&&new URL(document.referrer);if(r&&r.origin===location.origin&&!r.pathname.startsWith("/privacy")&&history.length>1){e.preventDefault();history.back()}}catch(err){}});
 document.getElementById("lang").addEventListener("click",()=>{const h=document.documentElement,l=h.lang==="ar"?"en":"ar";
   const go=()=>{h.lang=l;h.dir=l==="ar"?"rtl":"ltr";try{localStorage.setItem("xo.lang",l)}catch(e){}};
   if(document.startViewTransition&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.startViewTransition(go);else go()});
