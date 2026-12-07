@@ -2276,21 +2276,12 @@ html:not(.ad-on) .ad-strip{border-top-color:transparent;pointer-events:none}
 .lo-tick{width:18px;height:18px;flex:none;opacity:0;scale:.5;transition:opacity .2s,scale .4s var(--spring)}
 .lang-opt[aria-checked="true"] .lo-tick{opacity:1;scale:1}
 :root[lang="ar"]{--sans:Inter,"IBM Plex Sans Arabic",-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif}
-::view-transition-group(*){animation-duration:.8s;animation-timing-function:cubic-bezier(.22,1,.36,1)}
-::view-transition-old(*),::view-transition-new(*){height:100%;width:100%;object-fit:none;object-position:center;overflow:clip}
-::view-transition-old(*){animation:ltOut .34s cubic-bezier(.4,0,1,1) both}
-::view-transition-new(*){animation:ltIn .56s .14s cubic-bezier(.22,1,.36,1) both}
-::view-transition-old(root){animation:ltFade .45s ease both reverse}
-::view-transition-new(root){animation:ltFade .45s ease both}
-.lt-wave{position:fixed;top:0;left:0;z-index:200;width:max(220px,38vw);height:100vh;pointer-events:none;transform:translateX(-300vw);
-  background:linear-gradient(90deg,transparent,rgba(255,201,21,.16) 22%,rgba(235,100,160,.22) 42%,rgba(126,196,255,.22) 60%,rgba(180,40,230,.14) 78%,transparent);filter:blur(18px)}
-::view-transition-group(lt-wave){animation:ltBand .95s cubic-bezier(.45,.05,.35,1) both}
-::view-transition-new(lt-wave){animation:none;opacity:1;mix-blend-mode:screen}
-:root[data-theme="light"]::view-transition-new(lt-wave){mix-blend-mode:multiply}
-@keyframes ltBand{0%{transform:translateX(var(--lt-from)) skewX(-12deg);opacity:0}25%,70%{opacity:1}100%{transform:translateX(var(--lt-to)) skewX(-12deg);opacity:0}}
-@keyframes ltOut{to{opacity:0;filter:blur(7px)}}
-@keyframes ltIn{from{opacity:0;filter:blur(7px)}}
-@keyframes ltFade{from{opacity:0}}
+.lw-stage{position:fixed;inset:0;z-index:300;overflow:hidden;background:var(--bg);pointer-events:none}
+.lw-stage>.lw-layer{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;margin:0!important;background:var(--bg);pointer-events:none}
+.lw-stage .lw-layer,.lw-stage .lw-layer *{animation:none!important;transition:none!important}
+.lw-ping{position:absolute;z-index:5;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:2px solid var(--ink);opacity:0;pointer-events:none;animation:lwPing .9s cubic-bezier(.22,1,.36,1) infinite;transition:opacity .2s}
+.lw-ping+.lw-ping{animation-delay:.45s}
+@keyframes lwPing{0%{transform:scale(.5);opacity:.55}100%{transform:scale(2.2);opacity:0}}
 /* in Arabic the page reads right to left, but the board and room codes keep one order for everyone in a room */
 :root[dir="rtl"] :is(.board,.otp,.ccode,.rw-code,.code-row,.status .code){direction:ltr}
 </style>
@@ -2454,7 +2445,7 @@ html:not(.ad-on) .ad-strip{border-top-color:transparent;pointer-events:none}
   <div class="foot stag"><button class="btn" id="resetScore" type="button" style="width:100%">Reset score</button></div>
   <div class="upd-row stag" id="updRow" data-s="idle" aria-live="polite">
     <span class="upd-ic" aria-hidden="true"><svg class="i-sync" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.4L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.6 4.4L20 16"/><path d="M20 20.5V16h-4.5"/></svg><svg class="i-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><svg class="i-new" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10.5 5 5 5-5"/><path d="M5 20h14"/></svg></span>
-    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.12.07·2046</span></span>
+    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.12.07·2101</span></span>
     <button class="btn" id="updBtn" type="button">Check</button>
   </div>
 </section>
@@ -5251,7 +5242,7 @@ function startPing(){
   clearInterval(pingTimer);
   pingTimer=setInterval(()=>{
     if(!room)return;
-    publish({t:"ping",p:partner,b:"2026.12.07·2046",n:myName,av:myAv});
+    publish({t:"ping",p:partner,b:"2026.12.07·2101",n:myName,av:myAv});
     if(isHost){const now=Date.now(),n=aud.size;for(const [id,t] of aud)if(now-t>PEER_LOST)aud.delete(id);
       if(aud.size!==n){audIds=[...aud.keys()];render()}
       if(partner&&now-partnerSeen>PEER_LOST&&aud.size)fillSeat();else pushRoom()}
@@ -5314,7 +5305,7 @@ function onMessage(m){
   heard.set(m.from,Date.now());
   if(m.t==="away")awayIds.add(m.from);else awayIds.delete(m.from);
   if(m.t==="ping"&&typeof m.n==="string")learnWho(m.from,m.n,m.av);
-  if(m.t==="ping"&&typeof m.b==="string"&&m.b!=="2026.12.07·2046"&&!verWarned){verWarned=true;toast("Someone here is on another version of the game. Refresh to play together smoothly")}
+  if(m.t==="ping"&&typeof m.b==="string"&&m.b!=="2026.12.07·2101"&&!verWarned){verWarned=true;toast("Someone here is on another version of the game. Refresh to play together smoothly")}
   if(m.to&&m.to!==myId)return;
   if(m.t==="cheer"&&typeof m.p==="string")cheerFx(m.p,m.from);
   if(m.t==="handover"&&m.to===myId&&!isHost&&(m.e|0)>hostEpoch&&m.keep){takeOverKeep(m);return}
@@ -6605,7 +6596,7 @@ const BL_POS=(()=>{
 document.addEventListener("visibilitychange",()=>{
   if(!room)return;
   if(document.hidden){publish({t:"away"});return}
-  publish({t:"ping",p:partner,b:"2026.12.07·2046",n:myName,av:myAv});
+  publish({t:"ping",p:partner,b:"2026.12.07·2101",n:myName,av:myAv});
   if(isHost){pushRoom();pushState()}else if(role==="player"&&partner)publish({t:"name",n:myName,av:myAv});
   partnerSeen=Date.now();render();
 });
@@ -8414,7 +8405,7 @@ appSync();
    it can never bounce back to the old one, then loads it at a fresh address
    and says "Updated" once it is in. */
 (function staying(){
-  const BUILD="2026.12.07·2046";
+  const BUILD="2026.12.07·2101";
   const row=$("updRow"),bT=$("updT"),bS=$("updS"),btn=$("updBtn");
   /* 2026.11.27·1403 reads as 27 Nov · 14:03 */
   const pretty=v=>{const m=/^(\d{4})\.(\d\d)\.(\d\d)·(\d\d)(\d\d)$/.exec(v||"");if(!m)return v;
@@ -8790,51 +8781,55 @@ appSync();
    anim=menu.animate([{clipPath:"inset(0 0 0 0 round 22px)",opacity:1},{clipPath:clipFrom(),opacity:0}],{duration:240,easing:"cubic-bezier(.4,0,.2,1)"});
    anim.onfinish=()=>{if(!open)menu.hidden=true};
  }
- /* the language change: everything that moves flies to its new place, old words blur out as new ones
-    blur in, and a distortion wave sweeps across in the new reading direction */
- function ltNames(){
-   const out=[],vw=innerWidth,vh=innerHeight;let i=0;
-   const ok=el=>{if(el.closest("[hidden],#board,.lang-menu,svg"))return false;const r=el.getBoundingClientRect();
-     if(r.width<2||r.height<2||r.bottom<0||r.top>vh||r.right<0||r.left>vw)return false;const cs=getComputedStyle(el);return cs.visibility!=="hidden"&&+cs.opacity>.05};
-   const name=el=>{if(i>=140||!ok(el))return;el.style.viewTransitionName="lt"+(i++);out.push(el)};
-   const b=$("board");if(b&&ok(b)){b.style.viewTransitionName="lt-board";out.push(b)}
-   const picked=new Set();
-   document.querySelectorAll("button,[role=button],.orb,.pscore,.ptag,.thumb,a").forEach(el=>{if(![...picked].some(p=>p.contains(el))&&ok(el)){picked.add(el);name(el)}});
-   const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;const holders=new Set();
-   while(n=w.nextNode()){if(!/\S/.test(n.nodeValue))continue;const p=n.parentElement;if(!p||holders.has(p)||[...picked].some(q=>q.contains(p)))continue;holders.add(p)}
-   holders.forEach(name);
-   return out;
- }
- /* the wave: one soft band of the result wave's colours crossing the screen. It only moves,
-    so the graphics card draws it; nothing is redrawn under it */
- function ltSweep(rtl){
-   const w=document.createElement("div");w.className="lt-wave";w.setAttribute("aria-hidden","true");w.style.viewTransitionName="lt-wave";document.body.appendChild(w);
-   const W=innerWidth,bw=w.offsetWidth,h=document.documentElement;
-   h.style.setProperty("--lt-from",(rtl?W:-bw)+"px");h.style.setProperty("--lt-to",(rtl?-bw:W)+"px");
-   return()=>{w.remove();h.style.removeProperty("--lt-from");h.style.removeProperty("--lt-to")};
+ /* the language change uses the same wave as the end of a round, over the whole screen: a still copy
+    of the page before, a still copy after, and the ring opens from the language button between them */
+ let langBusy=false;
+ /* only what is on screen is copied: hidden parts would only slow the picture down */
+ function snapLayer(dir,lng){
+   const c=app.cloneNode(true),src=[...app.querySelectorAll("*")],dst=[...c.querySelectorAll("*")],cut=[];
+   src.forEach((e,i)=>{if((!e.getClientRects().length&&getComputedStyle(e).display!=="contents")||/^(CANVAS|VIDEO|IFRAME|SCRIPT)$/.test(e.tagName)){cut.push(dst[i]);return}
+     /* the copy has no motion, so anything mid-animation keeps the look it has right now */
+     if(e.getAnimations().length){const cs=getComputedStyle(e),d=dst[i].style;["opacity","transform","filter","clip-path","width","max-width","translate","scale"].forEach(k=>d.setProperty(k,cs.getPropertyValue(k)))}});
+   cut.forEach(x=>x.remove());
+   c.removeAttribute("id");c.classList.add("lw-layer");c.setAttribute("dir",dir);c.setAttribute("lang",lng);c.inert=true;return c}
+ async function langWave(run,from,to){
+   const m=waveMod||await import("./wave.js").catch(()=>null);
+   const stage=document.createElement("div");stage.className="lw-stage";stage.setAttribute("aria-hidden","true");stage.setAttribute("data-noi18n","");
+   const A=snapLayer(from==="ar"?"rtl":"ltr",from);stage.appendChild(A);
+   /* a soft ping on the language button while the two copies are taken, so the wait reads as the wave gathering */
+   const pr=pill.getBoundingClientRect(),pings=[0,1].map(()=>{const d=document.createElement("i");d.className="lw-ping";d.style.left=(pr.left+pr.width/2)+"px";d.style.top=(pr.top+pr.height/2)+"px";stage.appendChild(d);return d});
+   document.body.appendChild(stage);
+   /* the end-of-round wave keeps its own pictures fresh; hold it until this wave is done */
+   const bw=wave;if(bw){clearTimeout(bw.refreshTimer);bw.scheduleRefresh=()=>{}}
+   const free=()=>{if(bw){delete bw.scheduleRefresh;setTimeout(()=>{try{bw.scheduleRefresh(true)}catch(e){}},600)}};
+   run();await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+   app.getAnimations({subtree:true}).forEach(x=>{try{if(isFinite(x.effect?.getComputedTiming().endTime))x.finish()}catch(e){}});
+   const B=snapLayer(to==="ar"?"rtl":"ltr",to);stage.appendChild(B);
+   let w=null;
+   try{if(m){w=new m.WaveController(stage,A,B);w.update({type:"center",palette:"colorful",revealed:false,prewarm:false})}}catch(e){w=null}
+   if(!w){pings.forEach(d=>d.remove());B.animate([{opacity:0,filter:"blur(6px)"},{opacity:1,filter:"blur(0)"}],{duration:420,easing:"cubic-bezier(.22,1,.36,1)"}).onfinish=()=>{stage.remove();free()};return}
+   const src=A.querySelector(".lang-pill")||undefined;
+   let done=false;const fin=()=>{if(done)return;done=true;try{w.destroy()}catch(e){}stage.remove();free()};
+   const watch=()=>{if(done)return;if(w.run&&w.run.t0>=0){pings.forEach(d=>{const o=getComputedStyle(d).opacity;d.getAnimations().forEach(x=>x.cancel());d.animate([{opacity:o},{opacity:0}],{duration:220,easing:"ease-out",fill:"forwards"})});return}requestAnimationFrame(watch)};requestAnimationFrame(watch);
+   w.update({type:"center",palette:"colorful",revealed:true,source:src,onFinish:fin});
+   /* both copies are still, so the wave must not take new pictures of them mid-play */
+   try{w.scheduleRefresh=()=>{};clearTimeout(w.refreshTimer);w.observer?.disconnect();w.resizer?.disconnect()}catch(e){}
+   setTimeout(fin,6500);
  }
  function setLang(l){
-   if(l===LANG)return;
+   if(l===LANG||langBusy)return;
+   const from=LANG;
    const run=()=>{LANG=l;try{localStorage.setItem("xo.lang",l)}catch(e){}
      const h=document.documentElement;h.lang=l;h.dir=l==="ar"?"rtl":"ltr";
      if(l==="ar")i18nWalk(document.body);else i18nRestore();
-     /* the sliding highlights jump to their new side: the page transition already moves them */
      const segs=[...document.querySelectorAll(".seg,#mthumb")];segs.forEach(x=>x.classList.add("no-anim"));
      sync();dispatchEvent(new Event("resize"));void document.body.offsetWidth;
-     setTimeout(()=>segs.forEach(x=>x.classList.remove("no-anim")),1000)};
+     setTimeout(()=>segs.forEach(x=>x.classList.remove("no-anim")),400)};
    if(still)return run();
-   if(document.startViewTransition){
-     let named=ltNames(),done=()=>{};
-     const vt=document.startViewTransition(()=>{named.forEach(e=>e.style.viewTransitionName="");run();named=ltNames();done=ltSweep(l==="ar")});
-     
-     vt.finished.finally(()=>{done();named.forEach(e=>e.style.viewTransitionName="")});
-     return;
-   }
-   const a=document.body.animate([{opacity:1,filter:"blur(0)"},{opacity:0,filter:"blur(6px)"}],{duration:200,easing:"ease-in",fill:"forwards"});
-   a.onfinish=()=>{run();document.body.animate([{opacity:0,filter:"blur(6px)"},{opacity:1,filter:"blur(0)"}],{duration:380,easing:"cubic-bezier(.22,1,.36,1)"});a.cancel()};
+   langBusy=true;langWave(run,from,l).finally(()=>{langBusy=false});
  }
  pill.addEventListener("click",()=>open?hide(false):show());
- opts.forEach(o=>o.addEventListener("click",()=>{const l=o.dataset.lang;opts.forEach(x=>x.setAttribute("aria-checked",String(x===o)));hide(true);setTimeout(()=>setLang(l),still?0:200)}));
+ opts.forEach(o=>o.addEventListener("click",()=>{const l=o.dataset.lang;opts.forEach(x=>x.setAttribute("aria-checked",String(x===o)));hide(true);setTimeout(()=>setLang(l),still?0:270)}));
  document.addEventListener("pointerdown",e=>{if(open&&e.isTrusted&&!wrap.contains(e.target))hide(false)});
  wrap.addEventListener("keydown",e=>{
    if(e.key==="Escape"&&open){e.stopPropagation();hide(true)}
