@@ -2276,7 +2276,16 @@ html:not(.ad-on) .ad-strip{border-top-color:transparent;pointer-events:none}
 .lo-tick{width:18px;height:18px;flex:none;opacity:0;scale:.5;transition:opacity .2s,scale .4s var(--spring)}
 .lang-opt[aria-checked="true"] .lo-tick{opacity:1;scale:1}
 :root[lang="ar"]{--sans:Inter,"IBM Plex Sans Arabic",-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif}
-::view-transition-old(root),::view-transition-new(root){animation-duration:.4s;animation-timing-function:cubic-bezier(.22,1,.36,1)}
+::view-transition-group(*){animation-duration:.8s;animation-timing-function:cubic-bezier(.22,1,.36,1)}
+::view-transition-old(*),::view-transition-new(*){height:100%;width:100%;object-fit:none;object-position:center;overflow:clip}
+::view-transition-old(*){animation:ltOut .34s cubic-bezier(.4,0,1,1) both}
+::view-transition-new(*){animation:ltIn .56s .14s cubic-bezier(.22,1,.36,1) both}
+::view-transition-old(root){animation:ltFade .45s ease both reverse}
+::view-transition-new(root){animation:ltFade .45s ease both}
+:root.lt-run::view-transition{filter:url(#ltWave)}
+@keyframes ltOut{to{opacity:0;filter:blur(7px)}}
+@keyframes ltIn{from{opacity:0;filter:blur(7px)}}
+@keyframes ltFade{from{opacity:0}}
 /* in Arabic the page reads right to left, but the board and room codes keep one order for everyone in a room */
 :root[dir="rtl"] :is(.board,.otp,.ccode,.rw-code,.code-row,.status .code){direction:ltr}
 </style>
@@ -2440,7 +2449,7 @@ html:not(.ad-on) .ad-strip{border-top-color:transparent;pointer-events:none}
   <div class="foot stag"><button class="btn" id="resetScore" type="button" style="width:100%">Reset score</button></div>
   <div class="upd-row stag" id="updRow" data-s="idle" aria-live="polite">
     <span class="upd-ic" aria-hidden="true"><svg class="i-sync" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.4L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.6 4.4L20 16"/><path d="M20 20.5V16h-4.5"/></svg><svg class="i-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><svg class="i-new" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10.5 5 5 5-5"/><path d="M5 20h14"/></svg></span>
-    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.12.07·2026</span></span>
+    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.12.07·2038</span></span>
     <button class="btn" id="updBtn" type="button">Check</button>
   </div>
 </section>
@@ -5237,7 +5246,7 @@ function startPing(){
   clearInterval(pingTimer);
   pingTimer=setInterval(()=>{
     if(!room)return;
-    publish({t:"ping",p:partner,b:"2026.12.07·2026",n:myName,av:myAv});
+    publish({t:"ping",p:partner,b:"2026.12.07·2038",n:myName,av:myAv});
     if(isHost){const now=Date.now(),n=aud.size;for(const [id,t] of aud)if(now-t>PEER_LOST)aud.delete(id);
       if(aud.size!==n){audIds=[...aud.keys()];render()}
       if(partner&&now-partnerSeen>PEER_LOST&&aud.size)fillSeat();else pushRoom()}
@@ -5300,7 +5309,7 @@ function onMessage(m){
   heard.set(m.from,Date.now());
   if(m.t==="away")awayIds.add(m.from);else awayIds.delete(m.from);
   if(m.t==="ping"&&typeof m.n==="string")learnWho(m.from,m.n,m.av);
-  if(m.t==="ping"&&typeof m.b==="string"&&m.b!=="2026.12.07·2026"&&!verWarned){verWarned=true;toast("Someone here is on another version of the game. Refresh to play together smoothly")}
+  if(m.t==="ping"&&typeof m.b==="string"&&m.b!=="2026.12.07·2038"&&!verWarned){verWarned=true;toast("Someone here is on another version of the game. Refresh to play together smoothly")}
   if(m.to&&m.to!==myId)return;
   if(m.t==="cheer"&&typeof m.p==="string")cheerFx(m.p,m.from);
   if(m.t==="handover"&&m.to===myId&&!isHost&&(m.e|0)>hostEpoch&&m.keep){takeOverKeep(m);return}
@@ -6591,7 +6600,7 @@ const BL_POS=(()=>{
 document.addEventListener("visibilitychange",()=>{
   if(!room)return;
   if(document.hidden){publish({t:"away"});return}
-  publish({t:"ping",p:partner,b:"2026.12.07·2026",n:myName,av:myAv});
+  publish({t:"ping",p:partner,b:"2026.12.07·2038",n:myName,av:myAv});
   if(isHost){pushRoom();pushState()}else if(role==="player"&&partner)publish({t:"name",n:myName,av:myAv});
   partnerSeen=Date.now();render();
 });
@@ -8398,7 +8407,7 @@ appSync();
    it can never bounce back to the old one, then loads it at a fresh address
    and says "Updated" once it is in. */
 (function staying(){
-  const BUILD="2026.12.07·2026";
+  const BUILD="2026.12.07·2038";
   const row=$("updRow"),bT=$("updT"),bS=$("updS"),btn=$("updBtn");
   /* 2026.11.27·1403 reads as 27 Nov · 14:03 */
   const pretty=v=>{const m=/^(\d{4})\.(\d\d)\.(\d\d)·(\d\d)(\d\d)$/.exec(v||"");if(!m)return v;
@@ -8774,16 +8783,56 @@ appSync();
    anim=menu.animate([{clipPath:"inset(0 0 0 0 round 22px)",opacity:1},{clipPath:clipFrom(),opacity:0}],{duration:240,easing:"cubic-bezier(.4,0,.2,1)"});
    anim.onfinish=()=>{if(!open)menu.hidden=true};
  }
+ /* the language change: everything that moves flies to its new place, old words blur out as new ones
+    blur in, and a distortion wave sweeps across in the new reading direction */
+ function ltNames(){
+   const out=[],vw=innerWidth,vh=innerHeight;let i=0;
+   const ok=el=>{if(el.closest("[hidden],#board,.lang-menu,svg"))return false;const r=el.getBoundingClientRect();
+     if(r.width<2||r.height<2||r.bottom<0||r.top>vh||r.right<0||r.left>vw)return false;const cs=getComputedStyle(el);return cs.visibility!=="hidden"&&+cs.opacity>.05};
+   const name=el=>{if(i>=140||!ok(el))return;el.style.viewTransitionName="lt"+(i++);out.push(el)};
+   const b=$("board");if(b&&ok(b)){b.style.viewTransitionName="lt-board";out.push(b)}
+   const picked=new Set();
+   document.querySelectorAll("button,[role=button],.orb,.pscore,.ptag,.thumb,a").forEach(el=>{if(![...picked].some(p=>p.contains(el))&&ok(el)){picked.add(el);name(el)}});
+   const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;const holders=new Set();
+   while(n=w.nextNode()){if(!/\S/.test(n.nodeValue))continue;const p=n.parentElement;if(!p||holders.has(p)||[...picked].some(q=>q.contains(p)))continue;holders.add(p)}
+   holders.forEach(name);
+   return out;
+ }
+ let ltWave=null;
+ function ltSweep(rtl){
+   if(!ltWave){
+     const map="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="100" height="10" preserveAspectRatio="none"><linearGradient id="g"><stop offset="0" stop-color="#808080"/><stop offset=".22" stop-color="#e09a80"/><stop offset=".5" stop-color="#2066a0"/><stop offset=".78" stop-color="#e09a80"/><stop offset="1" stop-color="#808080"/></linearGradient><rect width="100" height="10" fill="url(#g)"/></svg>');
+     const d=document.createElement("div");d.style.cssText="position:absolute;width:0;height:0;overflow:hidden";
+     d.innerHTML=`<svg width="0" height="0" aria-hidden="true"><filter id="ltWave" x="0" y="0" width="100%" height="100%" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feFlood flood-color="rgb(128,128,128)" result="g"/><feImage href="${map}" preserveAspectRatio="none" y="0" result="m"/><feComposite in="m" in2="g" operator="over" result="map"/><feDisplacementMap in="SourceGraphic" in2="map" scale="0" xChannelSelector="R" yChannelSelector="G"/></filter></svg>`;
+     document.body.appendChild(d);const f=d.querySelector("filter");ltWave={f,img:f.querySelector("feImage"),dm:f.querySelector("feDisplacementMap")};
+   }
+   const{f,img,dm}=ltWave,W=innerWidth,H=innerHeight,bw=Math.max(260,W*.55);
+   f.setAttribute("width",W);f.setAttribute("height",H);img.setAttribute("width",bw);img.setAttribute("height",H);
+   const from=rtl?W:-bw,to=rtl?-bw:W,dur=900,t0=performance.now();
+   const step=t=>{const p=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-p,2.2);
+     img.setAttribute("x",from+(to-from)*e);dm.setAttribute("scale",(46*Math.sin(Math.PI*p)).toFixed(1));
+     if(p<1)requestAnimationFrame(step);else dm.setAttribute("scale","0")};
+   requestAnimationFrame(step);
+ }
  function setLang(l){
    if(l===LANG)return;
    const run=()=>{LANG=l;try{localStorage.setItem("xo.lang",l)}catch(e){}
      const h=document.documentElement;h.lang=l;h.dir=l==="ar"?"rtl":"ltr";
      if(l==="ar")i18nWalk(document.body);else i18nRestore();
-     sync();dispatchEvent(new Event("resize"))};
+     /* the sliding highlights jump to their new side: the page transition already moves them */
+     const segs=[...document.querySelectorAll(".seg,#mthumb")];segs.forEach(x=>x.classList.add("no-anim"));
+     sync();dispatchEvent(new Event("resize"));void document.body.offsetWidth;
+     setTimeout(()=>segs.forEach(x=>x.classList.remove("no-anim")),1000)};
    if(still)return run();
-   if(document.startViewTransition)return document.startViewTransition(run);
-   const a=document.body.animate([{opacity:1},{opacity:0}],{duration:160,easing:"ease-in",fill:"forwards"});
-   a.onfinish=()=>{run();document.body.animate([{opacity:0},{opacity:1}],{duration:280,easing:"ease-out"});a.cancel()};
+   if(document.startViewTransition){
+     let named=ltNames();const h=document.documentElement;
+     const vt=document.startViewTransition(()=>{named.forEach(e=>e.style.viewTransitionName="");run();named=ltNames()});
+     vt.ready.then(()=>{h.classList.add("lt-run");ltSweep(l==="ar")}).catch(()=>{});
+     vt.finished.finally(()=>{h.classList.remove("lt-run");named.forEach(e=>e.style.viewTransitionName="")});
+     return;
+   }
+   const a=document.body.animate([{opacity:1,filter:"blur(0)"},{opacity:0,filter:"blur(6px)"}],{duration:200,easing:"ease-in",fill:"forwards"});
+   a.onfinish=()=>{run();document.body.animate([{opacity:0,filter:"blur(6px)"},{opacity:1,filter:"blur(0)"}],{duration:380,easing:"cubic-bezier(.22,1,.36,1)"});a.cancel()};
  }
  pill.addEventListener("click",()=>open?hide(false):show());
  opts.forEach(o=>o.addEventListener("click",()=>{const l=o.dataset.lang;opts.forEach(x=>x.setAttribute("aria-checked",String(x===o)));hide(true);setTimeout(()=>setLang(l),still?0:200)}));
