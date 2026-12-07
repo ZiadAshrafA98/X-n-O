@@ -4,7 +4,7 @@
    instead, and Same device and Computer play as usual. Everything else the
    game is made of is kept from install and served from here. Fonts are kept
    the first time they load. Online play still needs the internet. */
-const V="2026.12.07·2147",CACHE="xno-"+V,FONTS="xno-fonts";
+const V="2026.12.07·2153",CACHE="xno-"+V,FONTS="xno-fonts";
 const CORE=["./","site.webmanifest","mqtt.min.js","qr.js","jsqr.js","wave.js","favicon.svg","favicon-32.png","apple-touch-icon.png","icon-192.png","icon-512.png","icon-maskable-512.png"];
 
 self.addEventListener("install",e=>{
@@ -19,8 +19,10 @@ self.addEventListener("fetch",e=>{
   /* fonts: from the saved copy at once, refreshed in the background */
   if(u.hostname==="fonts.googleapis.com"||u.hostname==="fonts.gstatic.com"){
     e.respondWith(caches.open(FONTS).then(async c=>{
-      const hit=await c.match(r);
-      const net=fetch(r).then(res=>{if(res.ok||res.type==="opaque")c.put(r,res.clone());return res}).catch(()=>hit);
+      /* a copy saved from a plain <link> is sealed (opaque); the wave reads fonts with a script,
+         and a sealed copy would fail it and the wave would draw text in the phone's own font */
+      const got=await c.match(r),hit=got&&!(got.type==="opaque"&&r.mode==="cors")?got:undefined;
+      const net=fetch(r).then(res=>{if(res.ok||res.type==="opaque"&&!got)c.put(r,res.clone());return res}).catch(()=>hit);
       return hit||net;
     }));return;
   }
