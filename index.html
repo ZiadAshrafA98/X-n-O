@@ -2340,12 +2340,6 @@ html:not(.ad-on) .ad-strip{border-top-color:transparent;pointer-events:none}
 .lang{position:relative;display:inline-flex}
 /* the menu grows out of the pill and covers it; the pill steps aside so no edge of it shows at the corner */
 .lang-pill{transition:background-color .2s ease,color .2s ease,scale .16s var(--out),opacity .26s ease .2s}
-/* the globe turns, slowly: two meridians sweep across the face, one following the other */
-.lang-pill .globe .gm{transform-box:fill-box;transform-origin:center;animation:globeTurn 7s cubic-bezier(.45,0,.55,1) infinite}
-.lang-pill .globe .gm2{animation-delay:-3.5s}
-@keyframes globeTurn{0%{transform:scaleX(1);opacity:1}25%{transform:scaleX(.08);opacity:.55}50%{transform:scaleX(1);opacity:1}75%{transform:scaleX(1.9);opacity:0}100%{transform:scaleX(1);opacity:1}}
-.lang-pill:hover .globe .gm{animation-duration:2.4s}
-@media (prefers-reduced-motion:reduce){.lang-pill .globe .gm{animation:none}.lang-pill .globe .gm2{display:none}}
 .lang-pill[aria-expanded="true"]{opacity:0;transition:opacity .1s ease}
 .lang-menu{position:absolute;top:0;inset-inline-end:0;z-index:70;min-width:212px;padding:6px;display:flex;flex-direction:column;gap:2px;border-radius:22px;background:var(--slab);box-shadow:var(--float)}
 .lang-menu[hidden]{display:none}
@@ -2438,7 +2432,7 @@ html:not(.ad-on) .ad-strip{border-top-color:transparent;pointer-events:none}
     <div class="icons">
       <button class="ibtn" id="btnBoard" type="button" aria-label="Leaderboard" title="Leaderboard" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21V10h6v11M3 21v-7h6M15 21v-5h6v5M2 21h20"/><path d="m12 3 .9 1.9 2.1.3-1.5 1.5.4 2.1L12 7.8l-1.9 1 .4-2.1L9 5.2l2.1-.3Z"/></svg></button>
       <button class="ibtn" id="btnRules" type="button" aria-label="How to play" title="How to play" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4.1"/><path d="M12 17.6h.01"/></svg></button>
-      <div class="lang" id="lang"><button class="win-pill lang-pill" id="btnLang" type="button" aria-label="Language" aria-haspopup="menu" aria-expanded="false" aria-controls="langMenu"><svg class="globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><ellipse class="gm" cx="12" cy="12" rx="4.6" ry="9"/><ellipse class="gm gm2" cx="12" cy="12" rx="4.6" ry="9"/></svg><span class="wp-lbl" id="langLbl" data-noi18n>English</span></button><div class="lang-menu" id="langMenu" role="menu" aria-label="Language" hidden><button type="button" class="lang-opt" role="menuitemradio" data-lang="en" aria-checked="true" data-noi18n><span class="lo-txt"><b lang="en" dir="ltr">English</b></span><svg class="lo-tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button><button type="button" class="lang-opt" role="menuitemradio" data-lang="ar" aria-checked="false" data-noi18n><span class="lo-txt"><b lang="ar" dir="rtl">العربية</b><small lang="ar" dir="rtl">مصري</small></span><svg class="lo-tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button></div></div>
+      <div class="lang" id="lang"><button class="win-pill lang-pill" id="btnLang" type="button" aria-label="Language" aria-haspopup="menu" aria-expanded="false" aria-controls="langMenu"><svg class="globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><ellipse class="gm" cx="12" cy="12" rx="4.6" ry="9"/></svg><span class="wp-lbl" id="langLbl" data-noi18n>English</span></button><div class="lang-menu" id="langMenu" role="menu" aria-label="Language" hidden><button type="button" class="lang-opt" role="menuitemradio" data-lang="en" aria-checked="true" data-noi18n><span class="lo-txt"><b lang="en" dir="ltr">English</b></span><svg class="lo-tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button><button type="button" class="lang-opt" role="menuitemradio" data-lang="ar" aria-checked="false" data-noi18n><span class="lo-txt"><b lang="ar" dir="rtl">العربية</b><small lang="ar" dir="rtl">مصري</small></span><svg class="lo-tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button></div></div>
       <button class="ibtn" id="btnTheme" type="button" aria-label="Switch light or dark theme"><svg viewBox="0 0 24 24" aria-hidden="true"><mask id="tiMask"><rect x="-4" y="-4" width="32" height="32" fill="#fff"/><circle class="ti-cut" cx="17.5" cy="6.5" r="7" fill="#000"/></mask><circle class="ti-body" cx="12" cy="12" r="9" fill="currentColor" mask="url(#tiMask)"/><g class="ti-rays" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 1.5v2.2M12 20.3v2.2M1.5 12h2.2M20.3 12h2.2M4.6 4.6l1.5 1.5M17.9 17.9l1.5 1.5M4.6 19.4l1.5-1.5M17.9 6.1l1.5-1.5"/></g></svg></button>
     </div>
   </header>
@@ -2578,7 +2572,7 @@ html:not(.ad-on) .ad-strip{border-top-color:transparent;pointer-events:none}
   <div class="foot stag"><button class="btn" id="resetScore" type="button" style="width:100%">Reset score</button></div>
   <div class="upd-row stag" id="updRow" data-s="idle" aria-live="polite">
     <span class="upd-ic" aria-hidden="true"><svg class="i-sync" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.4L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.6 4.4L20 16"/><path d="M20 20.5V16h-4.5"/></svg><svg class="i-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><svg class="i-new" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10.5 5 5 5-5"/><path d="M5 20h14"/></svg></span>
-    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.12.07·2343</span></span>
+    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.12.07·2350</span></span>
     <button class="btn" id="updBtn" type="button">Check</button>
   </div>
   </div>
@@ -5380,7 +5374,7 @@ function startPing(){
   clearInterval(pingTimer);
   pingTimer=setInterval(()=>{
     if(!room)return;
-    publish({t:"ping",p:partner,b:"2026.12.07·2343",n:myName,av:myAv});
+    publish({t:"ping",p:partner,b:"2026.12.07·2350",n:myName,av:myAv});
     if(isHost){const now=Date.now(),n=aud.size;for(const [id,t] of aud)if(now-t>PEER_LOST)aud.delete(id);
       if(aud.size!==n){audIds=[...aud.keys()];render()}
       if(partner&&now-partnerSeen>PEER_LOST&&aud.size)fillSeat();else pushRoom()}
@@ -5443,7 +5437,7 @@ function onMessage(m){
   heard.set(m.from,Date.now());
   if(m.t==="away")awayIds.add(m.from);else awayIds.delete(m.from);
   if(m.t==="ping"&&typeof m.n==="string")learnWho(m.from,m.n,m.av);
-  if(m.t==="ping"&&typeof m.b==="string"&&m.b!=="2026.12.07·2343"&&!verWarned){verWarned=true;toast("Someone here is on another version of the game. Refresh to play together smoothly")}
+  if(m.t==="ping"&&typeof m.b==="string"&&m.b!=="2026.12.07·2350"&&!verWarned){verWarned=true;toast("Someone here is on another version of the game. Refresh to play together smoothly")}
   if(m.to&&m.to!==myId)return;
   if(m.t==="cheer"&&typeof m.p==="string")cheerFx(m.p,m.from);
   if(m.t==="handover"&&m.to===myId&&!isHost&&(m.e|0)>hostEpoch&&m.keep){takeOverKeep(m);return}
@@ -6734,7 +6728,7 @@ const BL_POS=(()=>{
 document.addEventListener("visibilitychange",()=>{
   if(!room)return;
   if(document.hidden){publish({t:"away"});return}
-  publish({t:"ping",p:partner,b:"2026.12.07·2343",n:myName,av:myAv});
+  publish({t:"ping",p:partner,b:"2026.12.07·2350",n:myName,av:myAv});
   if(isHost){pushRoom();pushState()}else if(role==="player"&&partner)publish({t:"name",n:myName,av:myAv});
   partnerSeen=Date.now();render();
 });
@@ -8543,7 +8537,7 @@ appSync();
    it can never bounce back to the old one, then loads it at a fresh address
    and says "Updated" once it is in. */
 (function staying(){
-  const BUILD="2026.12.07·2343";
+  const BUILD="2026.12.07·2350";
   const row=$("updRow"),bT=$("updT"),bS=$("updS"),btn=$("updBtn");
   /* 2026.11.27·1403 reads as 27 Nov · 14:03 */
   const pretty=v=>{const m=/^(\d{4})\.(\d\d)\.(\d\d)·(\d\d)(\d\d)$/.exec(v||"");if(!m)return v;
@@ -8912,7 +8906,7 @@ appSync();
    opts.forEach((o,i)=>o.animate([{opacity:0,transform:"translateY(-6px)",filter:"blur(2px)"},{opacity:1,transform:"none",filter:"none"}],{duration:320,delay:110+i*45,easing:"cubic-bezier(.22,1,.36,1)",fill:"backwards"}));
    setTimeout(()=>open&&opts[LANG==="ar"?1:0].focus({preventScroll:true}),160);
  }
- function hide(focus){
+ function hide(focus,picked){
    if(!open)return;open=false;pill.setAttribute("aria-expanded","false");if(focus)pill.focus({preventScroll:true});
    if(still){menu.hidden=true;return}
    anim&&anim.cancel();
@@ -8920,6 +8914,8 @@ appSync();
    const rows=opts.map((o,i)=>o.animate([{opacity:1,transform:"none",filter:"none"},{opacity:0,transform:"translateY(-4px)",filter:"blur(2px)"}],{duration:170,delay:(opts.length-1-i)*35,easing:"ease-in",fill:"forwards"}));
    anim=menu.animate([{clipPath:"inset(0 0 0 0 round 22px)",opacity:1,offset:0},{clipPath:"inset(0 0 0 0 round 22px)",opacity:1,offset:.18},{clipPath:clipFrom(),opacity:0,offset:1}],{duration:420,easing:"cubic-bezier(.32,.72,0,1)"});
    anim.onfinish=()=>{if(!open)menu.hidden=true;rows.forEach(x=>x.cancel())};
+   /* the pill takes the bubble back with a small springy bounce (skipped when a language was picked: the wave follows) */
+   if(!picked)pill.animate([{scale:".9"},{scale:"1.07",offset:.45},{scale:".98",offset:.75},{scale:"1"}],{duration:520,delay:230,easing:"ease-out",fill:"backwards"});
  }
  /* the language change uses the same wave as the end of a round, over the whole screen: a still copy
     of the page before, a still copy after, and the ring opens from the language button between them */
@@ -8986,7 +8982,7 @@ appSync();
    langBusy=true;langWave(run,from,l).finally(()=>{langBusy=false});
  }
  pill.addEventListener("click",()=>open?hide(false):show());
- opts.forEach(o=>o.addEventListener("click",()=>{const l=o.dataset.lang;opts.forEach(x=>x.setAttribute("aria-checked",String(x===o)));hide(true);setTimeout(()=>setLang(l),still?0:460)}));
+ opts.forEach(o=>o.addEventListener("click",()=>{const l=o.dataset.lang;opts.forEach(x=>x.setAttribute("aria-checked",String(x===o)));hide(true,true);setTimeout(()=>setLang(l),still?0:460)}));
  document.addEventListener("pointerdown",e=>{if(open&&e.isTrusted&&!wrap.contains(e.target))hide(false)});
  wrap.addEventListener("keydown",e=>{
    if(e.key==="Escape"&&open){e.stopPropagation();hide(true)}
