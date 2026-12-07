@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
+<script>try{var l=localStorage.getItem("xo.lang")||(/^ar\b/i.test(navigator.language||"")?"ar":"en");if(l==="ar"){document.documentElement.lang="ar";document.documentElement.dir="rtl"}}catch(e){}</script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3064698761107662" crossorigin="anonymous"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -43,7 +44,7 @@
 <script>try{const t=JSON.parse(localStorage.getItem("xo.theme"));if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Roboto+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Roboto+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#101011; --slab:#1c1c1e; --slab-2:#242427; --ink:#f5f5f5; --ink-2:#d8d8dc; --mute:#9b9ba1; --faint:#8a8a90;
@@ -2261,6 +2262,23 @@ html.ad-on{--ad-h:calc(var(--ad-box) + env(safe-area-inset-bottom))}
 html:not(.ad-on) .ad-strip{border-top-color:transparent;pointer-events:none}
 .ad-strip ins{display:inline-block}
 .dock,.app[data-mode="online"][data-net="live"] .chip,.app[data-mode="online"][data-net="lost"] .chip{margin-bottom:var(--ad-h)}
+
+/* language menu */
+.lang{position:relative;display:inline-flex}
+.lang-menu{position:absolute;top:0;inset-inline-end:0;z-index:70;min-width:212px;padding:6px;display:flex;flex-direction:column;gap:2px;border-radius:22px;background:var(--slab);box-shadow:var(--float)}
+.lang-menu[hidden]{display:none}
+.lang-opt{display:flex;align-items:center;gap:12px;min-height:50px;padding:0 14px;border:0;border-radius:16px;background:none;color:var(--ink);text-align:start;font:inherit;transition:background-color .2s}
+.lang-opt:hover,.lang-opt:focus-visible{background:var(--chip);outline:none}
+.lang-opt:active{scale:.98}
+.lo-txt{display:flex;flex-direction:column;align-items:flex-start;flex:1;line-height:1.25}
+.lo-txt b{font-weight:600;font-size:15px}
+.lo-txt small{font-size:12px;color:var(--faint)}
+.lo-tick{width:18px;height:18px;flex:none;opacity:0;scale:.5;transition:opacity .2s,scale .4s var(--spring)}
+.lang-opt[aria-checked="true"] .lo-tick{opacity:1;scale:1}
+:root[lang="ar"]{--sans:Inter,"IBM Plex Sans Arabic",-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.4s;animation-timing-function:cubic-bezier(.22,1,.36,1)}
+/* in Arabic the page reads right to left, but the board and room codes keep one order for everyone in a room */
+:root[dir="rtl"] :is(.board,.otp,.ccode,.rw-code,.code-row,.status .code){direction:ltr}
 </style>
 </head>
 <body>
@@ -2287,7 +2305,7 @@ html:not(.ad-on) .ad-strip{border-top-color:transparent;pointer-events:none}
     <div class="icons">
       <button class="ibtn" id="btnBoard" type="button" aria-label="Leaderboard" title="Leaderboard" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21V10h6v11M3 21v-7h6M15 21v-5h6v5M2 21h20"/><path d="m12 3 .9 1.9 2.1.3-1.5 1.5.4 2.1L12 7.8l-1.9 1 .4-2.1L9 5.2l2.1-.3Z"/></svg></button>
       <button class="ibtn" id="btnRules" type="button" aria-label="How to play" title="How to play" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4.1"/><path d="M12 17.6h.01"/></svg></button>
-      <button class="win-pill" id="btnInsight" type="button" aria-label="Can you win?" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h2.5a1.5 1.5 0 0 1 0 3H17M7 5H4.5a1.5 1.5 0 0 0 0 3H7"/></svg><span class="wp-lbl">Can you win?</span></button>
+      <div class="lang" id="lang"><button class="win-pill lang-pill" id="btnLang" type="button" aria-label="Language" aria-haspopup="menu" aria-expanded="false" aria-controls="langMenu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span class="wp-lbl" id="langLbl" data-noi18n>English</span></button><div class="lang-menu" id="langMenu" role="menu" aria-label="Language" hidden><button type="button" class="lang-opt" role="menuitemradio" data-lang="en" aria-checked="true" data-noi18n><span class="lo-txt"><b lang="en" dir="ltr">English</b></span><svg class="lo-tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button><button type="button" class="lang-opt" role="menuitemradio" data-lang="ar" aria-checked="false" data-noi18n><span class="lo-txt"><b lang="ar" dir="rtl">العربية</b><small lang="ar" dir="rtl">مصري</small></span><svg class="lo-tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button></div></div>
       <button class="ibtn" id="btnTheme" type="button" aria-label="Switch light or dark theme"><svg viewBox="0 0 24 24" aria-hidden="true"><mask id="tiMask"><rect x="-4" y="-4" width="32" height="32" fill="#fff"/><circle class="ti-cut" cx="17.5" cy="6.5" r="7" fill="#000"/></mask><circle class="ti-body" cx="12" cy="12" r="9" fill="currentColor" mask="url(#tiMask)"/><g class="ti-rays" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 1.5v2.2M12 20.3v2.2M1.5 12h2.2M20.3 12h2.2M4.6 4.6l1.5 1.5M17.9 17.9l1.5 1.5M4.6 19.4l1.5-1.5M17.9 6.1l1.5-1.5"/></g></svg></button>
     </div>
   </header>
@@ -2422,7 +2440,7 @@ html:not(.ad-on) .ad-strip{border-top-color:transparent;pointer-events:none}
   <div class="foot stag"><button class="btn" id="resetScore" type="button" style="width:100%">Reset score</button></div>
   <div class="upd-row stag" id="updRow" data-s="idle" aria-live="polite">
     <span class="upd-ic" aria-hidden="true"><svg class="i-sync" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.4L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.6 4.4L20 16"/><path d="M20 20.5V16h-4.5"/></svg><svg class="i-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><svg class="i-new" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10.5 5 5 5-5"/><path d="M5 20h14"/></svg></span>
-    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.12.04·1739</span></span>
+    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.12.07·2019</span></span>
     <button class="btn" id="updBtn" type="button">Check</button>
   </div>
 </section>
@@ -2530,7 +2548,7 @@ html:not(.ad-on) .ad-strip{border-top-color:transparent;pointer-events:none}
 <section class="dlg modal sharedlg" id="dlgShare" role="dialog" aria-modal="true" aria-labelledby="shTitle" tabindex="-1" hidden>
   <span class="grab" aria-hidden="true"></span>
   <div class="dlg-head"><h2 id="shTitle">Share your record</h2><button class="sq" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
-  <div class="sh-card" id="shCard"><div class="sh-tilt" id="shTilt"><canvas id="shareCanvas" width="1080" height="1350" role="img" aria-label="A picture of your record"></canvas><span class="sh-glare" aria-hidden="true"></span></div></div>
+  <div class="sh-card" id="shCard"><div class="sh-tilt" id="shTilt" data-noi18n><canvas id="shareCanvas" width="1080" height="1350" role="img" aria-label="A picture of your record"></canvas><span class="sh-glare" aria-hidden="true"></span></div></div>
   <div class="sh-themes" id="shThemes" role="group" aria-label="Card style"><button type="button" data-t="habitat" aria-label="Habitat" title="Habitat"></button><button type="button" data-t="makers" aria-label="The makers" title="The makers"></button><button type="button" data-t="news" aria-label="Front page" title="Front page"></button><button type="button" data-t="collect" aria-label="Collectible" title="Collectible"></button><button type="button" data-t="wanted" aria-label="Wanted" title="Wanted"></button><button type="button" data-t="fight" aria-label="Fight night" title="Fight night"></button><button type="button" data-t="editorial" aria-label="Editorial" title="Editorial"></button><button type="button" data-t="meltdown" aria-label="Meltdown" title="Meltdown"></button></div>
   <div class="sh-actions">
     <button class="sh-act main" id="shNative" type="button" hidden><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg></span>Share</button>
@@ -2605,6 +2623,235 @@ const PHONE_Q="(max-width:1079px) and (orientation:portrait),(max-width:1079px) 
 const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const app=$("app");
 
+/* Egyptian Arabic. Exact English text -> Arabic. X, O and "X n O" stay in Latin letters. */
+const AR={
+"Three marks each.":"تلات علامات لكل واحد.","Then move one.":"وبعدين حرّك واحدة.",
+"Same device":"نفس الجهاز","Computer":"الكمبيوتر","Online":"أونلاين",
+"Player X":"اللاعب X","Player O":"اللاعب O","You":"إنت","Play again":"العب تاني","See board":"شوف اللوحة","Share":"شارك",
+"You're X":"إنت X","You're O":"إنت O","You play":"إنت بتلعب بـ","Crosses":"إكس","Noughts":"أو","Who starts":"مين يبدأ",
+"Level":"المستوى","Easy":"سهل","Medium":"متوسط","Hard":"صعب","Your record ·":"سجلّك ·","Your record":"سجلّك",
+"streak":"ورا بعض","best":"أحسن رقم","wins":"مكسب",
+"New round":"جولة جديدة","Resign":"انسحب","Offer draw":"اعرض تعادل","Cheer X":"شجّع X","Cheer O":"شجّع O","Ask to play next":"اطلب تلعب الدور الجاي",
+"Settings":"الإعدادات","Leave":"اخرج","watching":"بيتفرجوا","Play a friend":"العب مع صاحبك","Opponent":"المنافس","Back":"رجوع",
+"Scan to join":"اعمل سكان عشان تدخل","Hold this up to your friend's camera":"قرّب ده من كاميرا صاحبك","Point a phone camera here to join":"وجّه كاميرا الموبايل هنا عشان تدخل",
+"Or type the code":"أو اكتب الكود","The screen stays on while the code is showing":"الشاشة هتفضل منوّرة طول ما الكود ظاهر",
+"Choose opponent":"اختار المنافس","Create room":"اعمل أوضة","Find a match":"دوّر على ماتش","Copy invite link":"انسخ لينك الدعوة",
+"Opens WhatsApp, Messages and the rest. The game starts when they tap it.":"هيفتحلك واتساب والرسائل وباقي التطبيقات. اللعبة هتبدأ أول ما صاحبك يدوس على اللينك.",
+"Other ways in":"طرق تانية للدخول","Read it out, they type it in":"قولّه الكود وهو يكتبه","Copy":"انسخ","Show the QR":"وريه الـQR",
+"For someone next to you":"لحد قاعد جنبك","Show":"وريه","Copy the link":"انسخ اللينك","Paste it anywhere":"الصقه في أي حتة",
+"Checking who’s around":"بنشوف مين موجود","Join with a code":"ادخل بكود","Scan":"سكان","Paste":"الصق","Joined":"دخلت","Join room":"ادخل الأوضة",
+"Install X n O":"نزّل X n O","Full screen, and plays offline":"شاشة كاملة، وبتشتغل من غير نت","Install":"نزّل",
+"After three marks":"بعد تلات علامات","Turns a mark can stay put":"عدد الأدوار اللي العلامة تفضل فيها مكانها","Random":"عشوائي","Any":"مفتوح",
+"Hints":"تلميحات","Mark order numbers":"أرقام ترتيب العلامات","Reaction sounds":"أصوات الريأكشنز","Who starts next round":"مين يبدأ الجولة الجاية",
+"Take turns":"بالدور","Same player":"نفس اللاعب","Reset score":"صفّر النتيجة","Up to date":"آخر نسخة","Check":"اتأكد",
+"How it works":"اللعبة بتمشي إزاي","Play the tutorial":"العب الشرح","Learn to play":"اتعلّم تلعب","Skip tutorial":"تخطى الشرح","Play now":"العب دلوقتي",
+"New here?":"جديد هنا؟","Learn to play in 30 seconds":"اتعلّم تلعب في 30 ثانية","Start":"ابدأ",
+"Add X n O to your home screen":"حط X n O على الشاشة الرئيسية","Got it":"تمام","Hide":"اخفي","Room":"الأوضة","Invite":"اعزم",
+"Copy code":"انسخ الكود","Copy link":"انسخ اللينك","On the board":"في الملعب","In the stands":"في المدرجات",
+"When your opponent loses, they go to the stands and the next in line plays you. You keep your seat as host.":"لما منافسك يخسر، بيروح المدرجات واللي عليه الدور يلعب معاك. وإنت فاضل في مكانك كهوست.",
+"Edit your profile":"عدّل بروفايلك","Room settings":"إعدادات الأوضة","Leave room":"اخرج من الأوضة","Your profile":"بروفايلك","Name":"الاسم","Avatar":"الصورة",
+"Leave this game?":"تخرج من الجيم ده؟","Stay":"خليك","Leave game":"اخرج من الجيم","Share your record":"شارك سجلّك","Copy picture":"انسخ الصورة","Save":"احفظ","Post":"انشر",
+"Leaderboard":"لوحة الأبطال","Longest winning streaks against the computer. Every game here is replayed to check it was really won.":"أطول سلسلة مكسب ورا بعض ضد الكمبيوتر. كل جيم هنا بيتعاد عشان نتأكد إنه اتكسب بجد.",
+"Your best is added on its own. Undo or hints don’t count.":"أحسن رقم ليك بيتضاف لوحده. الرجوع أو التلميحات مش بيتحسبوا.",
+"Made by":"عملوها","Built by two cousins.":"عملها اتنين ولاد عم.","The Computer":"الكمبيوتر","Interrogation":"تحقيق","live":"لايف",
+"Scan a room QR":"اعمل سكان لـQR الأوضة","Point your camera at your friend's QR code":"وجّه الكاميرا على الـQR اللي عند صاحبك",
+"About X n O and its makers":"عن X n O واللي عملوها","Game mode":"نوع اللعب","How to play":"إزاي تلعب","Switch light or dark theme":"غيّر بين الفاتح والغامق",
+"X score":"نتيجة X","O score":"نتيجة O","Board":"اللوحة","Your mark, who starts and level":"علامتك، مين يبدأ، والمستوى","Play the computer":"العب ضد الكمبيوتر",
+"Offer a draw":"اعرض تعادل","Undo":"رجوع خطوة","Send a reaction":"ابعت ريأكشن","Reactions":"ريأكشنز","Laugh":"ضحك","Angry":"متعصّب","Sad":"زعلان","Astonished":"مصدوم","Thumbs down":"وحش",
+"Cheer for a player":"شجّع لاعب","Game settings":"إعدادات اللعب","Room: people, invite and QR":"الأوضة: الناس، الدعوة، والـQR","0 people watching":"مفيش حد بيتفرج",
+"The stands: who is watching. Open the room":"المدرجات: مين بيتفرج. افتح الأوضة","Show QR code":"وريه الـQR","Copy room code":"انسخ كود الأوضة",
+"QR code with the invite link":"QR فيه لينك الدعوة","5 character room code":"كود الأوضة 5 حروف","Requests from your friend":"طلبات صاحبك","Close":"اقفل",
+"Practice board":"لوحة تدريب","Not now":"مش دلوقتي","A picture of your record":"صورة لسجلّك","Card style":"شكل الكارت",
+"Poke the computer":"زقّ الكمبيوتر","Ask it something":"اسأله سؤال","Advertisement":"إعلان","Language":"اللغة","Waiting…":"مستنيين…","Toss the coin":"اعمل القرعة","Flick or tap the coin. Whoever’s face lands up picks X or O and moves first.":"اقلب العملة أو دوس عليها. اللي وشّه يطلع فوق يختار X أو O ويبدأ.",
+"Pick your mark. You move first.":"اختار علامتك. إنت اللي هتبدأ.","The players toss a coin to see who picks X or O.":"اللاعبين بيعملوا قرعة عشان يعرفوا مين يختار X أو O.",
+"Time left to answer":"الوقت الباقي للرد","Time to move this one":"لازم تحرّك دي","Whoever’s face lands up picks X or O.":"اللي وشّه يطلع فوق يختار X أو O.","You won the toss":"كسبت القرعة",
+"Best play from both sides ends in a draw.":"لو الاتنين لعبوا صح، بتخلص تعادل.","No.":"لأ.","Yes.":"أيوه.",
+"give up and":"هتنسحب، و","gives up and":"هينسحب، و","takes the point.":"ياخد النقطة.","and":"و",
+"both agree to end this round level. The score stays as it is.":"متفقين ينهوا الجولة دي تعادل. النتيجة هتفضل زي ما هي.",
+"This closes the room for":"ده هيقفل الأوضة على",". The score you two built goes with it.":". والنتيجة اللي عملتوها هتروح معاها.",
+"We'll ask":"هنسأل","to restart. If they say yes, the board clears and nobody gets a point for this round. If they say no, you keep playing.":"لو يوافق تبدأوا من الأول. لو وافق، اللوحة هتتمسح ومحدش هياخد نقطة في الجولة دي. لو رفض، هتكمّلوا لعب.",
+"New best ·":"رقم جديد ·","Streak reset · best":"السلسلة اتصفّرت · أحسن رقم","Done":"تمام","Made by Ziad & Adham":"من عمل زياد وأدهم","© 2026 Ziad Ashraf & Adham Salah":"© 2026 زياد أشرف وأدهم صلاح",
+"Drag one of your marks to an empty square":"اسحب علامة من بتوعك لمربع فاضي","Habitat":"الطبيعة","The makers":"اللي عملوها","Front page":"الصفحة الأولى","Collectible":"كارت تجميع",
+"Wanted":"مطلوب","Fight night":"ليلة الخناقة","Editorial":"مقال","Meltdown":"انهيار","Opening values: edges force a win, center and corners draw":"قيمة أول حركة: الأطراف بتكسب، والنص والزوايا تعادل",
+/* avatars */
+"Frog":"ضفدع","Fox":"تعلب","Panda":"باندا","Owl":"بومة","Robot":"روبوت","Masked hero":"البطل المقنّع","Cat":"قطة","Lion":"أسد",
+/* records */
+"Undo was used":"استخدمت الرجوع","Not counted for your record:":"مش هتتحسب في سجلّك:","Undo or hints were used":"استخدمت الرجوع أو التلميحات",
+"You only get three marks, then you move one.":"معاك تلات علامات بس، وبعدين بتحرّك واحدة.","You only keep three marks, the oldest fades.":"بتفضل معاك تلات علامات بس، والأقدم بتختفي.",
+"Picture copied. Paste it into your post":"الصورة اتنسخت. الصقها في البوست","Picture copied. Paste it into a message":"الصورة اتنسخت. الصقها في رسالة",
+"Picture and message copied. Paste them into a chat":"الصورة والرسالة اتنسخوا. الصقهم في شات","Picture copied. Paste it in to add it":"الصورة اتنسخت. الصقها عشان تضيفها",
+"Picture copied":"الصورة اتنسخت","Copy failed":"النسخ ما نفعش","Picture saved":"الصورة اتحفظت","Message and link copied":"الرسالة واللينك اتنسخوا","Player":"لاعب",
+/* game */
+"Friend is asking":"صاحبك بيطلب","Waiting for friend":"مستنيين صاحبك","Draw · agreed":"تعادل · باتفاق","Draw · same position three times":"تعادل · نفس الوضع اتكرر 3 مرات",
+"The computer":"الكمبيوتر","You win":"إنت كسبت","You win!":"إنت كسبت!","Computer wins":"الكمبيوتر كسب","Host is offline":"الهوست مش متصل",
+"Watching · players getting ready":"بتتفرج · اللاعبين بيجهزوا","Watching · coin toss":"بتتفرج · القرعة","Match found":"لقينا ماتش","Looking for a player":"بندوّر على لاعب",
+"Create or join a room":"اعمل أوضة أو ادخل واحدة","Match found · connecting":"لقينا ماتش · بنوصّل","Removed from this room":"اتشلت من الأوضة دي","Room is full":"الأوضة مليانة",
+"Friend is offline":"صاحبك مش متصل","Room ready":"الأوضة جاهزة","Pick your mark":"اختار علامتك","Friend is picking":"صاحبك بيختار","Tossing the coin":"بنعمل القرعة",
+"Your turn":"دورك","Computer is thinking":"الكمبيوتر بيفكر","About the computer":"عن الكمبيوتر",
+"The computer says no. It likes where this is going":"الكمبيوتر رفض. عاجبه اللي جاي","The computer accepts":"الكمبيوتر وافق",
+"Call it a draw?":"نخليها تعادل؟","Keep playing":"كمّل لعب","Resign this round?":"تنسحب من الجولة دي؟","Start this round again?":"تبدأ الجولة دي من الأول؟",
+"Ask to restart":"اطلب تبدأ من الأول","Score reset":"النتيجة اتصفّرت","Move one":"حرّك واحدة","Pick a mark, move it":"اختار علامة وحرّكها",
+"Oldest fades":"الأقدم بتختفي","A fourth mark replaces it":"العلامة الرابعة بتاخد مكانها","drop it on an empty square":"سيبها في مربع فاضي",
+"Resign":"انسحب","Draw":"تعادل","Agreed":"باتفاق","Same position three times":"نفس الوضع اتكرر 3 مرات","You resigned":"إنت انسحبت",
+/* online */
+"Host":"الهوست","Guest":"الضيف","Friend":"صاحبك",
+"Online play could not load. Reload the page.":"اللعب أونلاين ما حمّلش. اعمل ريفرش للصفحة.","Cannot reach the game server. Still trying…":"مش قادرين نوصل للسيرفر. لسه بنحاول…",
+"You’re offline. Same device and Computer still work.":"إنت مش متصل بالنت. نفس الجهاز والكمبيوتر لسه شغالين.","Connection lost. Reconnecting…":"النت فصل. بنرجّع الاتصال…",
+"No answer yet. Check the code, and that your friend still has the game open.":"لسه مفيش رد. اتأكد من الكود، وإن صاحبك لسه فاتح اللعبة.",
+"Someone here is on another version of the game. Refresh to play together smoothly":"في حد هنا على نسخة تانية من اللعبة. اعمل ريفرش عشان تلعبوا من غير مشاكل",
+"Someone is watching":"في حد بيتفرج","You're watching":"إنت بتتفرج","The host said yes: you play next":"الهوست وافق: إنت اللي هتلعب بعده","The host said no":"الهوست رفض",
+"Request withdrawn":"الطلب اتلغى","Friend said yes":"صاحبك وافق","Friend declined":"صاحبك رفض","Codes have 5 characters":"الكود 5 حروف",
+"Friend joined":"صاحبك دخل","You're in":"إنت جوه","Friend left":"صاحبك خرج","Friend is back":"صاحبك رجع","Finding a match":"بندوّر على ماتش",
+"Your room is open":"أوضتك مفتوحة","Joining room":"بندخل الأوضة","Your room":"أوضتك","Searching":"بندوّر","Cancel":"إلغاء","Close room":"اقفل الأوضة",
+"Invite a friend":"اعزم صاحبك","Code copied":"الكود اتنسخ","Copied":"اتنسخ","Failed":"ما نفعش","Link copied":"اللينك اتنسخ","No code found":"مفيش كود",
+"No code to paste":"مفيش كود تلصقه","Paste with your keyboard":"الصق من الكيبورد","QR not available":"الـQR مش متاح",
+"This browser can't open the camera. Type the code instead.":"المتصفح ده مش بيفتح الكاميرا. اكتب الكود بدالها.",
+"Camera blocked. Allow it, or type the code instead.":"الكاميرا مقفولة. اسمح بيها، أو اكتب الكود.",
+"Still waiting":"لسه مستنيين","No answer":"مفيش رد","Declined":"اترفض","Request cancelled":"الطلب اتلغى",
+"They take the loser's seat after this round":"هياخد مكان اللي يخسر بعد الجولة دي","Rematch?":"ماتش تاني؟","Your friend wants another round":"صاحبك عايز جولة كمان",
+"New round?":"جولة جديدة؟","Your friend wants to restart":"صاحبك عايز يبدأ من الأول","Reset the score?":"نصفّر النتيجة؟","Back to 0 : 0":"ترجع 0 : 0",
+"Your friend offers a draw":"صاحبك بيعرض تعادل","Change the stay limit?":"نغيّر عدد الأدوار؟","To random each round":"عشوائي كل جولة","Change the rule?":"نغيّر القاعدة؟",
+"Waiting for your friend":"مستنيين صاحبك","You asked for a rematch":"طلبت ماتش تاني","You asked for a new round":"طلبت جولة جديدة","You asked to reset the score":"طلبت تصفّر النتيجة",
+"You offered a draw":"عرضت تعادل","You asked to change the stay limit":"طلبت تغيّر عدد الأدوار","You asked to change the rule":"طلبت تغيّر القاعدة","Waiting for friend…":"مستنيين صاحبك…",
+"Accept the rematch":"وافق على الماتش التاني","Someone watching":"حد بيتفرج","A player":"لاعب","Your friend":"صاحبك",
+"You won: you host the room now":"كسبت: إنت الهوست دلوقتي","The host left: you host the room now":"الهوست خرج: إنت الهوست دلوقتي","You host the room now":"إنت الهوست دلوقتي",
+"You're in the stands now":"إنت في المدرجات دلوقتي","You're playing now":"إنت بتلعب دلوقتي","The host removed you":"الهوست شالك","Share link":"شارك اللينك",
+"Playing":"بيلعب","Coin toss":"القرعة","Getting ready":"بيجهز","Tap a seat for options, or drag someone to another seat.":"دوس على كرسي عشان الاختيارات، أو اسحب حد لكرسي تاني.",
+"Share the link or QR. Anyone who joins after your opponent sits in the stands.":"شارك اللينك أو الـQR. أي حد يدخل بعد منافسك هيقعد في المدرجات.",
+"You · host":"إنت · الهوست","Open seat":"كرسي فاضي","Next up":"اللي عليه الدور","Empty":"فاضي","Move to the stands":"ودّيه المدرجات","Ends this game":"بينهي الجيم ده",
+"They keep watching":"هيفضل يتفرج","Make opponent":"خليه المنافس","Restarts with a new coin toss":"هتبدأ من الأول بقرعة جديدة","They take the open seat":"هياخد الكرسي الفاضي",
+"Make host":"خليه الهوست","You both keep playing":"إنتوا الاتنين هتكمّلوا لعب","Remove from room":"شيله من الأوضة","They can't rejoin":"مش هيقدر يرجع","Tap again to remove":"دوس تاني عشان تشيله",
+"No answer from the host":"الهوست ما ردّش","You play next":"إنت اللي هتلعب بعده","Asked the host · cancel":"طلبت من الهوست · إلغاء","You play next · leave the line":"إنت اللي هتلعب بعده · اخرج من الدور",
+"I'm looking":"أنا بدوّر","They slipped away. Still looking":"خرج. لسه بندوّر","Nobody else is online":"مفيش حد تاني أونلاين","Nobody searching yet":"مفيش حد بيدوّر لسه","Close the room?":"تقفل الأوضة؟",
+"1 person watching":"واحد بيتفرج","Looking for room":"بندوّر على الأوضة","They are picking X or O, then they move first.":"هو بيختار X أو O، وبعدين هو اللي يبدأ.",
+/* tutorial */
+"Place your marks":"حط علاماتك","You're X. Tap any empty square.":"إنت X. دوس على أي مربع فاضي.","Now move one":"دلوقتي حرّك واحدة",
+"Out of marks. Drag one of your X to an empty square.":"علاماتك خلصت. اسحب واحدة من الـX بتوعك لمربع فاضي.","This one has to go":"دي لازم تتحرك",
+"The glowing X stayed too long (5 turns in a game). Drag it first.":"الـX اللي منوّرة قعدت كتير (5 أدوار في الجيم). اسحبها الأول.","Line up three":"صفّ تلاتة",
+"Drag one X to finish a line, and win.":"اسحب X واحدة تكمّل بيها خط، وتكسب.","A fourth mark":"علامة رابعة","Tap an empty square. Your oldest X, number 1, fades.":"دوس على مربع فاضي. أقدم X عندك، رقم 1، هتختفي.",
+"Your new X pushes out number 1. Where does it win?":"الـX الجديدة هتطلّع رقم 1. تكسب فين؟","You've got it":"فهمتها","That's the whole game. Place, then move, and line up three.":"هي دي اللعبة كلها. حط، وبعدين حرّك، وصفّ تلاتة.",
+"That's Oldest fades. Plan which mark leaves next.":"دي قاعدة الأقدم بتختفي. خطّط مين اللي هتمشي بعدها.","A win!":"كسبت!","Three in a line wins. One more thing to see.":"تلاتة في خط يكسبوا. فاضل حاجة كمان.",
+"Not quite":"مش بالظبط","Look for the square that finishes a line, then drag an X there.":"دوّر على المربع اللي يكمّل خط، واسحب X عليه.",
+"Remember number 1 leaves. Which square wins with the other two?":"افتكر إن رقم 1 هتمشي. أنهي مربع يكسب مع الاتنين التانيين؟","New rule":"قاعدة جديدة",
+"See Oldest fades in 15 seconds":"شوف الأقدم بتختفي في 15 ثانية",
+/* rules / insight */
+"Three in a row wins":"تلاتة في صف يكسبوا","Three marks each, never more":"تلات علامات لكل واحد، مش أكتر","Then move one of yours to any empty cell":"وبعدين حرّك واحدة من بتوعك لأي مربع فاضي",
+"A fourth mark removes your oldest":"العلامة الرابعة بتشيل أقدم واحدة","Your oldest blinks before it goes":"أقدم علامة بتنوّر وتطفي قبل ما تمشي",
+/* makers + computer */
+"Ziad Ashraf":"زياد أشرف","Adham Salah":"أدهم صلاح","Product Designer":"مصمم منتجات","Software Engineer":"مهندس برمجيات",
+"Napping":"نايم","Plotting":"بيخطط","Relentless":"مش بيرحم","Classified file":"ملف سري",
+"What are you?":"إنت إيه؟","A very patient opponent. This game has millions of positions now. On Hard I look several moves ahead in every one.":"منافس صبور جدًا. اللعبة دي فيها ملايين الأوضاع. على صعب بشوف كذا حركة لقدام في كل واحد منهم.",
+"Can I beat you?":"أقدر أكسبك؟","On Hard you will have to see further ahead than I do. On Easy and Medium I make mistakes on purpose. I call it being nice.":"على صعب لازم تشوف لقدام أكتر مني. على سهل ومتوسط بغلط بمزاجي. بسميها ذوق.",
+"Why can't a mark stay forever?":"ليه العلامة ماتقعدش على طول؟","A mark may only sit still so many turns. Then it must move. I count. Always.":"العلامة تقعد مكانها عدد أدوار معين بس. وبعدين لازم تتحرك. أنا بعدّ. دايمًا.",
+"Why the pause before you move?":"ليه بتستنى قبل ما تلعب؟","I wait about half a second every time. I do not need to. I enjoy watching you wait.":"بستنى حوالي نص ثانية كل مرة. مش محتاج. بس بحب أتفرج عليك وإنت مستني.",
+"Do you set traps?":"بتعمل فخاخ؟","Some of mine are twenty moves deep. I will not tell you when one has started.":"في منهم عمقه عشرين حركة. ومش هقولك إمتى واحد فيهم بدأ.",
+"What's the best first move?":"إيه أحسن أول حركة؟","With best play from both sides, every game from an empty board is a draw. So: the one you will not regret.":"لو الاتنين لعبوا صح، أي جيم من لوحة فاضية بيخلص تعادل. يبقى: الحركة اللي مش هتندم عليها.",
+"Why are your eyes pink?":"ليه عينيك بينك؟","Red was already taken.":"الأحمر كان محجوز.","Do you ever get tired?":"بتتعب؟","Never tired. Never hungry. Never checking my phone.":"لا بتعب. ولا بجوع. ولا بمسك موبايلي.",
+"How do you move without hands?":"بتلعب إزاي من غير إيدين؟","Will alone.":"بالإرادة بس.","What if I use Undo?":"ولو استخدمت الرجوع؟","It works. I simply stop counting that round toward your record.":"هيشتغل. بس مش هحسب الجولة دي في سجلّك.",
+"Do you get bored of winning?":"بتزهق من المكسب؟","I checked. Twice. No.":"اتأكدت. مرتين. لأ.","Where do you go when I leave?":"بتروح فين لما أمشي؟","Nowhere. I wait.":"مش بروح في حتة. بستنى.",
+"Are you evil?":"إنت شرير؟","I prefer “undefeated”.":"أفضّل كلمة “محدش غلبني”.","Stop poking me.":"بطّل تزقّني.","I felt that. I didn’t, but still.":"حسّيت بيها. ما حسّيتش، بس برضه.",
+"Bold of you.":"جريء منك.","Again? Interesting strategy.":"تاني؟ خطة مثيرة.","I am adding this to your file.":"هضيف دي لملفك.","Poke me once more and I play Hard.":"زقّني كمان مرة وهلعب صعب.",
+"Start over":"من الأول","Start over.":"من الأول.","Fine. Ask me again. I will give the same answers.":"ماشي. اسألني تاني. هقولك نفس الإجابات.",
+"You again. I have been studying.":"إنت تاني. أنا كنت بذاكر.","Back for more? Brave.":"راجع تاني؟ شجاع.","So. You want to know about me.":"طيب. عايز تعرف عني.",
+"Ask me anything. I may even answer truthfully.":"اسألني أي حاجة. يمكن كمان أجاوب بصراحة.",
+/* install + updates */
+"X n O is on your home screen":"X n O على شاشتك الرئيسية","Add X n O to your Dock":"حط X n O في الـDock","Two taps in Safari":"دوستين في سفاري",
+"This app’s browser can’t install games":"متصفح التطبيق ده مش بينزّل ألعاب","One step in Safari":"خطوة واحدة في سفاري","Firefox on a computer can’t install games":"فايرفوكس على الكمبيوتر مش بينزّل ألعاب",
+"From your browser’s menu":"من قايمة المتصفح","You’re offline":"إنت مش متصل","You're offline":"إنت مش متصل","Updated":"اتحدّثت","Local build":"نسخة محلية","Update ready":"التحديث جاهز",
+"Ends this round":"بينهي الجولة دي","Update and restart":"حدّث وابدأ من جديد","You're on the latest":"إنت على آخر نسخة","Updates":"التحديثات","Restarting ends this round":"إعادة التشغيل هتنهي الجولة دي",
+"Restart to get it":"ابدأ من جديد عشان توصلك","New version ready":"نسخة جديدة جاهزة","Any second now":"ثواني","Restarting":"بنعيد التشغيل","Updating":"بنحدّث",
+"Almost there · still on its way":"قربنا · لسه جاية","Still on its way":"لسه جاية","Checking":"بنتأكد","Couldn't check":"ما عرفناش نتأكد","Try again in a moment":"جرّب تاني كمان شوية","Update on its way":"التحديث جاي",
+"Jan":"يناير","Feb":"فبراير","Mar":"مارس","Apr":"أبريل","May":"مايو","Jun":"يونيو","Jul":"يوليو","Aug":"أغسطس","Sep":"سبتمبر","Oct":"أكتوبر","Nov":"نوفمبر","Dec":"ديسمبر",
+};
+/* text that carries tags: the whole element is swapped, so word order can change */
+const AR_HTML={
+"Tap <b>Share</b> in the browser bar":"دوس على <b>مشاركة</b> في شريط المتصفح","Choose <b>Add to Home Screen</b>":"اختار <b>إضافة إلى الشاشة الرئيسية</b>",
+"Tap the <b>menu</b> at the top":"دوس على <b>القايمة</b> فوق","Then tap <b>Install</b> in Settings there":"وبعدين دوس <b>تثبيت</b> في الإعدادات هناك",
+"In the menu bar, choose <b>File</b>, then <b>Add to Dock</b>":"من شريط القوايم اختار <b>File</b>، وبعدين <b>Add to Dock</b>",
+"Open this page in <b>Chrome</b>, <b>Edge</b> or <b>Safari</b>":"افتح الصفحة دي في <b>Chrome</b> أو <b>Edge</b> أو <b>Safari</b>",
+"Open the browser <b>menu</b>":"افتح <b>قايمة</b> المتصفح","Choose <b>Install app</b> or <b>Add to Home screen</b>":"اختار <b>تثبيت التطبيق</b> أو <b>إضافة إلى الشاشة الرئيسية</b>",
+"Choose <b>Open in Safari</b>":"اختار <b>فتح في سفاري</b>","Choose <b>Open in Chrome</b>":"اختار <b>فتح في كروم</b>",
+};
+/* text with names or numbers inside */
+/* the made-up names (Bold Fox) read as Arabic for an Arabic reader: noun first, adjective agrees */
+const AR_ADJ={Swift:["سريع","سريعة"],Quiet:["هادي","هادية"],Lucky:["محظوظ","محظوظة"],Brave:["شجاع","شجاعة"],Sunny:["منوّر","منوّرة"],Clever:["شاطر","شاطرة"],Bold:["جريء","جريئة"],Calm:["رايق","رايقة"],Witty:["ظريف","ظريفة"],Mellow:["طيب","طيبة"],Zippy:["نشيط","نشيطة"],Cosmic:["فضائي","فضائية"]};
+const AR_ANI={Otter:["قضاعة",1],Fox:["تعلب",0],Panda:["باندا",1],Heron:["بلشون",0],Lynx:["وشق",0],Koala:["كوالا",1],Falcon:["صقر",0],Gecko:["برص",0],Moose:["أيل",0],Owl:["بومة",1],Tiger:["نمر",0],Whale:["حوت",0],Frog:["ضفدع",0],Robot:["روبوت",0],Cat:["قطة",1],Lion:["أسد",0],Hero:["بطل",0],"Masked hero":["بطل",0]};
+function arName(n){const m=/^(\w+) (\w+)$/.exec(n);if(m&&AR_ADJ[m[1]]&&AR_ANI[m[2]]){const a=AR_ANI[m[2]];return a[0]+" "+AR_ADJ[m[1]][a[1]]}return AR[n]||n}
+const AR_CELL={empty:"فاضي",", fades next":"، هتختفي الدور الجاي",", picked up":"، متشالة",", move here":"، حرّك هنا"};
+const AR_RX=[
+[/^(\w+ \w+)$/,m=>{const t=arName(m[1]);return t===m[1]?null:t}],[/^([XO]) to move$/,"دور $1"],[/^(\d+) watching ·$/,"$1 بيتفرجوا ·"],
+[/^Cell (\d+): (empty|X|O)(, fades next)?(, picked up)?(, move here)?$/,m=>"مربع "+m[1]+": "+(AR_CELL[m[2]]||m[2])+[m[3],m[4],m[5]].map(x=>x?AR_CELL[x]:"").join("")],
+[/^(.+) wins$/,m=>arName(m[1])+" كسب"],[/^(.+) resigned$/,m=>arName(m[1])+" انسحب"],[/^Watching · (.+)'s turn$/,m=>"بتتفرج · دور "+arName(m[1])],[/^(.+)'s turn$/,m=>"دور "+arName(m[1])],
+[/^this ([XO]) has stayed (\d+) turns · move it$/,"الـ$1 دي قعدت $2 أدوار · حرّكها"],[/^drag a mark · each stays up to (\d+)$/,"اسحب علامة · كل واحدة تقعد لحد $1 أدوار"],
+[/^A mark can stay (\d+) turns, then it must move$/,"العلامة تقعد $1 أدوار، وبعدين لازم تتحرك"],[/^This round, a mark can stay (\d+) turns$/,"الجولة دي، العلامة تقعد $1 أدوار"],
+[/^(\d+) turns$/,"$1 أدوار"],[/^(\d+) people watching$/,"$1 بيتفرجوا"],[/^(\d+) in the stands$/,"$1 في المدرجات"],[/^(\d+) watching$/,"$1 بيتفرجوا"],
+[/^Edit player (.+)$/,"عدّل اللاعب $1"],[/^Found (.+)$/,"لقينا $1"],[/^Ready in (.+)$/,"جاهز خلال $1"],[/^Version (.+)$/,"النسخة $1"],
+[/^Playing the (\w+) computer$/,m=>"بتلعب ضد الكمبيوتر "+(AR[m[1]]||m[1])],[/^Not counted for your record: (.+)$/,m=>"مش هتتحسب في سجلّك: "+(AR[m[1]]||m[1])],
+[/^This ([XO]) has stayed (\d+) turns, so it moves first$/,"الـ$1 دي قعدت $2 أدوار، فلازم تتحرك الأول"],
+[/^in a row on (\w+)$/,m=>"ورا بعض على "+(AR[m[1]]||m[1])],[/^on (\w+)$/,m=>"على "+(AR[m[1]]||m[1])],
+[/^and (1 person|\d+ people) watching\. The score you two built goes with it\.$/,m=>"و"+(m[1]==="1 person"?"واحد بيتفرج":m[1].split(" ")[0]+" بيتفرجوا")+". والنتيجة اللي عملتوها هتروح معاها."],
+[/^(1 person|\d+ people) watching will be sent out\.$/,m=>(m[1]==="1 person"?"اللي بيتفرج هيطلع":"الـ"+m[1].split(" ")[0]+" اللي بيتفرجوا هيطلعوا")+" برّه."],
+[/^(Agreed|Same position three times) · (.+?) (\d+) : (\d+) (.+)$/,m=>AR[m[1]]+" · "+arName(m[2])+" "+m[3]+" : "+m[4]+" "+arName(m[5])],
+[/^(Agreed|Same position three times) · (.+)$/,m=>AR[m[1]]+" · "+arName(m[2])],[/^(.+) asked for a rematch$/,m=>arName(m[1])+" طلب ماتش تاني"],[/^To (\d+) turns$/,"لـ$1 أدوار"],[/^To (.+)$/,m=>"لـ"+(AR[m[1]]||m[1])],[/^You're ([XO])$/,"إنت $1"],
+[/^Your turn(.*)$/,m=>"دورك"+m[1]],[/^Player ([XO])$/,"اللاعب $1"],
+];
+
+/* ---- language: English or Egyptian Arabic ----
+   The game is written in English. In Arabic every text node and label is swapped from the
+   dictionary as it appears, and swapped back on the way out, so no game code needs to know. */
+let LANG=document.documentElement.lang==="ar"?"ar":"en";
+const i18nDone=new WeakMap(),i18nAttr=new WeakMap(),i18nHtml=new WeakMap(),I18N_ATTRS=["aria-label","title","placeholder","alt"];
+function arOf(s){
+  const k=s.replace(/\s+/g," ").trim();if(!k||!/[A-Za-z]/.test(k))return null;
+  if(Object.prototype.hasOwnProperty.call(AR,k))return AR[k];
+  for(const[rx,to]of AR_RX){const m=k.match(rx);if(!m)continue;const t=typeof to==="function"?to(m):k.replace(rx,to);if(t!=null)return t}
+  return null;
+}
+function i18nSkip(el){return !el||el.closest("script,style,textarea,input,[data-noi18n]")}
+function i18nText(n){
+  const v=n.nodeValue,r=i18nDone.get(n);if(r&&v===r.ar)return;
+  if(LANG!=="ar"||i18nSkip(n.parentElement)){if(r)i18nDone.delete(n);return}
+  const t=arOf(v);if(t==null){if(r)i18nDone.delete(n);return}
+  const lead=v.match(/^\s*/)[0],tail=v.match(/\s*$/)[0],ar=lead+t+(v.trim()?tail:"");
+  i18nDone.set(n,{en:v,ar});n.nodeValue=ar;
+}
+function i18nAttrs(el){
+  if(LANG!=="ar"||el.closest("script,style,[data-noi18n]"))return;
+  let m=i18nAttr.get(el);
+  for(const a of I18N_ATTRS){const v=el.getAttribute(a);if(v==null)continue;if(m&&m[a]&&m[a].ar===v)continue;
+    const t=arOf(v);if(t==null)continue;if(!m){m={};i18nAttr.set(el,m)}m[a]={en:v,ar:t};el.setAttribute(a,t)}
+}
+function i18nRich(el){
+  if(LANG!=="ar"||!el.querySelector||!el.querySelector(":scope>b")||i18nSkip(el))return;
+  const h=el.innerHTML.trim(),r=i18nHtml.get(el);if(r&&h===r.ar)return;
+  const t=AR_HTML[h];if(t==null)return;i18nHtml.set(el,{en:el.innerHTML,ar:t});el.innerHTML=t;
+}
+function i18nWalk(root){
+  if(LANG!=="ar"||!root)return;
+  if(root.nodeType===3)return i18nText(root);
+  if(root.nodeType!==1)return;
+  const els=[root,...root.querySelectorAll("*")];
+  els.forEach(e=>{if(e.children.length&&e.querySelector(":scope>b"))i18nRich(e);i18nAttrs(e)});
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;const list=[];while(n=w.nextNode())list.push(n);list.forEach(i18nText);
+}
+function i18nRestore(){
+  const all=[document.body,...document.body.querySelectorAll("*")];
+  all.forEach(e=>{
+    const h=i18nHtml.get(e);if(h){if(e.innerHTML===h.ar)e.innerHTML=h.en;i18nHtml.delete(e)}
+    const m=i18nAttr.get(e);if(m){for(const a in m)if(e.getAttribute(a)===m[a].ar)e.setAttribute(a,m[a].en);i18nAttr.delete(e)}
+  });
+  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
+  while(n=w.nextNode()){const r=i18nDone.get(n);if(r){if(n.nodeValue===r.ar)n.nodeValue=r.en;i18nDone.delete(n)}}
+}
+new MutationObserver(list=>{
+  if(LANG!=="ar")return;
+  for(const m of list){
+    if(m.type==="characterData")i18nText(m.target);
+    else if(m.type==="attributes")i18nAttrs(m.target);
+    else{if(m.target.nodeType===1&&m.target.querySelector(":scope>b"))i18nRich(m.target);m.addedNodes.forEach(i18nWalk)}
+  }
+}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:I18N_ATTRS});
+i18nWalk(document.body);
 /* ---------- Solver ---------- */
 /* Rules. "M" (the game): each player puts down three marks, then every turn
    picks one of their own marks up and moves it to any empty cell.
@@ -4965,7 +5212,7 @@ function startPing(){
   clearInterval(pingTimer);
   pingTimer=setInterval(()=>{
     if(!room)return;
-    publish({t:"ping",p:partner,b:"2026.12.04·1739",n:myName,av:myAv});
+    publish({t:"ping",p:partner,b:"2026.12.07·2019",n:myName,av:myAv});
     if(isHost){const now=Date.now(),n=aud.size;for(const [id,t] of aud)if(now-t>PEER_LOST)aud.delete(id);
       if(aud.size!==n){audIds=[...aud.keys()];render()}
       if(partner&&now-partnerSeen>PEER_LOST&&aud.size)fillSeat();else pushRoom()}
@@ -5028,7 +5275,7 @@ function onMessage(m){
   heard.set(m.from,Date.now());
   if(m.t==="away")awayIds.add(m.from);else awayIds.delete(m.from);
   if(m.t==="ping"&&typeof m.n==="string")learnWho(m.from,m.n,m.av);
-  if(m.t==="ping"&&typeof m.b==="string"&&m.b!=="2026.12.04·1739"&&!verWarned){verWarned=true;toast("Someone here is on another version of the game. Refresh to play together smoothly")}
+  if(m.t==="ping"&&typeof m.b==="string"&&m.b!=="2026.12.07·2019"&&!verWarned){verWarned=true;toast("Someone here is on another version of the game. Refresh to play together smoothly")}
   if(m.to&&m.to!==myId)return;
   if(m.t==="cheer"&&typeof m.p==="string")cheerFx(m.p,m.from);
   if(m.t==="handover"&&m.to===myId&&!isHost&&(m.e|0)>hostEpoch&&m.keep){takeOverKeep(m);return}
@@ -6319,7 +6566,7 @@ const BL_POS=(()=>{
 document.addEventListener("visibilitychange",()=>{
   if(!room)return;
   if(document.hidden){publish({t:"away"});return}
-  publish({t:"ping",p:partner,b:"2026.12.04·1739",n:myName,av:myAv});
+  publish({t:"ping",p:partner,b:"2026.12.07·2019",n:myName,av:myAv});
   if(isHost){pushRoom();pushState()}else if(role==="player"&&partner)publish({t:"name",n:myName,av:myAv});
   partnerSeen=Date.now();render();
 });
@@ -7398,7 +7645,6 @@ function closeDialog(instant){
 }
 $("btnSettings").addEventListener("click",e=>openDialog("dlgSettings",e.currentTarget));
 $("btnRules").addEventListener("click",e=>openDialog("dlgRules",e.currentTarget));
-$("btnInsight").addEventListener("click",e=>openDialog("dlgInsight",e.currentTarget));
 scrim.addEventListener("click",()=>closeDialog());
 /* on a phone every sheet ends with one clear way out, instead of a corner X */
 document.querySelectorAll(".dlg:not([data-nofoot])").forEach(d=>{const f=document.createElement("div");f.className="sheet-foot";
@@ -8127,7 +8373,7 @@ appSync();
    it can never bounce back to the old one, then loads it at a fresh address
    and says "Updated" once it is in. */
 (function staying(){
-  const BUILD="2026.12.04·1739";
+  const BUILD="2026.12.07·2019";
   const row=$("updRow"),bT=$("updT"),bS=$("updS"),btn=$("updBtn");
   /* 2026.11.27·1403 reads as 27 Nov · 14:03 */
   const pretty=v=>{const m=/^(\d{4})\.(\d\d)\.(\d\d)·(\d\d)(\d\d)$/.exec(v||"");if(!m)return v;
@@ -8482,6 +8728,46 @@ appSync();
    new MutationObserver(()=>{document.documentElement.classList.toggle("ad-on",ins.getAttribute("data-ad-status")==="filled")}).observe(ins,{attributes:true,attributeFilter:["data-ad-status"]});
    try{(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch(e){}
  }}
+/* language menu: the pill grows into a small bubble below it, the rows rise in after */
+{const wrap=$("lang"),pill=$("btnLang"),menu=$("langMenu"),opts=[...menu.querySelectorAll(".lang-opt")];
+ let anim=null,open=false;
+ const sync=()=>{$("langLbl").textContent=LANG==="ar"?"العربية":"English";
+   opts.forEach(o=>o.setAttribute("aria-checked",String(o.dataset.lang===LANG)))};
+ const clipFrom=()=>{const p=pill.getBoundingClientRect(),m=menu.getBoundingClientRect();
+   return`inset(${p.top-m.top}px ${m.right-p.right}px ${m.bottom-p.bottom}px ${p.left-m.left}px round 22px)`};
+ function show(){
+   if(open)return;open=true;menu.hidden=false;pill.setAttribute("aria-expanded","true");anim&&anim.cancel();
+   if(still){opts[LANG==="ar"?1:0].focus({preventScroll:true});return}
+   anim=menu.animate([{clipPath:clipFrom(),opacity:.6},{clipPath:"inset(0 0 0 0 round 22px)",opacity:1}],{duration:400,easing:"cubic-bezier(.22,1,.36,1)"});
+   opts.forEach((o,i)=>o.animate([{opacity:0,transform:"translateY(-6px)",filter:"blur(2px)"},{opacity:1,transform:"none",filter:"none"}],{duration:320,delay:110+i*45,easing:"cubic-bezier(.22,1,.36,1)",fill:"backwards"}));
+   setTimeout(()=>open&&opts[LANG==="ar"?1:0].focus({preventScroll:true}),160);
+ }
+ function hide(focus){
+   if(!open)return;open=false;pill.setAttribute("aria-expanded","false");if(focus)pill.focus({preventScroll:true});
+   if(still){menu.hidden=true;return}
+   anim&&anim.cancel();
+   anim=menu.animate([{clipPath:"inset(0 0 0 0 round 22px)",opacity:1},{clipPath:clipFrom(),opacity:0}],{duration:240,easing:"cubic-bezier(.4,0,.2,1)"});
+   anim.onfinish=()=>{if(!open)menu.hidden=true};
+ }
+ function setLang(l){
+   if(l===LANG)return;
+   const run=()=>{LANG=l;try{localStorage.setItem("xo.lang",l)}catch(e){}
+     const h=document.documentElement;h.lang=l;h.dir=l==="ar"?"rtl":"ltr";
+     if(l==="ar")i18nWalk(document.body);else i18nRestore();
+     sync();dispatchEvent(new Event("resize"))};
+   if(still)return run();
+   if(document.startViewTransition)return document.startViewTransition(run);
+   const a=document.body.animate([{opacity:1},{opacity:0}],{duration:160,easing:"ease-in",fill:"forwards"});
+   a.onfinish=()=>{run();document.body.animate([{opacity:0},{opacity:1}],{duration:280,easing:"ease-out"});a.cancel()};
+ }
+ pill.addEventListener("click",()=>open?hide(false):show());
+ opts.forEach(o=>o.addEventListener("click",()=>{const l=o.dataset.lang;opts.forEach(x=>x.setAttribute("aria-checked",String(x===o)));hide(true);setTimeout(()=>setLang(l),still?0:200)}));
+ document.addEventListener("pointerdown",e=>{if(open&&e.isTrusted&&!wrap.contains(e.target))hide(false)});
+ wrap.addEventListener("keydown",e=>{
+   if(e.key==="Escape"&&open){e.stopPropagation();hide(true)}
+   if(open&&(e.key==="ArrowDown"||e.key==="ArrowUp")){e.preventDefault();const i=opts.indexOf(document.activeElement);opts[(i+(e.key==="ArrowDown"?1:opts.length-1))%opts.length].focus()}});
+ sync();
+}
 })();
 </script>
 </body>
