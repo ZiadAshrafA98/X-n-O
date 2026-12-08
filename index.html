@@ -2574,7 +2574,7 @@ html:not(.ad-on) .ad-strip{border-top-color:transparent;pointer-events:none}
   <div class="foot stag"><button class="btn" id="resetScore" type="button" style="width:100%">Reset score</button></div>
   <div class="upd-row stag" id="updRow" data-s="idle" aria-live="polite">
     <span class="upd-ic" aria-hidden="true"><svg class="i-sync" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.4L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.6 4.4L20 16"/><path d="M20 20.5V16h-4.5"/></svg><svg class="i-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><svg class="i-new" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10.5 5 5 5-5"/><path d="M5 20h14"/></svg></span>
-    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.12.08·1413</span></span>
+    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.12.08·1427</span></span>
     <button class="btn" id="updBtn" type="button">Check</button>
   </div>
   </div>
@@ -5376,7 +5376,7 @@ function startPing(){
   clearInterval(pingTimer);
   pingTimer=setInterval(()=>{
     if(!room)return;
-    publish({t:"ping",p:partner,b:"2026.12.08·1413",n:myName,av:myAv});
+    publish({t:"ping",p:partner,b:"2026.12.08·1427",n:myName,av:myAv});
     if(isHost){const now=Date.now(),n=aud.size;for(const [id,t] of aud)if(now-t>PEER_LOST)aud.delete(id);
       if(aud.size!==n){audIds=[...aud.keys()];render()}
       if(partner&&now-partnerSeen>PEER_LOST&&aud.size)fillSeat();else pushRoom()}
@@ -5439,7 +5439,7 @@ function onMessage(m){
   heard.set(m.from,Date.now());
   if(m.t==="away")awayIds.add(m.from);else awayIds.delete(m.from);
   if(m.t==="ping"&&typeof m.n==="string")learnWho(m.from,m.n,m.av);
-  if(m.t==="ping"&&typeof m.b==="string"&&m.b!=="2026.12.08·1413"&&!verWarned){verWarned=true;toast("Someone here is on another version of the game. Refresh to play together smoothly")}
+  if(m.t==="ping"&&typeof m.b==="string"&&m.b!=="2026.12.08·1427"&&!verWarned){verWarned=true;toast("Someone here is on another version of the game. Refresh to play together smoothly")}
   if(m.to&&m.to!==myId)return;
   if(m.t==="cheer"&&typeof m.p==="string")cheerFx(m.p,m.from);
   if(m.t==="handover"&&m.to===myId&&!isHost&&(m.e|0)>hostEpoch&&m.keep){takeOverKeep(m);return}
@@ -6730,7 +6730,7 @@ const BL_POS=(()=>{
 document.addEventListener("visibilitychange",()=>{
   if(!room)return;
   if(document.hidden){publish({t:"away"});return}
-  publish({t:"ping",p:partner,b:"2026.12.08·1413",n:myName,av:myAv});
+  publish({t:"ping",p:partner,b:"2026.12.08·1427",n:myName,av:myAv});
   if(isHost){pushRoom();pushState()}else if(role==="player"&&partner)publish({t:"name",n:myName,av:myAv});
   partnerSeen=Date.now();render();
 });
@@ -8539,7 +8539,7 @@ appSync();
    it can never bounce back to the old one, then loads it at a fresh address
    and says "Updated" once it is in. */
 (function staying(){
-  const BUILD="2026.12.08·1413";
+  const BUILD="2026.12.08·1427";
   const row=$("updRow"),bT=$("updT"),bS=$("updS"),btn=$("updBtn");
   /* 2026.11.27·1403 reads as 27 Nov · 14:03 */
   const pretty=v=>{const m=/^(\d{4})\.(\d\d)\.(\d\d)·(\d\d)(\d\d)$/.exec(v||"");if(!m)return v;
@@ -8938,6 +8938,8 @@ appSync();
      if(pending){const l=pending;pending=null;setLang(l)}return}
    draw();raf=moving?requestAnimationFrame(tick):0};
  const run=()=>{if(!raf){last=performance.now();raf=requestAnimationFrame(tick)}};
+ const closeNow=()=>{cancelAnimationFrame(raf);raf=0;open=false;pill.setAttribute("aria-expanded","false");
+   Object.values(S).forEach(x=>{x.x=x.v=0});menu.hidden=true;bg.style.cssText="";list.style.cssText="";pill.style.translate="";pill.style.opacity=""};
  function show(){
    if(open)return;open=true;menu.hidden=false;pill.setAttribute("aria-expanded","true");
    if(still){opts[LANG==="ar"?1:0].focus({preventScroll:true});return}
@@ -8962,7 +8964,7 @@ appSync();
  setTimeout(()=>(window.requestIdleCallback||setTimeout)(()=>{fontsFor("ar");fontsFor("en")}),2500);
  let langBusy=false;
  /* only what is on screen is copied: hidden parts would only slow the picture down */
- function snapLayer(dir,lng){
+ function snapLayer(dir,lng,keepMenu){
    const c=app.cloneNode(true),src=[...app.querySelectorAll("*")],dst=[...c.querySelectorAll("*")],cut=[];
    src.forEach((e,i)=>{if((!e.getClientRects().length&&getComputedStyle(e).display!=="contents")||/^(CANVAS|VIDEO|IFRAME|SCRIPT)$/.test(e.tagName)){cut.push(dst[i]);return}
      /* the copy has no motion, so anything mid-animation keeps the look it has right now */
@@ -8974,7 +8976,8 @@ appSync();
      const n=document.createElementNS(NS,"path");n.setAttribute("fill","currentColor");
      n.setAttribute("d",light?"M17.04 12A5.04 5.04 0 1 1 6.96 12A5.04 5.04 0 1 1 17.04 12Z":"M20.98 12.57A9 9 0 1 1 11.43 3.02A7 7 0 0 0 20.98 12.57Z");
      x.replaceWith(n);n.closest("svg")?.querySelector("mask")?.remove()});
-   c.querySelectorAll(".lang-pill").forEach(x=>{x.style.opacity="1";x.style.translate="none";x.style.scale="none";x.setAttribute("aria-expanded","false")});c.querySelectorAll(".lang-menu").forEach(x=>x.remove());
+   /* the menu stays in the picture when the wave starts from it; otherwise the pill is shown at rest */
+   if(!keepMenu){c.querySelectorAll(".lang-pill").forEach(x=>{x.style.opacity="1";x.style.translate="none";x.style.scale="none";x.setAttribute("aria-expanded","false")});c.querySelectorAll(".lang-menu").forEach(x=>x.remove())}
    c.removeAttribute("id");c.classList.add("lw-layer");c.setAttribute("dir",dir);c.setAttribute("lang",lng);c.inert=true;return c}
  const mkStage=()=>{const s=document.createElement("div");s.className="lw-stage";s.setAttribute("aria-hidden","true");s.setAttribute("data-noi18n","");return s};
  /* while the menu is open, the page as it is now is copied and handed to the wave out of sight, when the
@@ -8985,15 +8988,17 @@ appSync();
    if(still||langBusy||pre||!open)return;
    Promise.resolve(waveMod||import("./wave.js").catch(()=>null)).then(m=>{
      if(!m||!open||pre||langBusy)return;
-     const stage=mkStage(),A=snapLayer(LANG==="ar"?"rtl":"ltr",LANG);stage.style.opacity="0";stage.appendChild(A);document.body.appendChild(stage);
+     const stage=mkStage(),A=snapLayer(LANG==="ar"?"rtl":"ltr",LANG,true);stage.style.opacity="0";stage.appendChild(A);document.body.appendChild(stage);
      let w=null;try{w=new m.WaveController(stage,A);w.update({type:"center",palette:"colorful",revealed:false,prewarm:true})}catch(e){w=null}
      pre={stage,A,w,from:LANG}})},{timeout:500}),380)};
  async function langWave(run,from,to){
    const m=waveMod||await import("./wave.js").catch(()=>null);
    /* the before picture is usually ready: it was taken while the menu was open (prepWave) */
    const ready=pre&&pre.from===from?pre:null;if(ready)pre=null;else dropPre();
-   const stage=ready?ready.stage:mkStage(),A=ready?ready.A:snapLayer(from==="ar"?"rtl":"ltr",from);
+   const stage=ready?ready.stage:mkStage(),A=ready?ready.A:snapLayer(from==="ar"?"rtl":"ltr",from,open);
    if(ready)stage.style.opacity="";else{stage.appendChild(A);document.body.appendChild(stage)}
+   /* the open menu is in the before picture, so the real one can go at once, out of sight */
+   if(open)closeNow();
    /* the end-of-round wave keeps its own pictures fresh; hold it until this wave is done */
    const bw=wave;if(bw){clearTimeout(bw.refreshTimer);bw.scheduleRefresh=()=>{}}
    const free=()=>{if(bw){delete bw.scheduleRefresh;setTimeout(()=>{try{bw.scheduleRefresh(true)}catch(e){}},600)}};
@@ -9011,14 +9016,14 @@ appSync();
    const src=A.querySelector(".lang-pill")||undefined;
    let done=false;const fin=()=>{if(done)return;done=true;removeEventListener("pointerdown",early,true);removeEventListener("keydown",early,true);try{w.destroy()}catch(e){}stage.remove();free()};
    /* the wave plays to its end, then the copies fade into the real page; a tap hands over sooner */
-   const out=ms=>{if(done||stage.dataset.out)return;stage.dataset.out=1;stage.animate([{opacity:1},{opacity:0}],{duration:ms,easing:"ease-out",fill:"forwards"}).onfinish=fin};
+   const out=(ms,ease)=>{if(done||stage.dataset.out)return;stage.dataset.out=1;stage.animate([{opacity:1},{opacity:0}],{duration:ms,easing:ease||"ease-out",fill:"forwards"}).onfinish=fin};
    const early=()=>out(280);addEventListener("pointerdown",early,true);addEventListener("keydown",early,true);
    stage.dataset.go="1";
    w.update({type:"center",palette:"colorful",revealed:true,source:src,onFinish:()=>out(450)});
-   /* the wave's own picture switches off in one frame when it ends, taking any glow still on the edges with
-      it; so from half way the whole stage fades out slowly and is gone just before that frame */
+   /* the ring's glow would slide off the screen edges and be gone; instead, as the ring reaches the edges
+      the whole stage fades out slowly (a second), so the glow fades where it is */
    const watch=t=>{if(done||stage.dataset.out)return;const r=w.run;
-     if(r&&r.t0>=0&&r.dur>0){const a=(t-r.t0)/r.dur;if(a>=.5){out(Math.max(350,(1-a)*r.dur*.9));return}}
+     if(r&&r.t0>=0&&r.dur>0){const a=(t-r.t0)/r.dur;const c=w.clearAt||.37;if(w.p>=c*.73){out(1000,"cubic-bezier(.4,0,.6,1)");return}}
      requestAnimationFrame(watch)};requestAnimationFrame(watch);
    /* both copies are still, so the wave must not take new pictures of them mid-play */
    try{w.scheduleRefresh=()=>{};clearTimeout(w.refreshTimer);w.observer?.disconnect();w.resizer?.disconnect()}catch(e){}
@@ -9037,7 +9042,9 @@ appSync();
    langBusy=true;langWave(run,from,l).finally(()=>{langBusy=false});
  }
  pill.addEventListener("click",()=>open?hide(false):show());
- opts.forEach(o=>o.addEventListener("click",ev=>{const l=o.dataset.lang;opts.forEach(x=>x.setAttribute("aria-checked",String(x===o)));if(langBusy||l===LANG){sync();hide(true);return}const kb=ev.detail===0;if(still){hide(kb,true);setLang(l);return}pending=l;hide(kb,true)}));
+ opts.forEach(o=>o.addEventListener("click",ev=>{const l=o.dataset.lang;opts.forEach(x=>x.setAttribute("aria-checked",String(x===o)));if(langBusy||l===LANG){sync();hide(true);return}const kb=ev.detail===0;if(still){hide(kb,true);setLang(l);return}
+   /* no folding back first: the wave starts from the menu as it is */
+   setLang(l)}));
  document.addEventListener("pointerdown",e=>{if(open&&e.isTrusted&&!wrap.contains(e.target))hide(false)});
  wrap.addEventListener("keydown",e=>{
    if(e.key==="Escape"&&open){e.stopPropagation();hide(true)}
