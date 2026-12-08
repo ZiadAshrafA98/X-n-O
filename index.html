@@ -2407,6 +2407,7 @@ html:not(.ad-on) .ad-strip{border-top-color:transparent;pointer-events:none}
 @media (orientation:landscape) and (max-height:370px){#dlgSettings .group{padding:4px 8px 5px;gap:5px}#dlgSettings>.dlg-head{padding-bottom:0}}
 .lw-layer .status .txt{text-overflow:clip;overflow:visible}
 .lang-menu{background:none;box-shadow:none}.lang-menu>.lm-bg{position:absolute;inset:0;z-index:-1;border-radius:22px;background:var(--slab);box-shadow:var(--float);pointer-events:none}.lang-menu>.lm-list{display:flex;flex-direction:column;gap:2px}
+.lang-pill:active{scale:.985}
 </style>
 </head>
 <body>
@@ -2573,7 +2574,7 @@ html:not(.ad-on) .ad-strip{border-top-color:transparent;pointer-events:none}
   <div class="foot stag"><button class="btn" id="resetScore" type="button" style="width:100%">Reset score</button></div>
   <div class="upd-row stag" id="updRow" data-s="idle" aria-live="polite">
     <span class="upd-ic" aria-hidden="true"><svg class="i-sync" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.4L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.6 4.4L20 16"/><path d="M20 20.5V16h-4.5"/></svg><svg class="i-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><svg class="i-new" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10.5 5 5 5-5"/><path d="M5 20h14"/></svg></span>
-    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.12.08·1403</span></span>
+    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.12.08·1413</span></span>
     <button class="btn" id="updBtn" type="button">Check</button>
   </div>
   </div>
@@ -5375,7 +5376,7 @@ function startPing(){
   clearInterval(pingTimer);
   pingTimer=setInterval(()=>{
     if(!room)return;
-    publish({t:"ping",p:partner,b:"2026.12.08·1403",n:myName,av:myAv});
+    publish({t:"ping",p:partner,b:"2026.12.08·1413",n:myName,av:myAv});
     if(isHost){const now=Date.now(),n=aud.size;for(const [id,t] of aud)if(now-t>PEER_LOST)aud.delete(id);
       if(aud.size!==n){audIds=[...aud.keys()];render()}
       if(partner&&now-partnerSeen>PEER_LOST&&aud.size)fillSeat();else pushRoom()}
@@ -5438,7 +5439,7 @@ function onMessage(m){
   heard.set(m.from,Date.now());
   if(m.t==="away")awayIds.add(m.from);else awayIds.delete(m.from);
   if(m.t==="ping"&&typeof m.n==="string")learnWho(m.from,m.n,m.av);
-  if(m.t==="ping"&&typeof m.b==="string"&&m.b!=="2026.12.08·1403"&&!verWarned){verWarned=true;toast("Someone here is on another version of the game. Refresh to play together smoothly")}
+  if(m.t==="ping"&&typeof m.b==="string"&&m.b!=="2026.12.08·1413"&&!verWarned){verWarned=true;toast("Someone here is on another version of the game. Refresh to play together smoothly")}
   if(m.to&&m.to!==myId)return;
   if(m.t==="cheer"&&typeof m.p==="string")cheerFx(m.p,m.from);
   if(m.t==="handover"&&m.to===myId&&!isHost&&(m.e|0)>hostEpoch&&m.keep){takeOverKeep(m);return}
@@ -6729,7 +6730,7 @@ const BL_POS=(()=>{
 document.addEventListener("visibilitychange",()=>{
   if(!room)return;
   if(document.hidden){publish({t:"away"});return}
-  publish({t:"ping",p:partner,b:"2026.12.08·1403",n:myName,av:myAv});
+  publish({t:"ping",p:partner,b:"2026.12.08·1413",n:myName,av:myAv});
   if(isHost){pushRoom();pushState()}else if(role==="player"&&partner)publish({t:"name",n:myName,av:myAv});
   partnerSeen=Date.now();render();
 });
@@ -8538,7 +8539,7 @@ appSync();
    it can never bounce back to the old one, then loads it at a fresh address
    and says "Updated" once it is in. */
 (function staying(){
-  const BUILD="2026.12.08·1403";
+  const BUILD="2026.12.08·1413";
   const row=$("updRow"),bT=$("updT"),bS=$("updS"),btn=$("updBtn");
   /* 2026.11.27·1403 reads as 27 Nov · 14:03 */
   const pretty=v=>{const m=/^(\d{4})\.(\d\d)\.(\d\d)·(\d\d)(\d\d)$/.exec(v||"");if(!m)return v;
@@ -8918,15 +8919,15 @@ appSync();
      tall:Math.abs(H-p.height)>=Math.abs(W-p.width),ox:W/2-list.offsetLeft,oy:H/2-list.offsetTop}};
  const draw=()=>{const g=geo,lead=S.o.x,fol=S.c.x,hx0=g.W/2,hy0=g.H/2;
    const hx=Math.max(lerp(g.phx,hx0,g.tall?fol:lead),1),hy=Math.max(lerp(g.phy,hy0,g.tall?lead:fol),1);
-   const cx=lerp(g.pcx,hx0,g.tall?fol:lead),cy=lerp(g.pcy+S.r.x*36,hy0,g.tall?lead:fol)-10*(cl(lead)-Math.min(S.d.x,cl(lead)));
+   const cx=lerp(g.pcx,hx0,g.tall?fol:lead),cy=lerp(g.pcy+S.r.x*18,hy0,g.tall?lead:fol)-10*(cl(lead)-Math.min(S.d.x,cl(lead)));
    const r=Math.min(lerp(Math.min(hx,hy),22,sm(.3,1,cl(S.k.x))),hx,hy);
-   bg.style.cssText=`right:auto;bottom:auto;left:${cx-hx}px;top:${cy-hy}px;width:${2*hx}px;height:${2*hy}px;border-radius:${r}px;opacity:${sm(0,.22,Math.max(cl(lead),cl(fol))).toFixed(3)}`;
+   bg.style.cssText=`right:auto;bottom:auto;left:${cx-hx}px;top:${cy-hy}px;width:${2*hx}px;height:${2*hy}px;border-radius:${r}px;opacity:${sm(open?0:.12,open?.22:.45,Math.max(cl(lead),cl(fol))).toFixed(3)}`;
    const fx=hx/hx0,fy=hy/hy0,ev=Math.sqrt(Math.max(fx*fy,.0001)),zx=Math.min(1.5,Math.max(.1,ev*Math.min(1.06,Math.max(1/1.06,fx/ev)))),zy=Math.min(1.5,Math.max(.1,ev*Math.min(1.06,Math.max(1/1.06,fy/ev))));
    const op=sm(0,.75,cl(S.k.x))*(open?1:cl(1-closeT/.08));
    list.style.cssText=`transform-origin:${g.ox}px ${g.oy}px;transform:translate(${cx-hx0}px,${cy-hy0}px) scale(${zx},${zy});opacity:${op};filter:${op<.99?`blur(${(5.5*(1-op)).toFixed(2)}px)`:"none"}`;
-   pill.style.translate=Math.abs(S.r.x)>.001?`0 ${(S.r.x*36).toFixed(2)}px`:"";
+   pill.style.translate=Math.abs(S.r.x)>.001?`0 ${(S.r.x*18).toFixed(2)}px`:"";
    /* the pill gives way as the shape leaves it, and is back, label and all, as the shape returns */
-   pill.style.opacity=(1-sm(0,.3,Math.max(cl(S.o.x),cl(S.c.x)))).toFixed(3)};
+   pill.style.opacity=(1-sm(open?0:.15,open?.3:.45,Math.max(cl(S.o.x),cl(S.c.x)))).toFixed(3)};
  const tick=now=>{let dt=Math.min(.05,(now-last)/1e3);last=now;let moving;
    if(open){dt*=2.4;const held=waited<.1;waited+=dt;
      moving=[held||step(S.o,1,30,1,dt),held||step(S.c,1,16,.58,dt),held||step(S.k,1,12,1,dt),waited<.2||step(S.d,1,9,1,dt),step(S.r,0,6.2,.6,dt)].some(x=>x===true)||held||waited<.2}
@@ -8950,7 +8951,7 @@ appSync();
    if(still){menu.hidden=true;return}
    closeT=0;run();if(!picked)dropPre();
    /* the pill comes back with a small springy bounce, its label coming into focus (not when a language was picked: the wave follows) */
-   if(!picked){pill.animate([{scale:".96"},{scale:"1.025",offset:.45},{scale:".995",offset:.75},{scale:"1"}],{duration:460,delay:60,easing:"ease-out",fill:"backwards"});
+   if(!picked){pill.animate([{scale:".985"},{scale:"1"}],{duration:320,delay:60,easing:"cubic-bezier(.22,1,.36,1)",fill:"backwards"});
      [pill.querySelector(".globe"),$("langLbl")].forEach((x,i)=>x&&x.animate([{opacity:0,filter:"blur(8px)"},{opacity:1,filter:"blur(0)"}],{duration:260,delay:40+i*40,easing:"cubic-bezier(.23,1,.32,1)",fill:"backwards"}))}
  }
  /* the language change uses the same wave as the end of a round, over the whole screen: a still copy
@@ -9014,6 +9015,11 @@ appSync();
    const early=()=>out(280);addEventListener("pointerdown",early,true);addEventListener("keydown",early,true);
    stage.dataset.go="1";
    w.update({type:"center",palette:"colorful",revealed:true,source:src,onFinish:()=>out(450)});
+   /* the wave's own picture switches off in one frame when it ends, taking any glow still on the edges with
+      it; so from half way the whole stage fades out slowly and is gone just before that frame */
+   const watch=t=>{if(done||stage.dataset.out)return;const r=w.run;
+     if(r&&r.t0>=0&&r.dur>0){const a=(t-r.t0)/r.dur;if(a>=.5){out(Math.max(350,(1-a)*r.dur*.9));return}}
+     requestAnimationFrame(watch)};requestAnimationFrame(watch);
    /* both copies are still, so the wave must not take new pictures of them mid-play */
    try{w.scheduleRefresh=()=>{};clearTimeout(w.refreshTimer);w.observer?.disconnect();w.resizer?.disconnect()}catch(e){}
    setTimeout(()=>out(450),7000);
@@ -9031,7 +9037,7 @@ appSync();
    langBusy=true;langWave(run,from,l).finally(()=>{langBusy=false});
  }
  pill.addEventListener("click",()=>open?hide(false):show());
- opts.forEach(o=>o.addEventListener("click",()=>{const l=o.dataset.lang;opts.forEach(x=>x.setAttribute("aria-checked",String(x===o)));if(langBusy||l===LANG){sync();hide(true);return}if(still){hide(true,true);setLang(l);return}pending=l;hide(true,true)}));
+ opts.forEach(o=>o.addEventListener("click",ev=>{const l=o.dataset.lang;opts.forEach(x=>x.setAttribute("aria-checked",String(x===o)));if(langBusy||l===LANG){sync();hide(true);return}const kb=ev.detail===0;if(still){hide(kb,true);setLang(l);return}pending=l;hide(kb,true)}));
  document.addEventListener("pointerdown",e=>{if(open&&e.isTrusted&&!wrap.contains(e.target))hide(false)});
  wrap.addEventListener("keydown",e=>{
    if(e.key==="Escape"&&open){e.stopPropagation();hide(true)}
