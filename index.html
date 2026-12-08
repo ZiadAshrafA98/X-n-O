@@ -2574,7 +2574,7 @@ html:not(.ad-on) .ad-strip{border-top-color:transparent;pointer-events:none}
   <div class="foot stag"><button class="btn" id="resetScore" type="button" style="width:100%">Reset score</button></div>
   <div class="upd-row stag" id="updRow" data-s="idle" aria-live="polite">
     <span class="upd-ic" aria-hidden="true"><svg class="i-sync" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.4L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.6 4.4L20 16"/><path d="M20 20.5V16h-4.5"/></svg><svg class="i-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><svg class="i-new" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10.5 5 5 5-5"/><path d="M5 20h14"/></svg></span>
-    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.12.08·1440</span></span>
+    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.12.08·1444</span></span>
     <button class="btn" id="updBtn" type="button">Check</button>
   </div>
   </div>
@@ -5376,7 +5376,7 @@ function startPing(){
   clearInterval(pingTimer);
   pingTimer=setInterval(()=>{
     if(!room)return;
-    publish({t:"ping",p:partner,b:"2026.12.08·1440",n:myName,av:myAv});
+    publish({t:"ping",p:partner,b:"2026.12.08·1444",n:myName,av:myAv});
     if(isHost){const now=Date.now(),n=aud.size;for(const [id,t] of aud)if(now-t>PEER_LOST)aud.delete(id);
       if(aud.size!==n){audIds=[...aud.keys()];render()}
       if(partner&&now-partnerSeen>PEER_LOST&&aud.size)fillSeat();else pushRoom()}
@@ -5439,7 +5439,7 @@ function onMessage(m){
   heard.set(m.from,Date.now());
   if(m.t==="away")awayIds.add(m.from);else awayIds.delete(m.from);
   if(m.t==="ping"&&typeof m.n==="string")learnWho(m.from,m.n,m.av);
-  if(m.t==="ping"&&typeof m.b==="string"&&m.b!=="2026.12.08·1440"&&!verWarned){verWarned=true;toast("Someone here is on another version of the game. Refresh to play together smoothly")}
+  if(m.t==="ping"&&typeof m.b==="string"&&m.b!=="2026.12.08·1444"&&!verWarned){verWarned=true;toast("Someone here is on another version of the game. Refresh to play together smoothly")}
   if(m.to&&m.to!==myId)return;
   if(m.t==="cheer"&&typeof m.p==="string")cheerFx(m.p,m.from);
   if(m.t==="handover"&&m.to===myId&&!isHost&&(m.e|0)>hostEpoch&&m.keep){takeOverKeep(m);return}
@@ -6730,7 +6730,7 @@ const BL_POS=(()=>{
 document.addEventListener("visibilitychange",()=>{
   if(!room)return;
   if(document.hidden){publish({t:"away"});return}
-  publish({t:"ping",p:partner,b:"2026.12.08·1440",n:myName,av:myAv});
+  publish({t:"ping",p:partner,b:"2026.12.08·1444",n:myName,av:myAv});
   if(isHost){pushRoom();pushState()}else if(role==="player"&&partner)publish({t:"name",n:myName,av:myAv});
   partnerSeen=Date.now();render();
 });
@@ -8539,7 +8539,7 @@ appSync();
    it can never bounce back to the old one, then loads it at a fresh address
    and says "Updated" once it is in. */
 (function staying(){
-  const BUILD="2026.12.08·1440";
+  const BUILD="2026.12.08·1444";
   const row=$("updRow"),bT=$("updT"),bS=$("updS"),btn=$("updBtn");
   /* 2026.11.27·1403 reads as 27 Nov · 14:03 */
   const pretty=v=>{const m=/^(\d{4})\.(\d\d)\.(\d\d)·(\d\d)(\d\d)$/.exec(v||"");if(!m)return v;
@@ -8563,7 +8563,9 @@ appSync();
   const home=row.parentNode,anchor=$("instRow"),spot=document.createComment("upd");
   /* its usual place is marked once, so it always lands back above the phone's Done bar */
   home.insertBefore(spot,row.nextSibling);
-  function place(top){const ref=top?anchor.nextSibling:spot;if(ref!==row&&ref.previousSibling!==row)home.insertBefore(row,ref)}
+  /* (the card and the install row sit in different groups of Settings, so each move goes into the right parent) */
+  function place(top){try{const par=top?anchor.parentNode:spot.parentNode,ref=top?anchor.nextSibling:spot;
+    if(ref!==row&&(!ref||ref.previousSibling!==row))par.insertBefore(row,ref)}catch(e){}}
   function paint(){
     if(state==="checking"||state==="going")return;
     place(!!next);
@@ -8764,7 +8766,8 @@ appSync();
       const v=j&&typeof j.v==="string"&&j.v>BUILD?j.v:null;
       return new Promise(r=>setTimeout(r,manual?Math.max(0,650-(Date.now()-t0)):0)).then(()=>{
         if(manual&&state==="checking")state=v?"":"latest";
-        found(v);
+        /* a fault in showing what was found is not a failed check */
+        try{found(v)}catch(e){try{paint()}catch(_){}}
       });
     }).catch(()=>{if(manual){state="";show("offline",navigator.onLine?"Couldn't check":"You're offline","Try again in a moment","Check");btn.disabled=false}})
       .finally(()=>{busy=false});
