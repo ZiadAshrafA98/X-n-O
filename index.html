@@ -2572,7 +2572,7 @@ html:not(.ad-on) .ad-strip{border-top-color:transparent;pointer-events:none}
   <div class="foot stag"><button class="btn" id="resetScore" type="button" style="width:100%">Reset score</button></div>
   <div class="upd-row stag" id="updRow" data-s="idle" aria-live="polite">
     <span class="upd-ic" aria-hidden="true"><svg class="i-sync" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.4L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.6 4.4L20 16"/><path d="M20 20.5V16h-4.5"/></svg><svg class="i-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><svg class="i-new" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10.5 5 5 5-5"/><path d="M5 20h14"/></svg></span>
-    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.12.07·2350</span></span>
+    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.12.08·0046</span></span>
     <button class="btn" id="updBtn" type="button">Check</button>
   </div>
   </div>
@@ -5374,7 +5374,7 @@ function startPing(){
   clearInterval(pingTimer);
   pingTimer=setInterval(()=>{
     if(!room)return;
-    publish({t:"ping",p:partner,b:"2026.12.07·2350",n:myName,av:myAv});
+    publish({t:"ping",p:partner,b:"2026.12.08·0046",n:myName,av:myAv});
     if(isHost){const now=Date.now(),n=aud.size;for(const [id,t] of aud)if(now-t>PEER_LOST)aud.delete(id);
       if(aud.size!==n){audIds=[...aud.keys()];render()}
       if(partner&&now-partnerSeen>PEER_LOST&&aud.size)fillSeat();else pushRoom()}
@@ -5437,7 +5437,7 @@ function onMessage(m){
   heard.set(m.from,Date.now());
   if(m.t==="away")awayIds.add(m.from);else awayIds.delete(m.from);
   if(m.t==="ping"&&typeof m.n==="string")learnWho(m.from,m.n,m.av);
-  if(m.t==="ping"&&typeof m.b==="string"&&m.b!=="2026.12.07·2350"&&!verWarned){verWarned=true;toast("Someone here is on another version of the game. Refresh to play together smoothly")}
+  if(m.t==="ping"&&typeof m.b==="string"&&m.b!=="2026.12.08·0046"&&!verWarned){verWarned=true;toast("Someone here is on another version of the game. Refresh to play together smoothly")}
   if(m.to&&m.to!==myId)return;
   if(m.t==="cheer"&&typeof m.p==="string")cheerFx(m.p,m.from);
   if(m.t==="handover"&&m.to===myId&&!isHost&&(m.e|0)>hostEpoch&&m.keep){takeOverKeep(m);return}
@@ -6728,7 +6728,7 @@ const BL_POS=(()=>{
 document.addEventListener("visibilitychange",()=>{
   if(!room)return;
   if(document.hidden){publish({t:"away"});return}
-  publish({t:"ping",p:partner,b:"2026.12.07·2350",n:myName,av:myAv});
+  publish({t:"ping",p:partner,b:"2026.12.08·0046",n:myName,av:myAv});
   if(isHost){pushRoom();pushState()}else if(role==="player"&&partner)publish({t:"name",n:myName,av:myAv});
   partnerSeen=Date.now();render();
 });
@@ -8537,7 +8537,7 @@ appSync();
    it can never bounce back to the old one, then loads it at a fresh address
    and says "Updated" once it is in. */
 (function staying(){
-  const BUILD="2026.12.07·2350";
+  const BUILD="2026.12.08·0046";
   const row=$("updRow"),bT=$("updT"),bS=$("updS"),btn=$("updBtn");
   /* 2026.11.27·1403 reads as 27 Nov · 14:03 */
   const pretty=v=>{const m=/^(\d{4})\.(\d\d)\.(\d\d)·(\d\d)(\d\d)$/.exec(v||"");if(!m)return v;
@@ -8882,9 +8882,9 @@ appSync();
 /* ---------- the ad banner ----------
    A fixed-size display unit (320x50 on phones, 728x90 on wide screens) in its own strip at the bottom.
    AD_SLOT is the ad unit's id from AdSense (Ads, By ad unit, Display ads); with none set, nothing shows. */
-{const AD_CLIENT="ca-pub-3064698761107662",AD_SLOT="4973560732";
+{const AD_CLIENT="ca-pub-3064698761107662",AD_SLOT="4973560732",ADS_LIVE=false; /* ADS_LIVE: set true once AdSense shows the site as Ready */
  const host=$("adStrip"),local=/^(localhost|127\.)/.test(location.hostname);
- if(AD_SLOT&&host&&!local){
+ if(ADS_LIVE&&AD_SLOT&&host&&!local){
    const wide=matchMedia("(min-width:1080px)").matches,ins=document.createElement("ins");
    ins.className="adsbygoogle";ins.style.width=(wide?728:320)+"px";ins.style.height=(wide?90:50)+"px";
    ins.setAttribute("data-ad-client",AD_CLIENT);ins.setAttribute("data-ad-slot",AD_SLOT);host.appendChild(ins);
