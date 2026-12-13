@@ -2574,7 +2574,7 @@ html:not(.ad-on) .ad-strip{border-top-color:transparent;pointer-events:none}
   <div class="foot stag"><button class="btn" id="resetScore" type="button" style="width:100%">Reset score</button></div>
   <div class="upd-row stag" id="updRow" data-s="idle" aria-live="polite">
     <span class="upd-ic" aria-hidden="true"><svg class="i-sync" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.4L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.6 4.4L20 16"/><path d="M20 20.5V16h-4.5"/></svg><svg class="i-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><svg class="i-new" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10.5 5 5 5-5"/><path d="M5 20h14"/></svg></span>
-    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.12.12·2123</span></span>
+    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.12.13·1248</span></span>
     <button class="btn" id="updBtn" type="button">Check</button>
   </div>
   </div>
@@ -3704,26 +3704,25 @@ $("recShare").addEventListener("click",e=>{pickClose(false);openShare(opt.level,
 if(new URLSearchParams(location.search).has("test"))window.__xoBest=()=>pickMove(marks[turn],marks[other(turn)],rule,"perfect");
 
 /* ---------- Leaderboard ---------- */
-/* No server of our own: every player's best record is kept as a "retained"
-   message on the same public relays online play uses, one per player. The
-   board asks the relays for all of them. Each record carries the moves of
-   its winning games, and the board replays every one: moves must be legal,
-   the game must end in the player's win, and on Perfect each of the
-   computer's moves must be one the perfect computer would make. A record
-   that fails is simply left off. The relays are free public services and
-   may forget things, so this is best-effort. */
+/* Every player's best record lives in the game's own database (Supabase).
+   A record is only stored after the server replays each of its winning
+   games with the same rules the board uses below, so a made-up score never
+   gets in. Each player keeps a private key on their device, and only that
+   key can change their row. The board still replays every record it shows. */
+const SB_URL="https://fyqvufajkzjnbzzmdgzm.supabase.co",SB_KEY="sb_publishable_7TCMB82bzILi2uZzLAskZg_VGCvaqyH";
+const sbHead={"Content-Type":"application/json",apikey:SB_KEY};
 let lbId=store.get("xo.lbid",null);if(!lbId){lbId="p"+Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-3);store.set("xo.lbid",lbId)}
-let lbTimer=0,lbLevel=null,lbCache=null;
-function lbClients(){if(typeof mqtt==="undefined")return[];return BROKERS.map(url=>{const c=mqtt.connect(url,{clientId:"xnolb_"+Math.random().toString(36).slice(2,10),clean:true,connectTimeout:8000,reconnectPeriod:0,keepalive:30});c.on("error",()=>{});return c})}
+let lbKey=store.get("xo.lbkey",null);if(!lbKey){const r=new Uint8Array(24);crypto.getRandomValues(r);lbKey=[...r].map(b=>b.toString(16).padStart(2,"0")).join("");store.set("xo.lbkey",lbKey)}
+let lbTimer=0,lbLevel=null,lbCache=null,lbSent="";
 function lbEntry(){
   const L={};for(const lv of ["easy","medium","perfect"]){const r=recOf(lv);if(r.w)L[lv]={best:r.best,fast:r.fast,w:r.w,bg:(r.bg||[]).slice(-60),fg:r.fg||null}}
   return Object.keys(L).length?{v:1,id:lbId,n:myName,av:myAv,t:Date.now(),L}:null;
 }
 function lbPublishSoon(){clearTimeout(lbTimer);lbTimer=setTimeout(lbPublish,1500)}
 function lbPublish(){
-  const e=lbEntry();if(!e)return;const payload=JSON.stringify(e);
-  const cs=lbClients();cs.forEach(c=>c.on("connect",()=>c.publish(TOPIC+"lb/"+lbId,payload,{qos:1,retain:true},()=>setTimeout(()=>c.end(true),300))));
-  setTimeout(()=>cs.forEach(c=>{try{c.end(true)}catch(e){}}),9000);
+  const e=lbEntry();if(!e)return;const sig=JSON.stringify({...e,t:0});if(sig===lbSent)return;
+  fetch(SB_URL+"/functions/v1/lb-submit",{method:"POST",headers:sbHead,body:JSON.stringify({entry:e,key:lbKey}),keepalive:true})
+    .then(r=>{if(r.ok)lbSent=sig}).catch(()=>{});
 }
 /* replay one game; returns how many moves the player made if it really was their win, else 0 */
 function perfectOK(me,op,r,c){
@@ -3756,13 +3755,10 @@ function lbVerify(e,level){
   return{id:String(e.id).slice(0,24),n:cleanName(e.n||"")||"Player",av:cleanAv(e.av),best:Math.min(best,s.best|0||best),fast:fast||null};
 }
 function lbFetch(){
-  return new Promise(res=>{
-    const got=new Map(),cs=lbClients();if(!cs.length){res(null);return}
-    cs.forEach(c=>{c.on("connect",()=>c.subscribe(TOPIC+"lb/+",{qos:0}));
-      c.on("message",(t,b)=>{let e;try{e=JSON.parse(b.toString())}catch(x){return}if(!e||e.v!==1||typeof e.id!=="string")return;
-        const old=got.get(e.id);if(!old||(e.t|0)>(old.t|0))got.set(e.id,e)})});
-    setTimeout(()=>{cs.forEach(c=>{try{c.end(true)}catch(x){}});res([...got.values()])},2600);
-  });
+  const ac=new AbortController(),to=setTimeout(()=>ac.abort(),8000);
+  return fetch(SB_URL+"/rest/v1/lb_entries?select=entry&order=updated_at.desc&limit=500",{headers:{apikey:SB_KEY},signal:ac.signal})
+    .then(r=>r.ok?r.json():null).then(d=>Array.isArray(d)?d.map(x=>x&&x.entry).filter(e=>e&&e.v===1&&typeof e.id==="string"):null)
+    .catch(()=>null).finally(()=>clearTimeout(to));
 }
 /* ---------- Loading, then the board ----------
    While the relays answer, the list shows grey stand-in rows with a light
@@ -5376,7 +5372,7 @@ function startPing(){
   clearInterval(pingTimer);
   pingTimer=setInterval(()=>{
     if(!room)return;
-    publish({t:"ping",p:partner,b:"2026.12.12·2123",n:myName,av:myAv});
+    publish({t:"ping",p:partner,b:"2026.12.13·1248",n:myName,av:myAv});
     if(isHost){const now=Date.now(),n=aud.size;for(const [id,t] of aud)if(now-t>PEER_LOST)aud.delete(id);
       if(aud.size!==n){audIds=[...aud.keys()];render()}
       if(partner&&now-partnerSeen>PEER_LOST&&aud.size)fillSeat();else pushRoom()}
@@ -5439,7 +5435,7 @@ function onMessage(m){
   heard.set(m.from,Date.now());
   if(m.t==="away")awayIds.add(m.from);else awayIds.delete(m.from);
   if(m.t==="ping"&&typeof m.n==="string")learnWho(m.from,m.n,m.av);
-  if(m.t==="ping"&&typeof m.b==="string"&&m.b!=="2026.12.12·2123"&&!verWarned){verWarned=true;toast("Someone here is on another version of the game. Refresh to play together smoothly")}
+  if(m.t==="ping"&&typeof m.b==="string"&&m.b!=="2026.12.13·1248"&&!verWarned){verWarned=true;toast("Someone here is on another version of the game. Refresh to play together smoothly")}
   if(m.to&&m.to!==myId)return;
   if(m.t==="cheer"&&typeof m.p==="string")cheerFx(m.p,m.from);
   if(m.t==="handover"&&m.to===myId&&!isHost&&(m.e|0)>hostEpoch&&m.keep){takeOverKeep(m);return}
@@ -6730,7 +6726,7 @@ const BL_POS=(()=>{
 document.addEventListener("visibilitychange",()=>{
   if(!room)return;
   if(document.hidden){publish({t:"away"});return}
-  publish({t:"ping",p:partner,b:"2026.12.12·2123",n:myName,av:myAv});
+  publish({t:"ping",p:partner,b:"2026.12.13·1248",n:myName,av:myAv});
   if(isHost){pushRoom();pushState()}else if(role==="player"&&partner)publish({t:"name",n:myName,av:myAv});
   partnerSeen=Date.now();render();
 });
@@ -8539,7 +8535,7 @@ appSync();
    it can never bounce back to the old one, then loads it at a fresh address
    and says "Updated" once it is in. */
 (function staying(){
-  const BUILD="2026.12.12·2123";
+  const BUILD="2026.12.13·1248";
   const row=$("updRow"),bT=$("updT"),bS=$("updS"),btn=$("updBtn");
   /* 2026.11.27·1403 reads as 27 Nov · 14:03 */
   const pretty=v=>{const m=/^(\d{4})\.(\d\d)\.(\d\d)·(\d\d)(\d\d)$/.exec(v||"");if(!m)return v;
