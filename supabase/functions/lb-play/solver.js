@@ -68,9 +68,14 @@ function betterEval(a,b){
   if(r[a.v]!==r[b.v])return r[a.v]>r[b.v]?a:b;
   if(a.v==="W")return a.d<=b.d?a:b;if(a.v==="L")return a.d>=b.d?a:b;return a;
 }
-function pickMove(me,op,rule,level){
+/* The computer's dice. In a ranked game they roll from the game's ticket:
+   the same seed and move number always give the same rolls, so the server
+   can replay every move the computer made. Otherwise they are just random. */
+function seededRng(seed,i){let h=2166136261;const t=seed+":"+i;for(let j=0;j<t.length;j++){h^=t.charCodeAt(j);h=Math.imul(h,16777619)}let a=h>>>0;
+  return()=>{a=a+0x6D2B79F5|0;let x=Math.imul(a^a>>>15,1|a);x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296}}
+function pickMove(me,op,rule,level,R=Math.random){
   const ms=evalMoves(me,op,rule);
-  const rnd=a=>a[Math.floor(Math.random()*a.length)];
+  const rnd=a=>a[Math.floor(R()*a.length)];
   const wins=ms.filter(m=>m.v==="W"),draws=ms.filter(m=>m.v==="D"),losses=ms.filter(m=>m.v==="L");
   const immediate=ms.filter(m=>m.d===1&&m.v==="W");
   const best=()=>{
@@ -82,8 +87,8 @@ function pickMove(me,op,rule,level){
   if(immediate.length)return immediate[0].c;
   // block opponent's immediate win when possible
   const safe=ms.filter(m=>{const nm=place(me,m.c,rule);return !legal(op,nm,rule).some(c=>winLine(place(op,c,rule)))});
-  if(level==="medium")return Math.random()<.6?best():(safe.length?rnd(safe).c:rnd(ms).c);
-  return Math.random()<.5&&safe.length?rnd(safe).c:rnd(ms).c;
+  if(level==="medium")return R()<.6?best():(safe.length?rnd(safe).c:rnd(ms).c);
+  return R()<.5&&safe.length?rnd(safe).c:rnd(ms).c;
 }
 
 /* ---------- The stay limit, and a computer that looks ahead ---------- */
@@ -93,7 +98,7 @@ function pickMove(me,op,rule,level){
    With the limit the game has millions of positions (2.5 M at 4, 6.3 M at 5,
    13.4 M at 6), too many to solve on a phone, so the computer searches a few
    moves ahead instead: negamax with alpha-beta and a transposition table,
-   deepening until its time is up. */
+   deepening to a fixed depth (so every device, and the server, gets the same answer). */
 const STAY_POS={4:2514362,5:6292850,6:13355906};
 function stayMoves(me,ma,op,lim){
   const all=legal(me,op,"M");
@@ -108,7 +113,7 @@ function stayPlace(me,ma,m,lim){
   else{const f=mvFrom(m),t=mvTo(m);pairs=me.map((c,i)=>c===f?[t,0]:[c,Math.min(lim||99,ma[i]+1)])}
   pairs.sort((a,b)=>a[0]-b[0]);return[pairs.map(p=>p[0]),pairs.map(p=>p[1])];
 }
-const S_WIN=10000;
+const S_WIN=10000,STAY_DEEP=8;
 /* a quiet position's worth: open two-in-a-rows, the centre */
 function stayEvalPos(me,op){
   let s=0;
@@ -134,7 +139,7 @@ function stayNegamax(me,ma,op,oa,lim,depth,alpha,beta,ply,S){
 }
 /* every move scored by looking ahead, as {c, v:"W"|"D"|"L", d, s} like the solver's own */
 function stayEval(me,ma,op,oa,lim,maxDepth,ms){
-  const moves=stayMoves(me,ma,op,lim),S={n:0,end:performance.now()+(ms||200),tt:new Map()};
+  const moves=stayMoves(me,ma,op,lim),S={n:0,end:ms?performance.now()+ms:Infinity,tt:new Map()};
   let done=moves.map(c=>({c,s:0}));
   for(let d=1;d<=maxDepth;d++){
     try{const res=[];
@@ -145,10 +150,11 @@ function stayEval(me,ma,op,oa,lim,maxDepth,ms){
   }
   return done.map(r=>r.s>S_WIN-200?{c:r.c,v:"W",d:S_WIN-r.s,s:r.s}:r.s<-(S_WIN-200)?{c:r.c,v:"L",d:S_WIN+r.s,s:r.s}:{c:r.c,v:"D",d:99,s:r.s});
 }
-function stayPick(me,ma,op,oa,lim,level){
-  const rnd=a=>a[Math.floor(Math.random()*a.length)];
-  const deep=level==="perfect"?12:level==="medium"?3:1;
-  const ms=stayEval(me,ma,op,oa,lim,deep,level==="perfect"?260:60);
+/* a fixed depth rather than "until time runs out", so it plays the same on every device and the server can replay it */
+function stayPick(me,ma,op,oa,lim,level,R=Math.random){
+  const rnd=a=>a[Math.floor(R()*a.length)];
+  const deep=level==="perfect"?STAY_DEEP:level==="medium"?3:1;
+  const ms=stayEval(me,ma,op,oa,lim,deep);
   const wins=ms.filter(m=>m.v==="W"),draws=ms.filter(m=>m.v==="D"),losses=ms.filter(m=>m.v==="L");
   const best=()=>{
     if(wins.length){const md=Math.min(...wins.map(m=>m.d));return rnd(wins.filter(m=>m.d===md)).c}
@@ -158,8 +164,8 @@ function stayPick(me,ma,op,oa,lim,level){
   if(level==="perfect")return best();
   const now=wins.filter(m=>m.d===1);if(now.length)return now[0].c;
   const safe=ms.filter(m=>m.v!=="L"||m.d>2);
-  if(level==="medium")return Math.random()<.6?best():(safe.length?rnd(safe).c:rnd(ms).c);
-  return Math.random()<.5&&safe.length?rnd(safe).c:rnd(ms).c;
+  if(level==="medium")return R()<.6?best():(safe.length?rnd(safe).c:rnd(ms).c);
+  return R()<.5&&safe.length?rnd(safe).c:rnd(ms).c;
 }
 
-export { RULES, evalMoves, legal, place, winLine, stayMoves, stayPlace };
+export { RULES, LINES, evalMoves, legal, place, winLine, stayMoves, stayPlace, stayEval, stayPick, pickMove, seededRng, STAY_DEEP };
