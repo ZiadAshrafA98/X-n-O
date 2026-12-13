@@ -2574,7 +2574,7 @@ html:not(.ad-on) .ad-strip{border-top-color:transparent;pointer-events:none}
   <div class="foot stag"><button class="btn" id="resetScore" type="button" style="width:100%">Reset score</button></div>
   <div class="upd-row stag" id="updRow" data-s="idle" aria-live="polite">
     <span class="upd-ic" aria-hidden="true"><svg class="i-sync" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.4L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.6 4.4L20 16"/><path d="M20 20.5V16h-4.5"/></svg><svg class="i-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><svg class="i-new" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10.5 5 5 5-5"/><path d="M5 20h14"/></svg></span>
-    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.12.13·1248</span></span>
+    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.12.13·1345</span></span>
     <button class="btn" id="updBtn" type="button">Check</button>
   </div>
   </div>
@@ -5195,13 +5195,73 @@ pick.addEventListener("keydown",e=>{if(e.key==="Escape"){e.stopPropagation();pic
    game keeps working when one broker is down. No direct peer connection is
    needed, which avoids the NAT and firewall problems of WebRTC. */
 const qs=new URLSearchParams(location.search);
-const customBroker=qs.get("broker");
+/* ?broker= is for testing on this computer only: any other address would
+   send the whole game, names included, to a server someone else chose */
+const customBroker=(b=>{try{const u=new URL(b);return /^wss?:$/.test(u.protocol)&&/^(localhost|127\.0\.0\.1|\[::1\])$/.test(u.hostname)?b:null}catch(e){return null}})(qs.get("broker")||"");
 const BROKERS=customBroker?[customBroker]:[
   "wss://broker.emqx.io:8084/mqtt",
   "wss://broker.hivemq.com:8884/mqtt",
   "wss://test.mosquitto.org:8081/mqtt"
 ];
 const TOPIC="xnofade/v1/";
+/* ---------- Sealed rooms ----------
+   The relays are public: anyone can listen to any topic and post anything
+   on it. So a room's messages are sealed before they go out.
+   - The room code is stretched into a key (PBKDF2, slow on purpose). The
+     room's topic is a hash of that key, so a listener never sees the code,
+     and every message is encrypted with the key (AES-GCM).
+   - Inside, each message is signed by whoever sent it. Your id is a hash of
+     your own public key, so nobody can send a message under someone else's
+     id, not even someone else in the room.
+   Keys never leave the browser; the signing key lasts the visit (reloads
+   included) so a refresh keeps your seat. */
+const ROOM_TOPIC="xnofade/v2/r/";
+const SUB=globalThis.crypto&&crypto.subtle;
+const ENC=new TextEncoder(),DEC=new TextDecoder();
+const b64u=buf=>{const a=new Uint8Array(buf);let t="";for(let i=0;i<a.length;i++)t+=String.fromCharCode(a[i]);return btoa(t).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")};
+const unb64u=str=>{const t=atob(String(str).replace(/-/g,"+").replace(/_/g,"/")),a=new Uint8Array(t.length);for(let i=0;i<t.length;i++)a[i]=t.charCodeAt(i);return a};
+const ECDSA={name:"ECDSA",namedCurve:"P-256"},SIGN={name:"ECDSA",hash:"SHA-256"};
+const idOfKey=async raw=>b64u(await SUB.digest("SHA-256",raw)).slice(0,16);
+let ident=null;
+const identReady=(async()=>{
+  if(!SUB)return null;
+  try{const j=JSON.parse(sessionStorage.getItem("xo.ident")||"null");
+    if(j&&j.d&&j.x&&j.y){const priv=await SUB.importKey("jwk",j,ECDSA,false,["sign"]);
+      const pub=await SUB.importKey("jwk",{kty:j.kty,crv:j.crv,x:j.x,y:j.y},ECDSA,true,["verify"]),raw=await SUB.exportKey("raw",pub);
+      return ident={priv,raw:b64u(raw),id:await idOfKey(raw)}}}catch(e){}
+  const kp=await SUB.generateKey(ECDSA,true,["sign","verify"]),raw=await SUB.exportKey("raw",kp.publicKey);
+  try{sessionStorage.setItem("xo.ident",JSON.stringify(await SUB.exportKey("jwk",kp.privateKey)))}catch(e){}
+  return ident={priv:kp.privateKey,raw:b64u(raw),id:await idOfKey(raw)};
+})().catch(()=>null);
+const roomKeys=new Map();
+function roomKeyFor(c){
+  if(!roomKeys.has(c))roomKeys.set(c,(async()=>{
+    const base=await SUB.importKey("raw",ENC.encode("xno:"+c),"PBKDF2",false,["deriveBits"]);
+    const a=new Uint8Array(await SUB.deriveBits({name:"PBKDF2",salt:ENC.encode("xnofade/v2/room"),iterations:150000,hash:"SHA-256"},base,512));
+    return{topic:ROOM_TOPIC+b64u(a.slice(32)).slice(0,22),key:await SUB.importKey("raw",a.slice(0,32),"AES-GCM",false,["encrypt","decrypt"])};
+  })());
+  return roomKeys.get(c);
+}
+async function seal(k,o){
+  const p=JSON.stringify(o),sig=await SUB.sign(SIGN,ident.priv,ENC.encode(p));
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=await SUB.encrypt({name:"AES-GCM",iv},k.key,ENC.encode(JSON.stringify({p,k:ident.raw,s:b64u(sig)})));
+  return b64u(iv)+"."+b64u(ct);
+}
+/* opens a sealed message: null unless it decrypts, the signature holds, and the sender's id is their key's */
+const peerKeys=new Map();
+async function unseal(k,str){
+  const [iv,ct]=String(str).split(".");if(!iv||!ct||iv.length!==16)return null;
+  const box=JSON.parse(DEC.decode(await SUB.decrypt({name:"AES-GCM",iv:unb64u(iv)},k.key,unb64u(ct))));
+  if(!box||typeof box.p!=="string"||typeof box.k!=="string"||typeof box.s!=="string"||box.k.length>120)return null;
+  let pk=peerKeys.get(box.k);
+  if(!pk){const raw=unb64u(box.k);pk={id:await idOfKey(raw),key:await SUB.importKey("raw",raw,ECDSA,false,["verify"])};if(peerKeys.size>300)peerKeys.clear();peerKeys.set(box.k,pk)}
+  if(!await SUB.verify(SIGN,pk.key,unb64u(box.s),ENC.encode(box.p)))return null;
+  const m=JSON.parse(box.p);
+  return m&&typeof m==="object"&&m.from===pk.id?m:null;
+}
+/* the room's key once it is ready, a sealed goodbye for leaving, and a count that tells a stale setup from the current one */
+let rk=null,byeMsg=null,roomTok=0,outQ=Promise.resolve(),inQ=Promise.resolve(),wireSeen=new Set();
 let mm=null,mmGuardT=0,viaMatch=null; /* viaMatch: the opponent a match found, until the room is live */ /* matchmaking state, see "Find a match" */
 const JOIN_TIMEOUT=20000,PING_EVERY=4000,PEER_LOST=12000;
 function code(){const a="ABCDEFGHJKMNPQRSTUVWXYZ23456789";let s="";for(let i=0;i<5;i++)s+=a[Math.floor(Math.random()*a.length)];return s}
@@ -5303,7 +5363,7 @@ function linkFor(c){return location.origin+location.pathname+"?room="+c+(customB
 function liveBrokers(){return clients.filter(c=>c.connected).length}
 function netState(){if(!room)return"idle";if(role==="aud")return connOpen?"live":"lost";if(rejected)return"full";if(connOpen)return"live";if(partner)return"lost";return isHost?"host-wait":"guest-wait"}
 
-function snapshot(){return{X:marks.X.slice(),O:marks.O.slice(),aX:ages.X.slice(),aO:ages.O.slice(),lim,stay:roomStay,turn,starter,over,drawn,dw:drawWhy,gv:gaveUp,score:{X:score.X,O:score.O},rule,phase,hostMark,tossWinner,tossId}}
+function snapshot(){return{X:marks.X.slice(),O:marks.O.slice(),aX:ages.X.slice(),aO:ages.O.slice(),lim,stay:roomStay,turn,starter,over,drawn,dw:drawWhy,gv:gaveUp,score:{X:score.X,O:score.O},rule,phase,hostMark,tossWinner,tossId,...(phase==="toss"&&tossProof?{tp:tossProof}:{})}}
 function updateMe(){me=room&&role!=="aud"?(isHost?hostMark:other(hostMark)):null;setOnlineNames()}
 function validCells(a){return Array.isArray(a)&&a.length<=3&&a.every(c=>Number.isInteger(c)&&c>=0&&c<9)&&new Set(a).size===a.length}
 function adopt(s,v){
@@ -5327,52 +5387,124 @@ function adopt(s,v){
   if(s.hostMark==="X"||s.hostMark==="O")hostMark=s.hostMark;
   tossWinner=s.tossWinner==="host"||s.tossWinner==="guest"?s.tossWinner:null;
   tossId=typeof s.tossId==="string"&&s.tossId.length<40?s.tossId:null;
+  tossProof=s.phase==="toss"&&s.tp&&typeof s.tp.h==="string"&&typeof s.tp.g==="string"?{h:s.tp.h.slice(0,32),g:s.tp.g.slice(0,32)}:null;
   updateMe();
   if(prevPhase==="toss"&&phase==="play"&&connOpen&&role!=="aud"){const iWon=(tossWinner==="host")===isHost;
     toast(iWon?`You're ${me} · you start`:`You're ${me}`,iWon?null:"friend")}
   history=[];version=v;saveSession();render();
 }
+/* ---------- The referee ----------
+   Each player's page sends its whole game after every change, and the other
+   page used to take it as it came. Now a state from the other player is only
+   taken if it is a step they were allowed to take from the game on this
+   screen: one legal move on their turn, resigning, the coin toss and the
+   pick that follows it, something this player asked for and they agreed to,
+   or the host starting the room over. Anything else (a board that moved two
+   steps, a score that jumped, a win out of nowhere) is ignored. */
+const gameKey=s=>JSON.stringify([s.X,s.O,s.rule==="M"?[s.aX,s.aO]:0,s.lim,s.stay,s.turn,s.starter,!!s.over,!!s.drawn,s.drawn?s.dw||"":"",s.gv||"",s.score?[s.score.X,s.score.O]:0,s.rule,s.phase,s.hostMark,s.tossWinner||null,s.tossId||null]);
+/* what this player asked for and the other agreed to, until their new state arrives; when the host seat was just swapped */
+let granted=null,swapAt=0,refusedAt=0;
+function peerOK(s,fromHost){
+  if(!s||typeof s!=="object"||!validCells(s.X)||!validCells(s.O))return false;
+  const cur=snapshot(),want=gameKey(s),is=e=>gameKey(e)===want;
+  if(is(cur))return true;
+  const sc=cur.score,same=(a,b)=>a.length===b.length&&a.every((x,i)=>x===b[i]);
+  const keepScore=!!s.score&&s.score.X===sc.X&&s.score.O===sc.O;
+  const empty=!s.X.length&&!s.O.length&&!s.over&&!s.drawn&&!s.gv;
+  const limOK=st=>[4,5,6].includes(s.lim)&&(st==="r"||s.lim===+st);
+  /* the host starts the room over: a new opponent, or the seat emptied */
+  if(fromHost&&s.phase==="lobby"&&empty&&!!s.score&&s.score.X===0&&s.score.O===0)return true;
+  /* the host tosses the coin */
+  const ta=tossAns;
+  if(fromHost&&cur.phase==="lobby"&&s.phase==="toss"&&empty&&keepScore&&s.rule===cur.rule&&ta&&s.tossId===ta.id&&s._tc===ta.c&&s.tp&&s.tp.g===ta.g&&s.tossWinner===s._tw){ta.done=true;return true}
+  /* whoever won the toss picks X or O and moves first */
+  if(cur.phase==="toss"&&s.phase==="play"&&(cur.tossWinner==="host")===fromHost){
+    const theirs=s.hostMark==="X"||s.hostMark==="O"?(fromHost?s.hostMark:other(s.hostMark)):null;
+    return !!theirs&&is({...cur,X:[],O:[],aX:[],aO:[],lim:s.lim,phase:"play",hostMark:s.hostMark,turn:theirs,starter:theirs,over:false,drawn:false,dw:"",gv:""})&&limOK(cur.stay);
+  }
+  /* the host seat was just handed across the board: the marks stay, only who hosts changes */
+  if(fromHost&&swapAt&&Date.now()-swapAt<60000&&is({...cur,hostMark:other(cur.hostMark)})){swapAt=0;return true}
+  /* something this player asked for, and the other player said yes to */
+  const g=granted;
+  if(g&&Date.now()-g.at<REQ_MS*2){
+    const fresh={...cur,X:[],O:[],aX:[],aO:[],over:false,drawn:false,dw:"",gv:"",lim:s.lim,starter:cur.starter,turn:cur.starter};
+    let ok=false;
+    if(g.kind==="again")ok=(s.starter===cur.starter||s.starter===other(cur.starter))&&is({...fresh,starter:s.starter,turn:s.starter})&&limOK(cur.stay);
+    else if(g.kind==="reset")ok=is({...cur,score:{X:0,O:0}});
+    else if(g.kind==="rule")ok=is({...fresh,rule:g.data})&&limOK(cur.stay);
+    else if(g.kind==="stay")ok=is({...fresh,stay:g.data})&&limOK(g.data);
+    else if(g.kind==="draw")ok=!cur.over&&cur.X.length===3&&cur.O.length===3&&is({...cur,over:true,drawn:true,dw:"agreed"});
+    if(ok){granted=null;return true}
+  }
+  if(cur.phase!=="play"||s.phase!=="play"||!me||cur.over)return false;
+  const them=other(me);
+  /* they resign */
+  if(is({...cur,over:true,gv:them,turn:me,score:{...sc,[me]:sc[me]+1}}))return true;
+  /* one legal move on their turn: replay each move they could have made and see if it gives this state */
+  if(cur.turn!==them)return false;
+  const M=cur.rule==="M",mk={X:cur.X,O:cur.O},ag={X:cur.aX,O:cur.aO};
+  if(M&&ag[them].length!==mk[them].length)return false;
+  const list=M?stayMoves(mk[them],ag[them],mk[me],cur.lim):legal(mk[them],mk[me],cur.rule);
+  for(const c of list){
+    const e={...cur,score:{...sc}};
+    if(M){const [a,b]=stayPlace(mk[them],ag[them],c,cur.lim);e[them]=a;e["a"+them]=b}
+    else e[them]=place(mk[them],c,cur.rule);
+    if(winLine(e[them])){e.over=true;e.score[them]++}
+    else{e.turn=me;const k=e.X.join("")+"|"+e.O.join("")+"|"+me;if(posLog.filter(x=>x===k).length+1>=3){e.over=true;e.drawn=true;e.dw="rep"}}
+    if(is(e))return true;
+  }
+  return false;
+}
+/* a state the referee turned down: keep this game, step past its number, and say so (once in a while) */
+function refuse(v){
+  if(Number.isInteger(v)&&v>version){version=v;saveSession()}
+  if(Date.now()-refusedAt>4000){refusedAt=Date.now();toast("Ignored a move the rules don't allow");publish({t:"nope"})}
+}
 function saveSession(){try{sessionStorage.setItem("xo.online",JSON.stringify({room,isHost,myId,partner,version,role,hostId,state:snapshot()}))}catch(e){}}
 function clearSession(){try{sessionStorage.removeItem("xo.online")}catch(e){}}
 
 function publish(o){
-  if(!room)return;
+  if(!room||!rk)return;
   o.from=myId;o.mid=myId+":"+(++seq);
-  const payload=JSON.stringify(o);
-  for(const c of clients){try{if(c.connected)c.publish(TOPIC+room,payload,{qos:1})}catch(e){}}
+  /* sealing takes a moment: a queue keeps messages in the order they were sent */
+  const tok=roomTok,k=rk;
+  outQ=outQ.then(()=>seal(k,o)).then(p=>{if(tok!==roomTok)return;for(const c of clients){try{if(c.connected)c.publish(k.topic,p,{qos:1})}catch(e){}}}).catch(()=>{});
 }
 /* called after every local change while online */
 function pushState(){version++;saveSession();publish({t:"state",v:version,s:snapshot()})}
 
-function connectBrokers(onReady){
-  if(typeof mqtt==="undefined"){net("Online play could not load. Reload the page.");return false}
-  let readyFired=false;
+function connectBrokers(will,onReady){
+  let readyFired=false;const tok=roomTok,k=rk;
   clients=BROKERS.map(url=>{
     const c=mqtt.connect(url,{clientId:"xno_"+myId+"_"+Math.random().toString(36).slice(2,6),clean:true,
       connectTimeout:8000,reconnectPeriod:3000,keepalive:30,
-      will:{topic:TOPIC+room,payload:JSON.stringify({t:"bye",from:myId,mid:myId+":bye"}),qos:0,retain:false}});
+      will:{topic:k.topic,payload:will,qos:0,retain:false}});
     c.on("connect",()=>{
-      c.subscribe(TOPIC+room,{qos:1},err=>{
+      c.subscribe(k.topic,{qos:1},err=>{
         if(err)return;
         if(!readyFired){readyFired=true;onReady()}
         else if(partner)publish({t:"ping"});
         updateNetStatus();
       });
     });
-    c.on("message",(t,buf)=>{let m;try{m=JSON.parse(buf.toString())}catch(e){return}onMessage(m)});
+    c.on("message",(t,buf)=>{
+      /* every message comes through each relay: open it once */
+      const str=buf.toString(),iv=str.slice(0,16);if(tok!==roomTok||wireSeen.has(iv))return;
+      wireSeen.add(iv);if(wireSeen.size>3000)wireSeen=new Set([...wireSeen].slice(-1000));
+      inQ=inQ.then(()=>unseal(k,str).then(tossPrep).then(m=>{if(m&&tok===roomTok)onMessage(m)})).catch(()=>{});
+    });
     c.on("close",updateNetStatus);
     c.on("error",()=>{});
     return c;
   });
-  setTimeout(()=>{if(!readyFired&&room)net("Cannot reach the game server. Still trying…")},10000);
-  return true;
+  setTimeout(()=>{if(!readyFired&&room&&tok===roomTok)net("Cannot reach the game server. Still trying…")},10000);
 }
 
 function startPing(){
   clearInterval(pingTimer);
   pingTimer=setInterval(()=>{
     if(!room)return;
-    publish({t:"ping",p:partner,b:"2026.12.13·1248",n:myName,av:myAv});
+    publish({t:"ping",p:partner,b:"2026.12.13·1345",n:myName,av:myAv});
     if(isHost){const now=Date.now(),n=aud.size;for(const [id,t] of aud)if(now-t>PEER_LOST)aud.delete(id);
       if(aud.size!==n){audIds=[...aud.keys()];render()}
       if(partner&&now-partnerSeen>PEER_LOST&&aud.size)fillSeat();else pushRoom()}
@@ -5393,11 +5525,15 @@ function updateNetStatus(){
 }
 
 function begin(c,host,restore){
+  if(typeof mqtt==="undefined"){net("Online play could not load. Reload the page.");return}
+  if(!SUB){net("Online play needs a newer browser.");return}
+  /* your signing key is made once a visit, a moment after the page opens */
+  if(!ident){identReady.then(i=>{if(i)begin(c,host,restore);else net("Online play could not start in this browser.")});return}
   leave(true);
   /* every new room starts on Move one; a guest takes the host's rule anyway */
   if(!restore){rule="M";roomStay=mmStay||(STAYS.includes(opt.stay)?opt.stay:"5");mmStay=null;syncOptSegs(false)}
-  room=c;isHost=host;phase="lobby";hostMark="X";tossWinner=null;tossId=null;outReq=null;inReq=null;updateMe();
-  myId=(restore&&restore.myId)||rid();seq=Math.floor(Math.random()*1e6);seen=new Set();
+  room=c;isHost=host;phase="lobby";hostMark="X";tossWinner=null;tossId=null;tossProof=null;tossPend=null;tossAns=null;outReq=null;inReq=null;updateMe();
+  myId=ident.id;seq=Math.floor(Math.random()*1e6);seen=new Set();
   if(restore&&typeof restore.partner==="string"){partner=restore.partner;partnerSeen=Date.now()}
   rejected=false;netShown="idle";aud.clear();audIds=[];guestId=null;
   role=restore&&restore.role==="aud"?"aud":"player";hostId=restore&&restore.hostId||null;updateMe();
@@ -5405,12 +5541,19 @@ function begin(c,host,restore){
   if(restore&&restore.state){adopt(restore.state,restore.version||0)}
   else{version=0;score={X:0,O:0};newRound("X")}
   saveSession();setUrlRoom(c);
-  const ok=connectBrokers(()=>{
-    startPing();updateNetStatus();
-    if(!host)sendJoin();
-    else publish({t:"ping"});
-  });
-  if(!ok)return;
+  const tok=++roomTok;
+  roomKeyFor(c).then(async k=>{
+    if(tok!==roomTok)return;
+    const tag=":bye:"+rid().slice(0,6),will=await seal(k,{t:"bye",from:myId,mid:myId+tag+"w"});
+    const bye=await seal(k,{t:"bye",from:myId,mid:myId+tag});
+    if(tok!==roomTok)return;
+    rk=k;byeMsg=bye;
+    connectBrokers(will,()=>{
+      startPing();updateNetStatus();
+      if(!host)sendJoin();
+      else publish({t:"ping"});
+    });
+  }).catch(()=>{if(tok===roomTok)net("Online play could not start in this browser.")});
   if(!host){
     joinDeadline=Date.now()+JOIN_TIMEOUT;
     clearInterval(joinTimer);
@@ -5432,15 +5575,17 @@ function onMessage(m){
   if(m.from===myId||seen.has(m.mid))return;
   if(qs.has("debug"))console.log("[xo]",isHost?"host":"guest",JSON.stringify(m));
   seen.add(m.mid);if(seen.size>2000)seen=new Set([...seen].slice(-500));
+  const quiet=Date.now()-lastHeard>PEER_LOST;lastHeard=Date.now();
+  if(m.t==="handover"&&typeof m.to==="string"&&m.from===curHost()){handedTo=m.to;handedAt=Date.now()}
   heard.set(m.from,Date.now());
   if(m.t==="away")awayIds.add(m.from);else awayIds.delete(m.from);
   if(m.t==="ping"&&typeof m.n==="string")learnWho(m.from,m.n,m.av);
-  if(m.t==="ping"&&typeof m.b==="string"&&m.b!=="2026.12.13·1248"&&!verWarned){verWarned=true;toast("Someone here is on another version of the game. Refresh to play together smoothly")}
+  if(m.t==="ping"&&typeof m.b==="string"&&m.b!=="2026.12.13·1345"&&!verWarned){verWarned=true;toast("Someone here is on another version of the game. Refresh to play together smoothly")}
   if(m.to&&m.to!==myId)return;
   if(m.t==="cheer"&&typeof m.p==="string")cheerFx(m.p,m.from);
-  if(m.t==="handover"&&m.to===myId&&!isHost&&(m.e|0)>hostEpoch&&m.keep){takeOverKeep(m);return}
-  if(m.t==="handover"&&m.to===myId&&!isHost&&(m.e|0)>hostEpoch){takeOver(m.room||roster,m.from,typeof m.next==="string"?m.next:null,m.e|0);return}
-  if(m.t==="room"&&m.host===m.from&&m.from!==myId&&((m.e|0)>hostEpoch||((m.e|0)===hostEpoch&&isHost&&m.from<myId))){adoptHost(m);return}
+  if(m.t==="handover"&&m.to===myId&&!isHost&&m.from===curHost()&&(m.e|0)>hostEpoch&&m.keep){takeOverKeep(m);return}
+  if(m.t==="handover"&&m.to===myId&&!isHost&&m.from===curHost()&&(m.e|0)>hostEpoch){takeOver(m.room||roster,m.from,typeof m.next==="string"?m.next:null,m.e|0);return}
+  if(m.t==="room"&&m.host===m.from&&m.from!==myId&&((m.e|0)>hostEpoch||((m.e|0)===hostEpoch&&isHost&&m.from<myId))&&hostChangeOK(m.from,quiet)){adoptHost(m);return}
   const fromPartner=partner&&m.from===partner;
   const partnerStale=!partner||Date.now()-partnerSeen>PEER_LOST;
 
@@ -5459,7 +5604,7 @@ function onMessage(m){
     if(aud.has(m.from)){aud.delete(m.from);audIds=[...aud.keys()];pushAud()}
     partner=m.from;markSeen();
     // keep whichever side has the newer game, so a refresh does not lose the game
-    if(Number.isInteger(m.v)&&m.v>version)adopt(m.s,m.v);
+    if(Number.isInteger(m.v)&&m.v>version&&peerOK(m.s,false))adopt(m.s,m.v);
     pushRoom();publish({t:"welcome",to:m.from,v:version,s:snapshot(),room:roster});
     return;
   }
@@ -5483,8 +5628,9 @@ function onMessage(m){
   }
   if(!isHost&&m.t==="welcome"){
     if(partner&&m.from!==partner&&!partnerStale)return;
+    const back=partner===m.from&&version>0&&phase==="play";
     partner=m.from;markSeen();clearInterval(joinTimer);if(m.room)takeRoster(m.room,m.from);
-    if(Number.isInteger(m.v))adopt(m.s,m.v);
+    if(Number.isInteger(m.v)&&(!back||peerOK(m.s,true)))adopt(m.s,m.v);
     return;
   }
   if(!isHost&&m.t==="full"){
@@ -5520,6 +5666,8 @@ function onMessage(m){
   markSeen();
   if(isHost&&m.t==="name"){pname.set(m.from,cleanName(m.n)||"Guest");if("av" in m)pav.set(m.from,cleanAv(m.av));pushRoom();updateMe();render();return}
   if(m.t==="tossreq"){if(isHost&&phase==="lobby")doToss();return}
+  if(m.t==="tc"){if(!isHost&&phase==="lobby")tossAnswer(m);return}
+  if(m.t==="tg"){if(isHost)tossFinish(m);return}
   if(m.t==="emote"&&EMO[m.e]){receiveEmote(m.e,m.from,false);return}
   if(m.t==="req"&&typeof m.rid==="string"&&["again","reset","rule","stay","draw"].includes(m.kind)){
     if(m.kind==="rule"&&!RULES.includes(m.data))return;
@@ -5529,12 +5677,23 @@ function onMessage(m){
   if(m.t==="cancel"&&inReq&&m.rid===inReq.rid){inReq=null;toast("Request withdrawn","friend");render();return}
   if(m.t==="ans"&&outReq&&m.rid===outReq.rid){
     const r=outReq;outReq=null;clearTimeout(reqTimer);
-    if(m.ok){if(r.kind==="again")collapseSrc=r.src;toast("Friend said yes","friend")}
+    if(m.ok){granted={kind:r.kind,data:r.data,at:Date.now()};if(r.kind==="again")collapseSrc=r.src;toast("Friend said yes","friend")}
     else toast("Friend declined");
     render();return}
   // the host refreshed and forgot us: join again so both sides sync
   if(!isHost&&m.t==="ping"&&m.p!==myId){sendJoin();return}
-  if(m.t==="state"&&Number.isInteger(m.v)&&m.v>version)adopt(m.s,m.v);
+  if(m.t==="nope"){toast("Your friend's game didn't take that. A new round puts you back in step");return}
+  if(m.t==="state"&&Number.isInteger(m.v)&&m.v>version){if(peerOK(m.s,!isHost))adopt(m.s,m.v);else refuse(m.v)}
+}
+function curHost(){return isHost?myId:role==="aud"?hostId:(roster.host||partner)}
+/* someone says they host now: believe it only if the host handed the room to them, or the host has gone quiet */
+let handedTo=null,handedAt=0,lastHeard=0;
+function hostChangeOK(id,quiet){
+  const h=curHost();
+  if(!h||id===h)return true;
+  if(id===handedTo&&Date.now()-handedAt<60000)return true;
+  if(h===myId)return quiet;
+  return Date.now()-(heard.get(h)||0)>PEER_LOST;
 }
 function markSeen(){
   partnerSeen=Date.now();saveSession();
@@ -5552,13 +5711,14 @@ function joinRoom(c){
 function leave(silent){
   if(!$("qrSheet").hidden)qrSheetClose();
   if(mm)mmStop();if(!silent)viaMatch=null;
-  if(room&&!silent)publish({t:"bye"});
+  if(room&&!silent&&rk&&byeMsg)for(const c of clients){try{if(c.connected)c.publish(rk.topic,byeMsg,{qos:1})}catch(e){}}
   clearInterval(pingTimer);clearInterval(joinTimer);clearTimeout(joinedTimer);
+  roomTok++;rk=null;byeMsg=null;
   const old=clients;clients=[];
   setTimeout(()=>old.forEach(c=>{try{c.end(true)}catch(e){}}),silent?0:300);
   room=null;partner=null;connOpen=false;me=null;rejected=false;netShown="idle";
   role="player";hostId=null;guestId=null;audIds=[];aud.clear();cheers.clear();line=[];clearTimeout(rotT);rotT=null;rotAt=0;rotId=null;hostEpoch=0;myAsk=null;heard.clear();asks.clear();approved.clear();awayIds.clear();pname.clear();banned.clear();devOf.clear();roster={host:null,guest:null,aud:[],names:{}};
-  phase="play";hostMark="X";tossWinner=null;tossId=null;outReq=null;inReq=null;clearTimeout(reqTimer);
+  phase="play";hostMark="X";tossWinner=null;tossId=null;tossProof=null;tossPend=null;tossAns=null;outReq=null;inReq=null;clearTimeout(reqTimer);
   if(!silent){clearSession();setUrlRoom(null);net("")}
 }
 function leaveAndReset(){leave();setOnlineNames();drainOtp(0);newRound("X")}
@@ -6030,10 +6190,40 @@ $("scanBtn").addEventListener("click",e=>{openDialog("dlgScan",e.currentTarget);
 /* The room creator resolves the toss so both players see the same result;
    either player can ask for it. The coin flips on both screens and lands on
    the winner's face; the winner then picks X or O and moves first. */
+/* A fair toss. The host locks in a secret number by sending only its hash,
+   the guest answers with a number of their own, and then the host shows
+   theirs: the coin is a hash of both. The host can't change their number
+   after seeing the guest's, and the guest never sees the host's in time,
+   so neither can steer it. The guest's page checks the result. */
+let tossPend=null,tossAns=null,tossProof=null;
+const randHex=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,"0")).join("");
+const hashHex=async t=>b64u(await SUB.digest("SHA-256",ENC.encode(t)));
+const tossFrom=async(h,g)=>(new Uint8Array(await SUB.digest("SHA-256",ENC.encode(h+"|"+g)))[0]&1)?"guest":"host";
 function doToss(){
-  if(!isHost||phase!=="lobby")return;
-  tossWinner=Math.random()<.5?"host":"guest";tossId=rid();phase="toss";
+  if(!isHost||phase!=="lobby"||!partner)return;
+  if(tossPend&&Date.now()-tossPend.at<8000)return;
+  const p={id:rid(),h:randHex(),at:Date.now()};tossPend=p;
+  hashHex(p.h).then(c=>{if(tossPend===p&&phase==="lobby")publish({t:"tc",id:p.id,c})});
+  /* no answer: let the button try again */
+  setTimeout(()=>{if(tossPend===p){tossPend=null;const b=$("tossBtn");if(b){b.disabled=false;b.classList.remove("waiting");b.querySelector(".lbl").textContent="Toss the coin"}}},8000);
+}
+async function tossFinish(m){
+  const p=tossPend;if(!p||m.id!==p.id||typeof m.g!=="string"||!/^[0-9a-f]{32}$/.test(m.g)||phase!=="lobby")return;
+  tossPend=null;const w=await tossFrom(p.h,m.g);if(phase!=="lobby"||!isHost)return;
+  tossWinner=w;tossId=p.id;tossProof={h:p.h,g:m.g};phase="toss";
   pushState();render();
+}
+/* the guest's side: answer the host's locked-in number with one of our own */
+function tossAnswer(m){
+  if(typeof m.id!=="string"||m.id.length>40||typeof m.c!=="string"||m.c.length>60)return;
+  if(tossAns&&tossAns.id!==m.id&&!tossAns.done)toast("The host started the coin toss again");
+  tossAns={id:m.id,c:m.c,g:randHex(),done:false};publish({t:"tg",id:m.id,g:tossAns.g});
+}
+/* before a toss result is refereed, work out what it should have been */
+async function tossPrep(m){
+  const s=m&&m.s,tp=s&&s.tp;
+  if(s&&typeof s==="object"&&s.phase==="toss"&&tp&&typeof tp.h==="string"&&typeof tp.g==="string"&&/^[0-9a-f]{32}$/.test(tp.h)&&/^[0-9a-f]{32}$/.test(tp.g)){s._tc=await hashHex(tp.h);s._tw=await tossFrom(tp.h,tp.g)}
+  return m;
 }
 function choose(mark){
   if(phase!=="toss"||(tossWinner==="host")!==isHost)return;
@@ -6402,12 +6592,14 @@ function makeHost(id){
   const msg={t:"handover",to:id,keep:true,e,room:r,v:version+1,s:snapshot()};
   publish(msg);setTimeout(()=>publish(msg),400);
   hostEpoch=e;isHost=false;clearTimeout(rotT);rotT=null;rotAt=0;rotId=null;cheers.clear();line=[];approved.clear();asks.clear();
-  if(wasPartner){role="player";partner=id;hostId=null;guestId=null;aud.clear();roster={...r,host:id,guest:myId,aud:r.aud};}
+  if(wasPartner){role="player";partner=id;hostId=null;guestId=null;aud.clear();roster={...r,host:id,guest:myId,aud:r.aud};swapAt=Date.now()}
   else{role="aud";hostId=id;guestId=r.guest;partner=null;aud.clear();roster={...r,host:id,guest:r.guest,aud:r.aud.filter(x=>x!==id).concat(myId)};connOpen=true;partnerSeen=Date.now();netShown="live"}
   audIds=roster.aud;updateMe();saveSession();closeSeatMenu(true);toast(`${nameOf(id)} hosts the room now`,"friend");render();
 }
 /* ...and on the other side: take the room over without moving anyone else */
 function takeOverKeep(m){
+  /* the game comes along only if it is the game on this screen */
+  const okS=!!m.s&&(role==="aud"||peerOK(m.s,true));
   const r=m.room||roster,from=m.from,wasGuest=r.guest===myId;hostEpoch=Math.max(hostEpoch+1,m.e|0);
   isHost=true;role="player";hostId=null;guestId=null;inReq=null;outReq=null;myAsk=null;
   pname.clear();pav.clear();for(const k of Object.keys(r.names||{}))if(k!==myId)pname.set(k,r.names[k]);for(const k of Object.keys(r.avs||{}))if(k!==myId)pav.set(k,r.avs[k]);
@@ -6415,7 +6607,7 @@ function takeOverKeep(m){
   aud.clear();const now=Date.now();for(const id of (r.aud||[]))if(id!==myId&&id!==opp)aud.set(id,now);if(!wasGuest)aud.set(from,now);
   cheers.clear();asks.clear();approved.clear();line=(r.line||[]).filter(x=>aud.has(x));line.forEach(x=>approved.add(x));
   partner=opp||null;partnerSeen=now;connOpen=!!opp;netShown=opp?"live":"host-wait";
-  if(m.s){adopt(m.s,m.v|0);if(wasGuest)hostMark=other(m.s.hostMark||hostMark)}
+  if(okS){adopt(m.s,m.v|0);if(wasGuest)hostMark=other(m.s.hostMark||hostMark)}
   audIds=[...aud.keys()];updateMe();pushRoom();pushState();saveSession();
   toast("You host the room now","friend");render();
 }
@@ -6440,7 +6632,7 @@ function applyRoom(m){
   updateMe();saveSession();render();
 }
 function kicked(){closeDialog(true);leaveAndReset();toast("The host removed you");}
-function resetToLobby(){phase="lobby";hostMark="X";tossWinner=null;tossId=null;marks={X:[],O:[]};ages={X:[],O:[]};over=false;winCells=null;history=[];drawn=false;posLog=[];gaveUp="";turn=starter="X";score={X:0,O:0};outReq=null;inReq=null;updateMe()}
+function resetToLobby(){phase="lobby";hostMark="X";tossWinner=null;tossId=null;tossProof=null;tossPend=null;tossAns=null;marks={X:[],O:[]};ages={X:[],O:[]};over=false;winCells=null;history=[];drawn=false;posLog=[];gaveUp="";turn=starter="X";score={X:0,O:0};outReq=null;inReq=null;updateMe()}
 /* a spectator takes the board; the old opponent (if still here) goes to the stands */
 function makeOpponent(id,dropOld){
   if(!isHost||!aud.has(id))return;
@@ -6726,7 +6918,7 @@ const BL_POS=(()=>{
 document.addEventListener("visibilitychange",()=>{
   if(!room)return;
   if(document.hidden){publish({t:"away"});return}
-  publish({t:"ping",p:partner,b:"2026.12.13·1248",n:myName,av:myAv});
+  publish({t:"ping",p:partner,b:"2026.12.13·1345",n:myName,av:myAv});
   if(isHost){pushRoom();pushState()}else if(role==="player"&&partner)publish({t:"name",n:myName,av:myAv});
   partnerSeen=Date.now();render();
 });
@@ -7014,7 +7206,14 @@ function morphLand(st){
    both go there, the offerer as host. An offer that is not taken in 3.5 s
    lapses. If the joiner's room never answers (a lost accept), it gives up
    after 9 s and goes back to looking, so nobody waits in an empty room. */
-const MM_TOPIC=TOPIC+"mm",MM_SEEK=1500,MM_OFFER=3500;
+/* The room code in an offer is encrypted for the one player it is meant for:
+   each search makes a key pair and says its public half while looking, the
+   offer is sealed with a key both sides work out (ECDH), and the yes names
+   the offer, not the room. Anyone listening sees that two people matched,
+   but not where they went. */
+const MM_TOPIC="xnofade/v2/mm",MM_SEEK=1500,MM_OFFER=3500;
+const ECDH={name:"ECDH",namedCurve:"P-256"};
+async function mmShared(theirs){return SUB.deriveKey({name:"ECDH",public:await SUB.importKey("raw",unb64u(theirs),ECDH,false,[])},mm.kp.privateKey,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
 function mmClock(){const s=Math.floor((Date.now()-mm.t0)/1000);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
 function mmPublish(o){
   if(!mm)return;o.from=mm.id;o.mid=mm.id+":"+(++mm.seq);o.v=1;const p=JSON.stringify(o);
@@ -7023,8 +7222,10 @@ function mmPublish(o){
 function findMatch(){
   if(room||mm)return;
   if(typeof mqtt==="undefined"){net("Online play could not load. Reload the page.");return}
+  if(!SUB){net("Online play needs a newer browser.");return}
   clearTimeout(mmGuardT);
-  mm={phase:"search",id:rid(),seq:0,seen:new Set(),t0:Date.now(),pending:null,peer:null};
+  mm={phase:"search",id:rid(),seq:0,seen:new Set(),t0:Date.now(),pending:null,peer:null,kp:null,pk:null};
+  const me0=mm;SUB.generateKey(ECDH,true,["deriveKey"]).then(async kp=>{me0.kp=kp;me0.pk=b64u(await SUB.exportKey("raw",kp.publicKey));if(mm===me0)mmSeek()}).catch(()=>{});
   mm.clients=BROKERS.map(url=>{
     const c=mqtt.connect(url,{clientId:"xnomm_"+mm.id+"_"+Math.random().toString(36).slice(2,6),clean:true,connectTimeout:8000,reconnectPeriod:3000,keepalive:20,
       will:{topic:MM_TOPIC,payload:JSON.stringify({v:1,t:"stop",from:mm.id,p:pulseId,mid:mm.id+":stop"}),qos:0,retain:false}});
@@ -7045,7 +7246,7 @@ const stayAgree=(a,b)=>a==="any"?(b==="any"?"5":b):a;
 const MM_RELAX=3000;
 const stayOk=(a,b)=>stayFits(a,b)||(mm&&Date.now()-mm.t0>MM_RELAX);
 const stayDeal=(a,b)=>stayFits(a,b)?stayAgree(a,b):"5";
-function mmSeek(){if(mm&&mm.phase==="search")mmPublish({t:"seek",n:myName,av:myAv,p:pulseId,st:myStayWish()})}
+function mmSeek(){if(mm&&mm.phase==="search"&&mm.pk)mmPublish({t:"seek",n:myName,av:myAv,p:pulseId,st:myStayWish(),k:mm.pk})}
 function mmStop(){
   if(!mm)return;mmPublish({t:"stop",p:pulseId});clearInterval(mm.seekT);clearInterval(mm.tickT);
   const old=mm.clients;mm=null;setTimeout(()=>old.forEach(c=>{try{c.end(true)}catch(e){}}),400);
@@ -7061,17 +7262,30 @@ function mmOn(m){
   /* older versions send no wish: they play the default, 5 */
   const theirs=STAYS.concat("any").includes(m.st)?m.st:"5";
   if(m.t==="seek"){
-    if(!mm.pending&&mm.id<m.from&&stayOk(myStayWish(),theirs)){const r=code(),st=stayDeal(myStayWish(),theirs);mm.pending={to:m.from,room:r,until:now+MM_OFFER,peer,st};mmPublish({t:"offer",to:m.from,room:r,n:myName,av:myAv,st})}
+    if(!mm.pending&&mm.kp&&typeof m.k==="string"&&m.k.length<120&&mm.id<m.from&&stayOk(myStayWish(),theirs)){
+      const r=code(),st=stayDeal(myStayWish(),theirs),oid=rid(),cur=mm;mm.pending={to:m.from,room:r,oid,until:now+MM_OFFER,peer,st};
+      mmShared(m.k).then(async key=>{
+        const iv=crypto.getRandomValues(new Uint8Array(12)),ct=await SUB.encrypt({name:"AES-GCM",iv},key,ENC.encode(r));
+        if(mm===cur&&mm.pending&&mm.pending.oid===oid)mmPublish({t:"offer",to:m.from,oid,rc:b64u(iv)+"."+b64u(ct),k:mm.pk,n:myName,av:myAv,st});
+      }).catch(()=>{if(mm===cur&&mm.pending&&mm.pending.oid===oid)mm.pending=null});
+    }
     return;
   }
-  if(m.t==="offer"&&typeof m.room==="string"&&cleanCode(m.room).length===5){
+  if(m.t==="offer"&&typeof m.oid==="string"&&m.oid.length<40&&typeof m.rc==="string"&&typeof m.k==="string"&&m.k.length<120&&mm.kp){
     if(!stayOk(myStayWish(),theirs))return;
-    /* say yes twice through this search's own connections, which stay open a moment after it ends */
-    const r=cleanCode(m.room),st=mm;mmPublish({t:"accept",to:m.from,room:r});
-    setTimeout(()=>{const keep=mm;mm=st;mmPublish({t:"accept",to:m.from,room:r});mm=keep},150);
-    mmFound(peer,r,false);return;
+    const cur=mm;
+    mmShared(m.k).then(async key=>{
+      const [iv,ct]=m.rc.split(".");
+      const r=cleanCode(DEC.decode(await SUB.decrypt({name:"AES-GCM",iv:unb64u(iv)},key,unb64u(ct))));
+      if(r.length!==5||mm!==cur||mm.phase!=="search")return;
+      /* say yes twice through this search's own connections, which stay open a moment after it ends */
+      mmPublish({t:"accept",to:m.from,oid:m.oid});
+      setTimeout(()=>{const keep=mm;mm=cur;mmPublish({t:"accept",to:m.from,oid:m.oid});mm=keep},150);
+      mmFound(peer,r,false);
+    }).catch(()=>{});
+    return;
   }
-  if(m.t==="accept"&&mm.pending&&m.from===mm.pending.to&&m.room===mm.pending.room){mmStay=STAYS.includes(mm.pending.st)?mm.pending.st:"5";mmFound(mm.pending.peer,mm.pending.room,true)}
+  if(m.t==="accept"&&mm.pending&&m.from===mm.pending.to&&m.oid===mm.pending.oid){mmStay=STAYS.includes(mm.pending.st)?mm.pending.st:"5";mmFound(mm.pending.peer,mm.pending.room,true)}
 }
 /* the two of you find each other: their face drops into the empty seat,
    both dots lean in, then you go to your room together */
@@ -8535,7 +8749,7 @@ appSync();
    it can never bounce back to the old one, then loads it at a fresh address
    and says "Updated" once it is in. */
 (function staying(){
-  const BUILD="2026.12.13·1248";
+  const BUILD="2026.12.13·1345";
   const row=$("updRow"),bT=$("updT"),bS=$("updS"),btn=$("updBtn");
   /* 2026.11.27·1403 reads as 27 Nov · 14:03 */
   const pretty=v=>{const m=/^(\d{4})\.(\d\d)\.(\d\d)·(\d\d)(\d\d)$/.exec(v||"");if(!m)return v;
@@ -8811,6 +9025,18 @@ appSync();
      announcer re-aims it as the deploy moves on, so later signals for the
      same build only move the countdown. Server times are put on this
      phone's clock with the offset measured from the server's Date header. */
+  /* Anyone can post on the relays, so an "on its way" signal is only shown
+     once GitHub itself says the repository now holds that version (the
+     version file on main changes the moment the build is pushed). Each
+     version is asked about once. */
+  const soonSeen=new Map();
+  function soonCheck(raw){
+    const v=String(raw).split("|")[0];if(!v||!(v>BUILD)||next||going)return;
+    const known=soonSeen.get(v);if(known===true){soonSay(raw);return}if(known!==undefined)return;
+    if(soonSeen.size>20)return;soonSeen.set(v,null);
+    fetch("https://api.github.com/repos/ZiadAshrafA98/X-n-O/contents/version.json?ref=main",{headers:{accept:"application/vnd.github.raw+json"},cache:"no-store"})
+      .then(r=>r.ok?r.json():null).then(j=>{const ok=!!j&&j.v===v;soonSeen.set(v,ok);if(ok)soonSay(raw)}).catch(()=>soonSeen.delete(v));
+  }
   function soonSay(raw){
     const [v,ts,es]=String(raw).split("|");
     if(!v||!(v>BUILD)||next||going)return;
@@ -8826,7 +9052,7 @@ appSync();
       ann=BROKERS.slice(0,2).map(url=>{try{
         const c=mqtt.connect(url,{clientId:"xnou_"+Math.random().toString(36).slice(2,10),clean:true,connectTimeout:8000,reconnectPeriod:15000,keepalive:60});
         c.on("connect",()=>c.subscribe([ANN,SOON],{qos:0}));
-        c.on("message",(t,m)=>{try{const v=String(m).trim().slice(0,48);if(t===SOON)soonSay(v);else hint(v.split("|")[0],90000)}catch(e){}});
+        c.on("message",(t,m)=>{try{const v=String(m).trim().slice(0,48);if(t===SOON)soonCheck(v);else hint(v.split("|")[0],90000)}catch(e){}});
         c.on("error",()=>{});return c}catch(e){return null}}).filter(Boolean);
     }else if(!on&&ann){const a=ann;ann=null;a.forEach(c=>{try{c.end(true)}catch(e){}})}
   }
