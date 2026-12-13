@@ -2352,7 +2352,7 @@ html:not(.ad-on) .ad-strip{border-top-color:transparent;pointer-events:none}
 .lo-tick{width:18px;height:18px;flex:none;opacity:0;scale:.5;transition:opacity .2s,scale .4s var(--spring)}
 .lang-opt[aria-checked="true"] .lo-tick{opacity:1;scale:1}
 :root[lang="ar"],.lw-layer[lang="ar"]{--sans:Inter,"IBM Plex Sans Arabic",-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif}
-.lw-stage{position:fixed;inset:0;z-index:300;overflow:hidden;background:var(--bg);pointer-events:none}
+.lw-stage{position:fixed;inset:0;z-index:300;overflow:hidden;background:var(--bg);pointer-events:none;border-radius:var(--scr-r,0)}
 .lw-stage>.lw-layer{font-family:var(--sans);position:absolute!important;inset:0!important;width:100%!important;height:100%!important;margin:0!important;background:var(--bg);pointer-events:none}
 .lw-stage .lw-layer,.lw-stage .lw-layer *{animation:none!important;transition:none!important}
 /* in Arabic the page reads right to left, but the board and room codes keep one order for everyone in a room */
@@ -2574,7 +2574,7 @@ html:not(.ad-on) .ad-strip{border-top-color:transparent;pointer-events:none}
   <div class="foot stag"><button class="btn" id="resetScore" type="button" style="width:100%">Reset score</button></div>
   <div class="upd-row stag" id="updRow" data-s="idle" aria-live="polite">
     <span class="upd-ic" aria-hidden="true"><svg class="i-sync" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.4L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.6 4.4L20 16"/><path d="M20 20.5V16h-4.5"/></svg><svg class="i-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><svg class="i-new" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10.5 5 5 5-5"/><path d="M5 20h14"/></svg></span>
-    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.12.08·1444</span></span>
+    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.12.13·1135</span></span>
     <button class="btn" id="updBtn" type="button">Check</button>
   </div>
   </div>
@@ -2760,6 +2760,48 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.
 /* a phone held upright, or any narrow screen tall enough for the stacked layout; a phone on its side is not "narrow" */
 const PHONE_Q="(max-width:1079px) and (orientation:portrait),(max-width:1079px) and (min-height:541px)",LAND_Q="(orientation:landscape) and (max-height:540px)";
 const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+/* ---- the screen's corners ----
+   The full-screen waves (language switch, update notice) draw their glow along the edge of the page. Where
+   the page reaches the edges of the screen (an installed app, or a phone on its side), those edges are the
+   phone's own rounded corners, so the glow follows them instead of drawing a square box inside them.
+   No browser reports the corner radius, so iPhones and iPads are looked up by screen size, other phones
+   get a typical rounding for their size, and a desktop app window gets its window's rounding. */
+const scr=(()=>{
+  const ua=navigator.userAgent||"",ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  const IPH={"375x812":41,"414x896":40,"390x844":47.33,"428x926":53.33,"393x852":55,"430x932":55,"402x874":62,"440x956":62,"420x912":62};
+  const probe=document.createElement("div");probe.setAttribute("aria-hidden","true");
+  probe.style.cssText="position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)";
+  const mm=q=>{try{return matchMedia(q)}catch(e){return null}};
+  const SA=["standalone","fullscreen","minimal-ui","window-controls-overlay"].map(m=>mm(`(display-mode: ${m})`)).filter(Boolean),COARSE=mm("(pointer: coarse)");
+  const installed=()=>navigator.standalone===true||SA.some(q=>q.matches);
+  let r=0,radii="0px";
+  function radius(ib){
+    const a=Math.min(screen.width,screen.height),b=Math.max(screen.width,screen.height);
+    if(COARSE&&COARSE.matches){
+      if(ios){const k=IPH[a+"x"+b];if(k!=null)return k;
+        if(a>=744)return ib>0?18:0;            /* iPads with Face ID round their corners; those with a home button do not */
+        return ib>0?Math.round(a*.14):0}       /* an iPhone not in the list: a home indicator means rounded corners */
+      return Math.round(Math.max(16,Math.min(48,a*.075)))}   /* Android and others: about the usual rounding for the size */
+    if(!installed())return 0;
+    return /Mac/.test(navigator.platform||ua)?10:/Win/.test(navigator.platform||ua)?8:0}  /* an app window on a computer */
+  function apply(){
+    if(!probe.isConnected)document.body.appendChild(probe);
+    const cs=getComputedStyle(probe),it=parseFloat(cs.paddingTop)||0,ir=parseFloat(cs.paddingRight)||0,ib=parseFloat(cs.paddingBottom)||0,il=parseFloat(cs.paddingLeft)||0;
+    const W=innerWidth,H=innerHeight,land=W>H,sw=land?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height),sh=land?Math.min(screen.width,screen.height):Math.max(screen.width,screen.height);
+    const fullW=Math.abs(W-sw)<=2,fullH=Math.abs(H-sh)<=2,desk=!(COARSE&&COARSE.matches);
+    /* an edge of the page is an edge of the screen when the page fills that way, or runs under the system's safe area there */
+    const T=!desk&&(fullH||it>0),B=desk?installed():(fullH||ib>0),L=desk?installed():(fullW||il>0),R=desk?installed():(fullW||ir>0);
+    r=radius(ib);const c=(y,x)=>y&&x?r:0;
+    radii=`${c(T,L)}px ${c(T,R)}px ${c(B,R)}px ${c(B,L)}px`;
+    if(!(T&&L)&&!(T&&R)&&!(B&&R)&&!(B&&L))r=0;
+    document.documentElement.style.setProperty("--scr-r",radii);
+  }
+  const later=()=>requestAnimationFrame(apply);
+  addEventListener("resize",later,{passive:true});addEventListener("orientationchange",later);
+  SA.forEach(q=>{try{q.addEventListener("change",later)}catch(e){}});
+  if(document.body)apply();else addEventListener("DOMContentLoaded",apply,{once:true});
+  return{get r(){return r},get radii(){return radii},apply};
+})();
 const app=$("app");
 
 /* Egyptian Arabic. Exact English text -> Arabic. X, O and "X n O" stay in Latin letters. */
@@ -5376,7 +5418,7 @@ function startPing(){
   clearInterval(pingTimer);
   pingTimer=setInterval(()=>{
     if(!room)return;
-    publish({t:"ping",p:partner,b:"2026.12.08·1444",n:myName,av:myAv});
+    publish({t:"ping",p:partner,b:"2026.12.13·1135",n:myName,av:myAv});
     if(isHost){const now=Date.now(),n=aud.size;for(const [id,t] of aud)if(now-t>PEER_LOST)aud.delete(id);
       if(aud.size!==n){audIds=[...aud.keys()];render()}
       if(partner&&now-partnerSeen>PEER_LOST&&aud.size)fillSeat();else pushRoom()}
@@ -5439,7 +5481,7 @@ function onMessage(m){
   heard.set(m.from,Date.now());
   if(m.t==="away")awayIds.add(m.from);else awayIds.delete(m.from);
   if(m.t==="ping"&&typeof m.n==="string")learnWho(m.from,m.n,m.av);
-  if(m.t==="ping"&&typeof m.b==="string"&&m.b!=="2026.12.08·1444"&&!verWarned){verWarned=true;toast("Someone here is on another version of the game. Refresh to play together smoothly")}
+  if(m.t==="ping"&&typeof m.b==="string"&&m.b!=="2026.12.13·1135"&&!verWarned){verWarned=true;toast("Someone here is on another version of the game. Refresh to play together smoothly")}
   if(m.to&&m.to!==myId)return;
   if(m.t==="cheer"&&typeof m.p==="string")cheerFx(m.p,m.from);
   if(m.t==="handover"&&m.to===myId&&!isHost&&(m.e|0)>hostEpoch&&m.keep){takeOverKeep(m);return}
@@ -6730,7 +6772,7 @@ const BL_POS=(()=>{
 document.addEventListener("visibilitychange",()=>{
   if(!room)return;
   if(document.hidden){publish({t:"away"});return}
-  publish({t:"ping",p:partner,b:"2026.12.08·1444",n:myName,av:myAv});
+  publish({t:"ping",p:partner,b:"2026.12.13·1135",n:myName,av:myAv});
   if(isHost){pushRoom();pushState()}else if(role==="player"&&partner)publish({t:"name",n:myName,av:myAv});
   partnerSeen=Date.now();render();
 });
@@ -8539,7 +8581,7 @@ appSync();
    it can never bounce back to the old one, then loads it at a fresh address
    and says "Updated" once it is in. */
 (function staying(){
-  const BUILD="2026.12.08·1444";
+  const BUILD="2026.12.13·1135";
   const row=$("updRow"),bT=$("updT"),bS=$("updS"),btn=$("updBtn");
   /* 2026.11.27·1403 reads as 27 Nov · 14:03 */
   const pretty=v=>{const m=/^(\d{4})\.(\d\d)\.(\d\d)·(\d\d)(\d\d)$/.exec(v||"");if(!m)return v;
@@ -8595,11 +8637,13 @@ appSync();
      the card slides in and the wave leaves with it, with almost no wind-up,
      so the ring comes out from under the card as it settles */
   let rip=null,ripLoad=null,ripBusy=false;
+  /* the notice's wave covers the whole page, so its glow follows the screen's corners */
+  const ripOpts=()=>({type:"center",palette:"green",prewarm:false,live:false,cornerRadius:scr.r,waveStyle:{anticipation:.03,pull:0,inhale:0,travel:1.6}});
   function ripple(){
     if(rip||ripLoad)return ripLoad||Promise.resolve(rip);
     ripLoad=import("./wave.js").then(m=>{
       try{rip=new m.WaveController(document.body,$("app"),null);
-        rip.update({type:"center",palette:"green",prewarm:false,live:false,waveStyle:{anticipation:.03,pull:0,inhale:0,travel:1.6}})}catch(e){rip=null}
+        rip.update(ripOpts())}catch(e){rip=null}
       return rip;
     }).catch(()=>null);
     return ripLoad;
@@ -8611,6 +8655,7 @@ appSync();
     setTimeout(()=>{
       if(!shown()){ripBusy=false;return}
       const r=stack.getBoundingClientRect();stack.classList.add("upd-glow");
+      try{scr.apply();w.update(ripOpts())}catch(e){}
       try{w.play({source:{x:r.left+r.width*.25,y:r.top+r.height*.4,w:r.width*.5,h:r.height*.6}})}catch(e){}
       setTimeout(()=>stack.classList.remove("upd-glow"),4200);setTimeout(()=>{ripBusy=false},5000);
     },0);
