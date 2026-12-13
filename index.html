@@ -2574,7 +2574,7 @@ html:not(.ad-on) .ad-strip{border-top-color:transparent;pointer-events:none}
   <div class="foot stag"><button class="btn" id="resetScore" type="button" style="width:100%">Reset score</button></div>
   <div class="upd-row stag" id="updRow" data-s="idle" aria-live="polite">
     <span class="upd-ic" aria-hidden="true"><svg class="i-sync" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-4.4L4 8"/><path d="M4 3.5V8h4.5"/><path d="M4 13a8 8 0 0 0 14.6 4.4L20 16"/><path d="M20 20.5V16h-4.5"/></svg><svg class="i-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><svg class="i-new" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10.5 5 5 5-5"/><path d="M5 20h14"/></svg></span>
-    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.12.13·1345</span></span>
+    <span class="inst-t"><b id="updT">Up to date</b><span id="updS">Version 2026.12.13·1505</span></span>
     <button class="btn" id="updBtn" type="button">Check</button>
   </div>
   </div>
@@ -3060,9 +3060,14 @@ function betterEval(a,b){
   if(r[a.v]!==r[b.v])return r[a.v]>r[b.v]?a:b;
   if(a.v==="W")return a.d<=b.d?a:b;if(a.v==="L")return a.d>=b.d?a:b;return a;
 }
-function pickMove(me,op,rule,level){
+/* The computer's dice. In a ranked game they roll from the game's ticket:
+   the same seed and move number always give the same rolls, so the server
+   can replay every move the computer made. Otherwise they are just random. */
+function seededRng(seed,i){let h=2166136261;const t=seed+":"+i;for(let j=0;j<t.length;j++){h^=t.charCodeAt(j);h=Math.imul(h,16777619)}let a=h>>>0;
+  return()=>{a=a+0x6D2B79F5|0;let x=Math.imul(a^a>>>15,1|a);x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296}}
+function pickMove(me,op,rule,level,R=Math.random){
   const ms=evalMoves(me,op,rule);
-  const rnd=a=>a[Math.floor(Math.random()*a.length)];
+  const rnd=a=>a[Math.floor(R()*a.length)];
   const wins=ms.filter(m=>m.v==="W"),draws=ms.filter(m=>m.v==="D"),losses=ms.filter(m=>m.v==="L");
   const immediate=ms.filter(m=>m.d===1&&m.v==="W");
   const best=()=>{
@@ -3074,8 +3079,8 @@ function pickMove(me,op,rule,level){
   if(immediate.length)return immediate[0].c;
   // block opponent's immediate win when possible
   const safe=ms.filter(m=>{const nm=place(me,m.c,rule);return !legal(op,nm,rule).some(c=>winLine(place(op,c,rule)))});
-  if(level==="medium")return Math.random()<.6?best():(safe.length?rnd(safe).c:rnd(ms).c);
-  return Math.random()<.5&&safe.length?rnd(safe).c:rnd(ms).c;
+  if(level==="medium")return R()<.6?best():(safe.length?rnd(safe).c:rnd(ms).c);
+  return R()<.5&&safe.length?rnd(safe).c:rnd(ms).c;
 }
 
 /* ---------- The stay limit, and a computer that looks ahead ---------- */
@@ -3085,7 +3090,7 @@ function pickMove(me,op,rule,level){
    With the limit the game has millions of positions (2.5 M at 4, 6.3 M at 5,
    13.4 M at 6), too many to solve on a phone, so the computer searches a few
    moves ahead instead: negamax with alpha-beta and a transposition table,
-   deepening until its time is up. */
+   deepening to a fixed depth (so every device, and the server, gets the same answer). */
 const STAY_POS={4:2514362,5:6292850,6:13355906};
 function stayMoves(me,ma,op,lim){
   const all=legal(me,op,"M");
@@ -3100,7 +3105,7 @@ function stayPlace(me,ma,m,lim){
   else{const f=mvFrom(m),t=mvTo(m);pairs=me.map((c,i)=>c===f?[t,0]:[c,Math.min(lim||99,ma[i]+1)])}
   pairs.sort((a,b)=>a[0]-b[0]);return[pairs.map(p=>p[0]),pairs.map(p=>p[1])];
 }
-const S_WIN=10000;
+const S_WIN=10000,STAY_DEEP=8;
 /* a quiet position's worth: open two-in-a-rows, the centre */
 function stayEvalPos(me,op){
   let s=0;
@@ -3126,7 +3131,7 @@ function stayNegamax(me,ma,op,oa,lim,depth,alpha,beta,ply,S){
 }
 /* every move scored by looking ahead, as {c, v:"W"|"D"|"L", d, s} like the solver's own */
 function stayEval(me,ma,op,oa,lim,maxDepth,ms){
-  const moves=stayMoves(me,ma,op,lim),S={n:0,end:performance.now()+(ms||200),tt:new Map()};
+  const moves=stayMoves(me,ma,op,lim),S={n:0,end:ms?performance.now()+ms:Infinity,tt:new Map()};
   let done=moves.map(c=>({c,s:0}));
   for(let d=1;d<=maxDepth;d++){
     try{const res=[];
@@ -3137,10 +3142,11 @@ function stayEval(me,ma,op,oa,lim,maxDepth,ms){
   }
   return done.map(r=>r.s>S_WIN-200?{c:r.c,v:"W",d:S_WIN-r.s,s:r.s}:r.s<-(S_WIN-200)?{c:r.c,v:"L",d:S_WIN+r.s,s:r.s}:{c:r.c,v:"D",d:99,s:r.s});
 }
-function stayPick(me,ma,op,oa,lim,level){
-  const rnd=a=>a[Math.floor(Math.random()*a.length)];
-  const deep=level==="perfect"?12:level==="medium"?3:1;
-  const ms=stayEval(me,ma,op,oa,lim,deep,level==="perfect"?260:60);
+/* a fixed depth rather than "until time runs out", so it plays the same on every device and the server can replay it */
+function stayPick(me,ma,op,oa,lim,level,R=Math.random){
+  const rnd=a=>a[Math.floor(R()*a.length)];
+  const deep=level==="perfect"?STAY_DEEP:level==="medium"?3:1;
+  const ms=stayEval(me,ma,op,oa,lim,deep);
   const wins=ms.filter(m=>m.v==="W"),draws=ms.filter(m=>m.v==="D"),losses=ms.filter(m=>m.v==="L");
   const best=()=>{
     if(wins.length){const md=Math.min(...wins.map(m=>m.d));return rnd(wins.filter(m=>m.d===md)).c}
@@ -3150,8 +3156,8 @@ function stayPick(me,ma,op,oa,lim,level){
   if(level==="perfect")return best();
   const now=wins.filter(m=>m.d===1);if(now.length)return now[0].c;
   const safe=ms.filter(m=>m.v!=="L"||m.d>2);
-  if(level==="medium")return Math.random()<.6?best():(safe.length?rnd(safe).c:rnd(ms).c);
-  return Math.random()<.5&&safe.length?rnd(safe).c:rnd(ms).c;
+  if(level==="medium")return R()<.6?best():(safe.length?rnd(safe).c:rnd(ms).c);
+  return R()<.5&&safe.length?rnd(safe).c:rnd(ms).c;
 }
 /* ---------- Player avatars ---------- */
 /* Eight comic heads drawn like the "Made by" portraits: ink outline that gets
@@ -3454,7 +3460,7 @@ function recSave(){store.set("xo.rec",recs)}
 /* called as each round starts: settle the one before it */
 function recNewRound(){
   if(recRound&&recRound.moved&&!recRound.done&&recRound.clean)recResult(recRound,false);
-  recRound=mode==="ai"?{level:opt.level,clean:true,why:"",moved:false,done:false,mine:0,s:turn,r:rule,k:rule==="M"?lim:0,m:[]}:null;
+  recRound=mode==="ai"?{level:opt.level,clean:true,why:"",moved:false,done:false,mine:0,s:turn,r:rule,k:rule==="M"?lim:0,m:[],tk:null}:null;
   recLast=null;
 }
 function recMove(who,c){
@@ -3465,6 +3471,8 @@ function recMove(who,c){
   if(opt.hints==="1"){recRound.clean=false;recRound.why="hints were on"}
   else if(opt.level!==recRound.level){recRound.clean=false;recRound.why="the level changed mid-game"}
   if(who===opt.youAre){recRound.moved=true;recRound.mine++}
+  /* the first move of a round asks the server for its ticket */
+  if(recRound.m.length===1)tkStart();
 }
 function recUndo(){if(recRound){recRound.clean=false;recRound.why="Undo was used"}}
 function recWin(winner){
@@ -3479,6 +3487,7 @@ function recDraw(){
   recRound.done=true;
   if(!recRound.clean||!recRound.moved){recLast={counted:false,why:recRound.why};return}
   recLast={counted:true,draw:true,level:recRound.level,rec:recOf(recRound.level)};
+  lbReport(recRound,"draw");
 }
 function recResult(rd,won){
   const r={...recOf(rd.level)},prevBest=r.best,prevFast=r.fast;
@@ -3488,7 +3497,7 @@ function recResult(rd,won){
     if(r.cur>r.best){r.best=r.cur;r.bg=r.sg.slice(-r.best)}
     if(!r.fast||rd.mine<r.fast){r.fast=rd.mine;r.fg=game}}
   else{r.l++;r.cur=0;r.sg=[]}
-  recs[rd.level]=r;recSave();recRender();if(won)lbPublishSoon();
+  recs[rd.level]=r;recSave();recRender();if(won)lbReport(rd,"win");
   return{counted:true,won,level:rd.level,rec:r,newBest:won&&r.cur>prevBest,newFast:won&&(!prevFast||rd.mine<prevFast),mine:rd.mine};
 }
 /* the record row in the Computer picker */
@@ -3704,25 +3713,48 @@ $("recShare").addEventListener("click",e=>{pickClose(false);openShare(opt.level,
 if(new URLSearchParams(location.search).has("test"))window.__xoBest=()=>pickMove(marks[turn],marks[other(turn)],rule,"perfect");
 
 /* ---------- Leaderboard ---------- */
-/* Every player's best record lives in the game's own database (Supabase).
-   A record is only stored after the server replays each of its winning
-   games with the same rules the board uses below, so a made-up score never
-   gets in. Each player keeps a private key on their device, and only that
-   key can change their row. The board still replays every record it shows. */
+/* The board lives in the game's own database (Supabase), and the server
+   keeps the score. Each round against the computer asks it for a numbered
+   ticket at the first move; the ticket's seed rolls the computer's dice, so
+   when the round comes back as a win or a draw the server replays it and
+   checks every move the computer made. A streak counts tickets in order: a
+   round that never comes back (lost, resigned, left, or played with Undo)
+   ends it. Without a ticket (offline, hints on) a round still counts on this
+   device, just not on the board. Each player keeps a private key on their
+   device, and only that key can speak for their row. */
 const SB_URL="https://fyqvufajkzjnbzzmdgzm.supabase.co",SB_KEY="sb_publishable_7TCMB82bzILi2uZzLAskZg_VGCvaqyH";
 const sbHead={"Content-Type":"application/json",apikey:SB_KEY};
 let lbId=store.get("xo.lbid",null);if(!lbId){lbId="p"+Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-3);store.set("xo.lbid",lbId)}
 let lbKey=store.get("xo.lbkey",null);if(!lbKey){const r=new Uint8Array(24);crypto.getRandomValues(r);lbKey=[...r].map(b=>b.toString(16).padStart(2,"0")).join("");store.set("xo.lbkey",lbKey)}
-let lbTimer=0,lbLevel=null,lbCache=null,lbSent="";
+let lbTimer=0,lbLevel=null,lbCache=null,lbSent=store.get("xo.lbsent","");
+const LB_FN=SB_URL+"/functions/v1/lb-play";
+function lbPost(o){
+  return fetch(LB_FN,{method:"POST",headers:sbHead,body:JSON.stringify({...o,id:lbId,key:lbKey,name:myName,av:myAv}),keepalive:true})
+    .then(r=>r.ok?r.json():null).catch(()=>null);
+}
+function tkStart(){
+  const rd=recRound;if(!rd||mode!=="ai"||rd.tk||!rd.clean||opt.hints==="1"||!navigator.onLine)return;
+  const tk={st:"wait",at:Date.now(),level:rd.level};rd.tk=tk;
+  lbPost({op:"ticket",level:tk.level}).then(j=>{if(rd.tk!==tk)return;
+    if(j&&Number.isInteger(j.n)&&typeof j.seed==="string"&&tk.st==="wait"){tk.st="ready";tk.tn=j.n;tk.seed=j.seed;lbSent=myName+"|"+myAv;store.set("xo.lbsent",lbSent)}
+    else tk.st="fail"});
+}
+/* the computer's dice for its next move: from the ticket when the round has one */
+function aiDice(){const rd=recRound,tk=rd&&rd.tk;return tk&&tk.st==="ready"?seededRng(tk.seed,rd.m.length):Math.random}
+function lbReport(rd,end){
+  const tk=rd&&rd.tk;if(!tk||tk.st!=="ready"||tk.level!==rd.level||!rd.clean)return;
+  tk.st="sent";
+  lbPost({op:"result",tn:tk.tn,end,game:{p:opt.youAre,s:rd.s,r:rd.r,k:rd.k||0,m:rd.m.slice()}});
+}
 function lbEntry(){
   const L={};for(const lv of ["easy","medium","perfect"]){const r=recOf(lv);if(r.w)L[lv]={best:r.best,fast:r.fast,w:r.w,bg:(r.bg||[]).slice(-60),fg:r.fg||null}}
   return Object.keys(L).length?{v:1,id:lbId,n:myName,av:myAv,t:Date.now(),L}:null;
 }
 function lbPublishSoon(){clearTimeout(lbTimer);lbTimer=setTimeout(lbPublish,1500)}
+/* a new name or character reaches the board (only for players the server already knows) */
 function lbPublish(){
-  const e=lbEntry();if(!e)return;const sig=JSON.stringify({...e,t:0});if(sig===lbSent)return;
-  fetch(SB_URL+"/functions/v1/lb-submit",{method:"POST",headers:sbHead,body:JSON.stringify({entry:e,key:lbKey}),keepalive:true})
-    .then(r=>{if(r.ok)lbSent=sig}).catch(()=>{});
+  const sig=myName+"|"+myAv;if(sig===lbSent||!lbEntry())return;
+  lbPost({op:"profile"}).then(j=>{if(j){lbSent=sig;store.set("xo.lbsent",sig)}});
 }
 /* replay one game; returns how many moves the player made if it really was their win, else 0 */
 function perfectOK(me,op,r,c){
@@ -3756,8 +3788,12 @@ function lbVerify(e,level){
 }
 function lbFetch(){
   const ac=new AbortController(),to=setTimeout(()=>ac.abort(),8000);
-  return fetch(SB_URL+"/rest/v1/lb_entries?select=entry&order=updated_at.desc&limit=500",{headers:{apikey:SB_KEY},signal:ac.signal})
-    .then(r=>r.ok?r.json():null).then(d=>Array.isArray(d)?d.map(x=>x&&x.entry).filter(e=>e&&e.v===1&&typeof e.id==="string"):null)
+  /* the top of each level, so a pile of new names can't push the best players off the list */
+  const top=lv=>fetch(SB_URL+`/rest/v1/lb_entries?select=entry&best_${lv}=gt.0&order=best_${lv}.desc&limit=100`,{headers:{apikey:SB_KEY},signal:ac.signal})
+    .then(r=>r.ok?r.json():Promise.reject(r.status));
+  return Promise.all(["easy","medium","perfect"].map(top)).then(ds=>{const got=new Map();
+      for(const d of ds)if(Array.isArray(d))for(const x of d){const e=x&&x.entry;if(e&&e.v===1&&typeof e.id==="string")got.set(e.id,e)}
+      return[...got.values()]})
     .catch(()=>null).finally(()=>clearTimeout(to));
 }
 /* ---------- Loading, then the board ----------
@@ -3797,7 +3833,7 @@ function emptyHTML(){
 async function openBoard(btn){
   lbLevel=lbLevel||opt.level||"perfect";setSeg($("lbLevels"),lbLevel,false);
   openDialog("dlgBoard",btn);
-  if(lbEntry())lbPublishSoon();
+  lbPublishSoon();
   const ul=$("lbList");ul.setAttribute("aria-busy","true");
   const n=skelCount();ul.innerHTML=Array.from({length:n},(_,i)=>skelRow(i)).join("")+'<li class="sr">Loading the board</li>';lbBar();
   /* the stand-ins stay at least a moment, so a quick answer still reads as loading and not as a flicker */
@@ -3805,7 +3841,8 @@ async function openBoard(btn){
   lbCache=data;ul.removeAttribute("aria-busy");lbRender(true);
 }
 function lbRows(){
-  const all=new Map();lbCache.forEach(e=>all.set(e.id,e));const mine=lbEntry();if(mine)all.set(lbId,mine);
+  /* the board shows what the server counted, your own row included */
+  const all=new Map();lbCache.forEach(e=>all.set(e.id,e));
   return[...all.values()].map(e=>lbVerify(e,lbLevel)).filter(Boolean)
     .sort((a,b)=>(b.best-a.best)||((a.fast||99)-(b.fast||99))).slice(0,50);
 }
@@ -4429,7 +4466,13 @@ function onCell(c){
 function maybeAI(){
   clearTimeout(aiTimer);
   if(mode!=="ai"||over||turn!==aiSide)return;
-  aiTimer=setTimeout(()=>{const c=stayOn()?stayPick(marks[turn],ages[turn],marks[other(turn)],ages[other(turn)],lim,opt.level):pickMove(marks[turn],marks[other(turn)],rule,opt.level);applyMove(c)},560);
+  tkStart();
+  /* a ranked round waits (up to 6 s) for its ticket; without one it is played unranked */
+  const go=()=>{const tk=recRound&&recRound.tk;
+    if(tk&&tk.st==="wait"){if(Date.now()-tk.at<6000){aiTimer=setTimeout(go,120);return}tk.st="fail"}
+    const R=aiDice();
+    const c=stayOn()?stayPick(marks[turn],ages[turn],marks[other(turn)],ages[other(turn)],lim,opt.level,R):pickMove(marks[turn],marks[other(turn)],rule,opt.level,R);applyMove(c)};
+  aiTimer=setTimeout(go,560);
 }
 
 /* ---------- Moving by drag ---------- */
@@ -4786,7 +4829,7 @@ function agreeDraw(){
 function aiWinning(){
   const me=turn,op=other(turn);
   let ms;
-  if(stayOn())ms=stayEval(marks[me],ages[me],marks[op],ages[op],lim,10,220);
+  if(stayOn())ms=stayEval(marks[me],ages[me],marks[op],ages[op],lim,STAY_DEEP);
   else ms=evalMoves(marks[me],marks[op],rule);
   return me===aiSide?ms.some(m=>m.v==="W"):ms.length>0&&ms.every(m=>m.v==="L");
 }
@@ -5504,7 +5547,7 @@ function startPing(){
   clearInterval(pingTimer);
   pingTimer=setInterval(()=>{
     if(!room)return;
-    publish({t:"ping",p:partner,b:"2026.12.13·1345",n:myName,av:myAv});
+    publish({t:"ping",p:partner,b:"2026.12.13·1505",n:myName,av:myAv});
     if(isHost){const now=Date.now(),n=aud.size;for(const [id,t] of aud)if(now-t>PEER_LOST)aud.delete(id);
       if(aud.size!==n){audIds=[...aud.keys()];render()}
       if(partner&&now-partnerSeen>PEER_LOST&&aud.size)fillSeat();else pushRoom()}
@@ -5580,7 +5623,7 @@ function onMessage(m){
   heard.set(m.from,Date.now());
   if(m.t==="away")awayIds.add(m.from);else awayIds.delete(m.from);
   if(m.t==="ping"&&typeof m.n==="string")learnWho(m.from,m.n,m.av);
-  if(m.t==="ping"&&typeof m.b==="string"&&m.b!=="2026.12.13·1345"&&!verWarned){verWarned=true;toast("Someone here is on another version of the game. Refresh to play together smoothly")}
+  if(m.t==="ping"&&typeof m.b==="string"&&m.b!=="2026.12.13·1505"&&!verWarned){verWarned=true;toast("Someone here is on another version of the game. Refresh to play together smoothly")}
   if(m.to&&m.to!==myId)return;
   if(m.t==="cheer"&&typeof m.p==="string")cheerFx(m.p,m.from);
   if(m.t==="handover"&&m.to===myId&&!isHost&&m.from===curHost()&&(m.e|0)>hostEpoch&&m.keep){takeOverKeep(m);return}
@@ -6918,7 +6961,7 @@ const BL_POS=(()=>{
 document.addEventListener("visibilitychange",()=>{
   if(!room)return;
   if(document.hidden){publish({t:"away"});return}
-  publish({t:"ping",p:partner,b:"2026.12.13·1345",n:myName,av:myAv});
+  publish({t:"ping",p:partner,b:"2026.12.13·1505",n:myName,av:myAv});
   if(isHost){pushRoom();pushState()}else if(role==="player"&&partner)publish({t:"name",n:myName,av:myAv});
   partnerSeen=Date.now();render();
 });
@@ -8749,7 +8792,7 @@ appSync();
    it can never bounce back to the old one, then loads it at a fresh address
    and says "Updated" once it is in. */
 (function staying(){
-  const BUILD="2026.12.13·1345";
+  const BUILD="2026.12.13·1505";
   const row=$("updRow"),bT=$("updT"),bS=$("updS"),btn=$("updBtn");
   /* 2026.11.27·1403 reads as 27 Nov · 14:03 */
   const pretty=v=>{const m=/^(\d{4})\.(\d\d)\.(\d\d)·(\d\d)(\d\d)$/.exec(v||"");if(!m)return v;
