@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How to play · X n O</title>
+<meta name="description" content="The full rules of X n O: place three marks each, then move one every turn to make a line. The stay limit, levels and online play explained.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://xando.space/how-to-play/">
+<meta property="og:title" content="How to play · X n O">
+<meta property="og:description" content="The full rules of X n O: place three marks each, then move one every turn to make a line. The stay limit, levels and online play explained.">
+<meta property="og:image" content="https://xando.space/og-image.jpg">
+<script>try{const q=new URLSearchParams(location.search).get("lang"),l=q||localStorage.getItem("xo.lang")||((navigator.language||"").startsWith("ar")?"ar":"en"),h=document.documentElement;if(l==="ar"){h.lang="ar";h.dir="rtl"}const t=JSON.parse(localStorage.getItem("xo.theme"));if(t==="light"||t==="dark")h.dataset.theme=t}catch(e){}</script>
+<style>@font-face{font-family:Inter;font-weight:400;font-display:swap;src:url(/fonts/inter-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:Inter;font-weight:500;font-display:swap;src:url(/fonts/inter-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:Inter;font-weight:600;font-display:swap;src:url(/fonts/inter-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"IBM Plex Sans Arabic";font-weight:400;font-display:swap;src:url(/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}@font-face{font-family:"IBM Plex Sans Arabic";font-weight:500;font-display:swap;src:url(/fonts/ibm-plex-sans-arabic-arabic-500-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}@font-face{font-family:"IBM Plex Sans Arabic";font-weight:600;font-display:swap;src:url(/fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}</style>
+<style>
+:root{--bg:#101011;--ink:#f5f5f5;--ink-2:#d8d8dc;--mute:#9b9ba1;--faint:#8a8a90;--chip:#1c1c1e;--chip-2:#242427;--hair:rgba(255,255,255,.07);--out:cubic-bezier(.22,1,.36,1);color-scheme:dark}
+:root[data-theme="light"]{--bg:#f6f6f7;--ink:#0d0d0d;--ink-2:#2a2a2e;--mute:#5e6073;--faint:#66666c;--chip:#fff;--chip-2:#f1f1f3;--hair:rgba(0,0,0,.08);color-scheme:light}
+@view-transition{navigation:auto}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100dvh;background:var(--bg);color:var(--ink);font:400 15px/1.55 Inter,"IBM Plex Sans Arabic",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+:root[lang="ar"] .en,:root:not([lang="ar"]) .ar{display:none!important}
+.wrap{max-width:600px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(32px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;height:44px}
+.logo{font:600 20px Inter,sans-serif;letter-spacing:-.04em;color:var(--ink);text-decoration:none;direction:ltr}
+.btns{display:flex;align-items:center;gap:14px}
+.chip{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 15px;border:0;border-radius:999px;background:var(--chip);color:var(--ink);text-decoration:none;font:500 14px/1 inherit;font-family:inherit;cursor:pointer;transition:background-color .2s ease,scale .16s var(--out)}
+.chip:hover{background:var(--chip-2)}.chip:active{scale:.96}
+.chip svg{width:16px;height:16px;flex:none}
+:root[dir="rtl"] .chip .bk{transform:scaleX(-1)}
+h1{margin:28px 4px 4px;font-size:30px;line-height:1.15;font-weight:600;letter-spacing:-.03em}
+:root[lang="ar"] h1{letter-spacing:0}
+.lead{margin:0 4px 20px;color:var(--mute)}
+.list{display:grid;border-radius:22px;background:var(--chip);overflow:hidden}
+.row{display:flex;gap:14px;padding:15px 16px}
+.row+.row{border-top:1px solid var(--hair)}
+.ic{width:36px;height:36px;flex:none;border-radius:11px;background:color-mix(in srgb,var(--ink) 7%,transparent);display:grid;place-items:center;color:var(--ink-2)}
+.ic svg{width:18px;height:18px}
+.row b{display:block;font-size:15px;font-weight:600;margin-bottom:2px}
+.row p{margin:0;font-size:13.5px;color:var(--mute)}
+.row a{color:var(--ink);text-underline-offset:3px;overflow-wrap:anywhere}
+.foot{margin:18px 4px 0;font-size:12.5px;color:var(--faint);text-align:center}
+/* the page comes in softly */
+.wrap>*{animation:in .5s var(--out) backwards}
+.wrap>:nth-child(2){animation-delay:.04s}.wrap>:nth-child(3){animation-delay:.08s}.wrap>:nth-child(4){animation-delay:.12s}
+@keyframes in{from{opacity:0;transform:translateY(8px);filter:blur(3px)}}
+@media (prefers-reduced-motion:reduce){.wrap>*{animation:none}}
+/* a phone on its side: wider page, the rows in two columns, so most of it shows at once */
+@media (orientation:landscape) and (max-height:540px){
+  .wrap{max-width:920px;padding-top:max(10px,env(safe-area-inset-top))}
+  h1{margin-top:12px;font-size:26px}
+  .lead{margin-bottom:14px}
+  .list{grid-template-columns:1fr 1fr;column-gap:1px;background:var(--hair)}
+  .row,.row+.row{border-top:0;background:var(--chip)}
+  .row:nth-child(n+3){border-top:1px solid var(--hair)}
+  .row:last-child{grid-column:1/-1}
+}
+</style>
+<style>
+.art h2{margin:30px 4px 8px;font-size:20px;line-height:1.25;font-weight:600;letter-spacing:-.02em}
+:root[lang="ar"] .art h2{letter-spacing:0}
+.art p{margin:0 4px 12px;color:var(--ink-2)}
+.art ul,.art ol{margin:0 4px 14px;padding-inline-start:22px;color:var(--ink-2)}
+.art li{margin:0 0 6px}
+.art b{color:var(--ink);font-weight:600}
+.art a{color:var(--ink);text-underline-offset:3px}
+.card{border-radius:22px;background:var(--chip);padding:16px 18px;margin:0 0 14px}
+.card p:last-child,.card ul:last-child{margin-bottom:0}
+.boards{display:flex;flex-wrap:wrap;gap:18px;justify-content:center;margin:6px 0 16px}
+.bdw{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12.5px;color:var(--mute);max-width:150px;text-align:center}
+.bd{display:grid;grid-template-columns:repeat(3,34px);grid-template-rows:repeat(3,34px);gap:4px;direction:ltr}
+.bd i{border-radius:9px;background:var(--chip-2);display:grid;place-items:center;font:600 18px Inter,sans-serif;font-style:normal;color:var(--ink)}
+.bd i.o{color:var(--mute)}
+.bd i.hi{outline:2px solid var(--ink);outline-offset:-2px}
+.bd i.from{opacity:.35}
+.next{display:grid;gap:10px;margin:26px 0 0}
+.next a{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 18px;border-radius:18px;background:var(--chip);color:var(--ink);text-decoration:none;transition:background-color .2s ease}
+.next a:hover{background:var(--chip-2)}
+.next small{display:block;color:var(--mute);font-size:13px}
+.next svg{width:18px;height:18px;flex:none}
+:root[dir="rtl"] .next svg{transform:scaleX(-1)}
+.play{display:flex;justify-content:center;margin:22px 0 4px}
+.play a{display:inline-flex;align-items:center;height:48px;padding:0 26px;border-radius:999px;background:var(--ink);color:var(--bg);text-decoration:none;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="chip" id="back" href="/"><svg class="bk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span class="en">Back to the game</span><span class="ar">ارجع للعبة</span></a>
+    <div class="btns">
+      <button class="chip" id="lang" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span class="en">العربية</span><span class="ar">English</span></button>
+      <a class="logo" href="/">X n O</a>
+    </div>
+  </div>
+  <h1><span class="en">How to play</span><span class="ar">إزاي تلعب</span></h1>
+  <p class="lead"><span class="en">The rules of X n O in three steps, with pictures.</span><span class="ar">قواعد X n O في تلات خطوات، بالصور.</span></p>
+  <article class="art">
+<h2><span class="en">The game</span><span class="ar">اللعبة</span></h2>
+<p><span class="en">X n O is tic-tac-toe with one change. Each player only ever has three marks. Once all six are on the board, nobody adds a new one. Instead, on every turn you pick up one of your own marks and move it to any empty square. The first player to get three in a row wins.</span><span class="ar">X n O هي إكس أو بتغيير واحد. كل لاعب معاه تلات علامات بس. لما الست علامات ينزلوا على اللوحة، محدش بيحط علامة جديدة. بدل كده، كل دور بتشيل علامة من علاماتك وتحطها في أي مربع فاضي. أول واحد يعمل تلاتة على خط واحد يكسب.</span></p>
+<p><span class="en">Classic tic-tac-toe almost always ends in a draw once both players know the tricks. Moving marks keeps the board alive, so a game ends with a winner far more often.</span><span class="ar">الإكس أو العادية تقريبًا دايمًا بتخلص تعادل لما الاتنين يعرفوا الحركات. تحريك العلامات بيخلّي اللوحة شغالة، فالدور غالبًا بيخلص بفايز.</span></p>
+<h2><span class="en">Step 1: place three marks each</span><span class="ar">الخطوة ١: كل واحد يحط تلات علامات</span></h2>
+<p><span class="en">Players take turns putting a mark on an empty square, exactly like normal tic-tac-toe. X goes first unless you change who starts. If you make three in a row while placing, you win straight away.</span><span class="ar">اللاعبين بيلعبوا بالدور ويحطوا علامة في مربع فاضي، زي الإكس أو العادية بالظبط. X بيبدأ إلا لو غيّرت مين يبدأ. لو عملت تلاتة على خط وانت بتحط، تكسب على طول.</span></p>
+<div class="boards"><div class="bdw"><div class="bd" role="img" aria-label="After four marks"><i class="">X</i><i class=""></i><i class="o">O</i><i class=""></i><i class="">X</i><i class=""></i><i class=""></i><i class="o">O</i><i class=""></i></div><span><span class="en">After four marks</span><span class="ar">بعد أربع علامات</span></span></div><div class="bdw"><div class="bd" role="img" aria-label="All six are down"><i class="">X</i><i class=""></i><i class="o">O</i><i class="o">O</i><i class="">X</i><i class="">X</i><i class=""></i><i class="o">O</i><i class=""></i></div><span><span class="en">All six are down</span><span class="ar">الست علامات نزلوا</span></span></div></div>
+<h2><span class="en">Step 2: move one mark each turn</span><span class="ar">الخطوة ٢: حرّك علامة كل دور</span></h2>
+<p><span class="en">From the seventh turn on, tap one of your marks, then tap any empty square. The mark jumps there. It doesn't have to be next to where it was. You must move on your turn; you can't pass.</span><span class="ar">من الدور السابع، دوس على علامة من علاماتك، وبعدين دوس على أي مربع فاضي. العلامة بتنط هناك. مش لازم تكون جنب مكانها القديم. لازم تحرّك في دورك، مينفعش تعدّي.</span></p>
+<div class="boards"><div class="bdw"><div class="bd" role="img" aria-label="X picks up the top-left mark"><i class="hi">X</i><i class=""></i><i class="o">O</i><i class="o">O</i><i class="">X</i><i class="">X</i><i class=""></i><i class="o">O</i><i class=""></i></div><span><span class="en">X picks up the top-left mark</span><span class="ar">X بيشيل العلامة اللي فوق على الشمال</span></span></div><div class="bdw"><div class="bd" role="img" aria-label="and moves it to the top middle"><i class=""></i><i class="hi">X</i><i class="o">O</i><i class="o">O</i><i class="">X</i><i class="">X</i><i class=""></i><i class="o">O</i><i class=""></i></div><span><span class="en">and moves it to the top middle</span><span class="ar">ويحطها في النص اللي فوق</span></span></div></div>
+<h2><span class="en">Step 3: make a line</span><span class="ar">الخطوة ٣: اعمل خط</span></h2>
+<p><span class="en">Three of your marks in a row, a column or a diagonal wins the round. The winning line lights up, and the score goes up by one. You can play as many rounds as you like.</span><span class="ar">تلات علامات ليك في صف أو عمود أو قطر بيكسبوا الجولة. خط الفوز بينوّر، والنتيجة بتزيد واحد. تقدر تلعب جولات قد ما تحب.</span></p>
+<h2><span class="en">The stay limit</span><span class="ar">حد البقاء</span></h2>
+<p><span class="en">To stop games from stalling, a mark can only stay put for a few of its side's turns. The default is five. After that, that mark has to be the one you move. If two marks are overdue, you move one of the oldest. A small number under each mark shows how long it has been sitting. You can change the limit in Settings:</span><span class="ar">عشان الدور ميقفش، العلامة تقدر تفضل في مكانها عدد أدوار محدود بس. الافتراضي خمسة. بعدها لازم تحرّك العلامة دي بالذات. لو علامتين عدّوا الحد، بتحرّك واحدة من الأقدم. فيه رقم صغير تحت كل علامة بيقول هي قاعدة بقالها قد إيه. تقدر تغيّر الحد من الإعدادات:</span></p>
+<ul><li><span class="en"><b>4, 5 or 6</b>: a fixed limit. Lower means faster, sharper games.</span><span class="ar"><b>٤ أو ٥ أو ٦</b>: حد ثابت. كل ما يقل، الدور بيبقى أسرع وأحدّ.</span></li><li><span class="en"><b>Random</b>: a new limit for each round.</span><span class="ar"><b>عشوائي</b>: حد جديد كل جولة.</span></li><li><span class="en"><b>Any</b>: no limit. Marks can stay forever.</span><span class="ar"><b>مفتوح</b>: من غير حد. العلامات تقدر تفضل على طول.</span></li></ul>
+<h2><span class="en">Ways to play</span><span class="ar">طرق اللعب</span></h2>
+<ul><li><span class="en"><b>Same device</b>: pass the phone back and forth with a friend.</span><span class="ar"><b>نفس الجهاز</b>: تتبادلوا الموبايل انت وصاحبك.</span></li><li><span class="en"><b>Computer</b>: three levels. Easy makes mistakes. Medium plays well but slips. Hard plays the best move it can find.</span><span class="ar"><b>الكمبيوتر</b>: تلات مستويات. السهل بيغلط. المتوسط بيلعب كويس بس بيغلط ساعات. الصعب بيلعب أحسن حركة يلاقيها.</span></li><li><span class="en"><b>Online</b>: make a room and share the link, a five-character code or a QR code. Or tap Find a match to play someone who is online now. Friends can join a room to watch and cheer.</span><span class="ar"><b>أونلاين</b>: اعمل أوضة وابعت اللينك أو كود من خمس حروف أو QR. أو دوس على دوّر على ماتش عشان تلعب مع حد أونلاين دلوقتي. صحابك يقدروا يدخلوا الأوضة يتفرجوا ويشجعوا.</span></li></ul>
+<p><span class="en">The game works offline, needs no account, and you can install it on your home screen like an app. It's in English, Arabic and Egyptian Arabic.</span><span class="ar">اللعبة بتشتغل من غير نت، ومش محتاجة حساب، وتقدر تنزّلها على الشاشة الرئيسية زي أي أبلكيشن. موجودة بالإنجليزي والعربي والمصري.</span></p>
+<div class="card"><p><span class="en"><b>New here?</b> The game has a 30-second tutorial that walks you through your first moves. Open the game and tap Learn to play.</span><span class="ar"><b>أول مرة؟</b> اللعبة فيها شرح في ٣٠ ثانية بيمشّيك في أول حركاتك. افتح اللعبة ودوس على اتعلم تلعب.</span></p></div>
+  </article>
+  <div class="play"><a href="/"><span class="en">Play X n O</span><span class="ar">العب X n O</span></a></div>
+  <nav class="next" aria-label="More"><a href="/strategy/"><span><span class="en">Strategy guide</span><span class="ar">دليل الخطط</span><small><span class="en">What the solver found</span><span class="ar">اللي الحل الكامل للعبة لقاه</span></small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></a><a href="/about/"><span><span class="en">About X n O</span><span class="ar">عن X n O</span><small><span class="en">Who made it, and why</span><span class="ar">مين عملها وليه</span></small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></a><a href="/privacy/"><span><span class="en">Privacy</span><span class="ar">الخصوصية</span><small><span class="en">What the game keeps, and the ads</span><span class="ar">اللعبة بتحفظ إيه، والإعلانات</span></small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></a></nav>
+  <p class="foot">© 2026 Ziad Ashraf &amp; Adham Salah</p>
+</div>
+<script>
+/* back to the game: step back in history when the game is the page before, so it comes back as it was, without loading again */
+document.getElementById("back").addEventListener("click",e=>{try{const r=document.referrer&&new URL(document.referrer);if(r&&r.origin===location.origin&&!/^\/(privacy|how-to-play|strategy|about)/.test(r.pathname)&&history.length>1){e.preventDefault();history.back()}}catch(err){}});
+document.getElementById("lang").addEventListener("click",()=>{const h=document.documentElement,l=h.lang==="ar"?"en":"ar";
+  const go=()=>{h.lang=l;h.dir=l==="ar"?"rtl":"ltr";try{localStorage.setItem("xo.lang",l)}catch(e){}};
+  if(document.startViewTransition&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.startViewTransition(go);else go()});
+</script>
+</body>
+</html>

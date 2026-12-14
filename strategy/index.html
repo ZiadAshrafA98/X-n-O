@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Strategy guide · X n O</title>
+<meta name="description" content="X n O solved: 3,602 positions, a draw with perfect play, the only safe replies to each opening, and tips for winning the moving phase.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://xando.space/strategy/">
+<meta property="og:title" content="Strategy guide · X n O">
+<meta property="og:description" content="X n O solved: 3,602 positions, a draw with perfect play, the only safe replies to each opening, and tips for winning the moving phase.">
+<meta property="og:image" content="https://xando.space/og-image.jpg">
+<script>try{const q=new URLSearchParams(location.search).get("lang"),l=q||localStorage.getItem("xo.lang")||((navigator.language||"").startsWith("ar")?"ar":"en"),h=document.documentElement;if(l==="ar"){h.lang="ar";h.dir="rtl"}const t=JSON.parse(localStorage.getItem("xo.theme"));if(t==="light"||t==="dark")h.dataset.theme=t}catch(e){}</script>
+<style>@font-face{font-family:Inter;font-weight:400;font-display:swap;src:url(/fonts/inter-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:Inter;font-weight:500;font-display:swap;src:url(/fonts/inter-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:Inter;font-weight:600;font-display:swap;src:url(/fonts/inter-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"IBM Plex Sans Arabic";font-weight:400;font-display:swap;src:url(/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}@font-face{font-family:"IBM Plex Sans Arabic";font-weight:500;font-display:swap;src:url(/fonts/ibm-plex-sans-arabic-arabic-500-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}@font-face{font-family:"IBM Plex Sans Arabic";font-weight:600;font-display:swap;src:url(/fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}</style>
+<style>
+:root{--bg:#101011;--ink:#f5f5f5;--ink-2:#d8d8dc;--mute:#9b9ba1;--faint:#8a8a90;--chip:#1c1c1e;--chip-2:#242427;--hair:rgba(255,255,255,.07);--out:cubic-bezier(.22,1,.36,1);color-scheme:dark}
+:root[data-theme="light"]{--bg:#f6f6f7;--ink:#0d0d0d;--ink-2:#2a2a2e;--mute:#5e6073;--faint:#66666c;--chip:#fff;--chip-2:#f1f1f3;--hair:rgba(0,0,0,.08);color-scheme:light}
+@view-transition{navigation:auto}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100dvh;background:var(--bg);color:var(--ink);font:400 15px/1.55 Inter,"IBM Plex Sans Arabic",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+:root[lang="ar"] .en,:root:not([lang="ar"]) .ar{display:none!important}
+.wrap{max-width:600px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(32px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;height:44px}
+.logo{font:600 20px Inter,sans-serif;letter-spacing:-.04em;color:var(--ink);text-decoration:none;direction:ltr}
+.btns{display:flex;align-items:center;gap:14px}
+.chip{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 15px;border:0;border-radius:999px;background:var(--chip);color:var(--ink);text-decoration:none;font:500 14px/1 inherit;font-family:inherit;cursor:pointer;transition:background-color .2s ease,scale .16s var(--out)}
+.chip:hover{background:var(--chip-2)}.chip:active{scale:.96}
+.chip svg{width:16px;height:16px;flex:none}
+:root[dir="rtl"] .chip .bk{transform:scaleX(-1)}
+h1{margin:28px 4px 4px;font-size:30px;line-height:1.15;font-weight:600;letter-spacing:-.03em}
+:root[lang="ar"] h1{letter-spacing:0}
+.lead{margin:0 4px 20px;color:var(--mute)}
+.list{display:grid;border-radius:22px;background:var(--chip);overflow:hidden}
+.row{display:flex;gap:14px;padding:15px 16px}
+.row+.row{border-top:1px solid var(--hair)}
+.ic{width:36px;height:36px;flex:none;border-radius:11px;background:color-mix(in srgb,var(--ink) 7%,transparent);display:grid;place-items:center;color:var(--ink-2)}
+.ic svg{width:18px;height:18px}
+.row b{display:block;font-size:15px;font-weight:600;margin-bottom:2px}
+.row p{margin:0;font-size:13.5px;color:var(--mute)}
+.row a{color:var(--ink);text-underline-offset:3px;overflow-wrap:anywhere}
+.foot{margin:18px 4px 0;font-size:12.5px;color:var(--faint);text-align:center}
+/* the page comes in softly */
+.wrap>*{animation:in .5s var(--out) backwards}
+.wrap>:nth-child(2){animation-delay:.04s}.wrap>:nth-child(3){animation-delay:.08s}.wrap>:nth-child(4){animation-delay:.12s}
+@keyframes in{from{opacity:0;transform:translateY(8px);filter:blur(3px)}}
+@media (prefers-reduced-motion:reduce){.wrap>*{animation:none}}
+/* a phone on its side: wider page, the rows in two columns, so most of it shows at once */
+@media (orientation:landscape) and (max-height:540px){
+  .wrap{max-width:920px;padding-top:max(10px,env(safe-area-inset-top))}
+  h1{margin-top:12px;font-size:26px}
+  .lead{margin-bottom:14px}
+  .list{grid-template-columns:1fr 1fr;column-gap:1px;background:var(--hair)}
+  .row,.row+.row{border-top:0;background:var(--chip)}
+  .row:nth-child(n+3){border-top:1px solid var(--hair)}
+  .row:last-child{grid-column:1/-1}
+}
+</style>
+<style>
+.art h2{margin:30px 4px 8px;font-size:20px;line-height:1.25;font-weight:600;letter-spacing:-.02em}
+:root[lang="ar"] .art h2{letter-spacing:0}
+.art p{margin:0 4px 12px;color:var(--ink-2)}
+.art ul,.art ol{margin:0 4px 14px;padding-inline-start:22px;color:var(--ink-2)}
+.art li{margin:0 0 6px}
+.art b{color:var(--ink);font-weight:600}
+.art a{color:var(--ink);text-underline-offset:3px}
+.card{border-radius:22px;background:var(--chip);padding:16px 18px;margin:0 0 14px}
+.card p:last-child,.card ul:last-child{margin-bottom:0}
+.boards{display:flex;flex-wrap:wrap;gap:18px;justify-content:center;margin:6px 0 16px}
+.bdw{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12.5px;color:var(--mute);max-width:150px;text-align:center}
+.bd{display:grid;grid-template-columns:repeat(3,34px);grid-template-rows:repeat(3,34px);gap:4px;direction:ltr}
+.bd i{border-radius:9px;background:var(--chip-2);display:grid;place-items:center;font:600 18px Inter,sans-serif;font-style:normal;color:var(--ink)}
+.bd i.o{color:var(--mute)}
+.bd i.hi{outline:2px solid var(--ink);outline-offset:-2px}
+.bd i.from{opacity:.35}
+.next{display:grid;gap:10px;margin:26px 0 0}
+.next a{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 18px;border-radius:18px;background:var(--chip);color:var(--ink);text-decoration:none;transition:background-color .2s ease}
+.next a:hover{background:var(--chip-2)}
+.next small{display:block;color:var(--mute);font-size:13px}
+.next svg{width:18px;height:18px;flex:none}
+:root[dir="rtl"] .next svg{transform:scaleX(-1)}
+.play{display:flex;justify-content:center;margin:22px 0 4px}
+.play a{display:inline-flex;align-items:center;height:48px;padding:0 26px;border-radius:999px;background:var(--ink);color:var(--bg);text-decoration:none;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="chip" id="back" href="/"><svg class="bk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span class="en">Back to the game</span><span class="ar">ارجع للعبة</span></a>
+    <div class="btns">
+      <button class="chip" id="lang" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span class="en">العربية</span><span class="ar">English</span></button>
+      <a class="logo" href="/">X n O</a>
+    </div>
+  </div>
+  <h1><span class="en">Strategy guide</span><span class="ar">دليل الخطط</span></h1>
+  <p class="lead"><span class="en">What a complete solve of the game teaches about winning.</span><span class="ar">اللي الحل الكامل للعبة بيعلّمه عن الفوز.</span></p>
+  <article class="art">
+<h2><span class="en">What the solver found</span><span class="ar">الحل الكامل قال إيه</span></h2>
+<p><span class="en">Without the stay limit, X n O is small enough to solve completely. Our solver looks at every one of its <b>3,602 positions</b> and works out whether the player to move wins, loses or draws with perfect play. On these rules the Hard computer plays straight from this table, so it never makes a mistake.</span><span class="ar">من غير حد البقاء، X n O صغيرة كفاية إنها تتحل بالكامل. الحل بتاعنا بيبص على كل وضع من <b>٣٦٠٢ وضع</b> ويحدد اللي عليه الدور هيكسب ولا يخسر ولا يتعادل لو لعب صح. في القواعد دي الكمبيوتر الصعب بيلعب من الجدول ده على طول، فعمره ما بيغلط.</span></p>
+<p><span class="en">Here is what that table says:</span><span class="ar">وده اللي الجدول بيقوله:</span></p>
+<ul><li><span class="en"><b>It's a draw with perfect play.</b> No first move wins by force. Every one of X's nine openings leads to a draw if both sides play perfectly.</span><span class="ar"><b>لو الاتنين لعبوا صح، تعادل.</b> مفيش أول حركة بتكسب بالعافية. كل افتتاحية من التسعة بتاعة X بتوصل لتعادل لو الطرفين لعبوا مظبوط.</span></li><li><span class="en"><b>But the draw is narrow.</b> Of the 2,830 positions that aren't drawn, the player to move wins in 2,278. One slip is usually enough to lose.</span><span class="ar"><b>بس التعادل ضيق.</b> من ٢٨٣٠ وضع مش تعادل، اللي عليه الدور بيكسب في ٢٢٧٨. غلطة واحدة غالبًا كفاية إنك تخسر.</span></li><li><span class="en"><b>The moment all six marks are down matters most.</b> In 90% of those positions (1,056 of 1,172), whoever moves next can force a win. Placing is not a warm-up. It decides most games.</span><span class="ar"><b>اللحظة اللي الست علامات بينزلوا فيها هي الأهم.</b> في ٩٠٪ من الأوضاع دي (١٠٥٦ من ١١٧٢)، اللي عليه الدور يقدر يكسب بالعافية. الحطّ مش تسخين. هو اللي بيحسم أغلب الأدوار.</span></li></ul>
+<h2><span class="en">Answering the first move</span><span class="ar">إزاي ترد على أول حركة</span></h2>
+<p><span class="en">If you play O, your first reply is the most dangerous move of the game. The solver shows that the wrong reply loses within six moves.</span><span class="ar">لو انت O، أول رد ليك هو أخطر حركة في الدور كله. الحل بيوضح إن الرد الغلط بيخسّرك في خلال ست حركات.</span></p>
+<div class="boards"><div class="bdw"><div class="bd" role="img" aria-label="X in a corner: only the centre is safe"><i class="">X</i><i class=""></i><i class=""></i><i class=""></i><i class="hi"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></div><span><span class="en">X in a corner: only the centre is safe</span><span class="ar">X في الركن: النص بس اللي آمن</span></span></div><div class="bdw"><div class="bd" role="img" aria-label="X in the centre: any corner is safe"><i class="hi"></i><i class=""></i><i class="hi"></i><i class=""></i><i class="">X</i><i class=""></i><i class="hi"></i><i class=""></i><i class="hi"></i></div><span><span class="en">X in the centre: any corner is safe</span><span class="ar">X في النص: أي ركن آمن</span></span></div><div class="bdw"><div class="bd" role="img" aria-label="X on an edge: four safe squares"><i class="hi"></i><i class="">X</i><i class="hi"></i><i class=""></i><i class="hi"></i><i class=""></i><i class=""></i><i class="hi"></i><i class=""></i></div><span><span class="en">X on an edge: four safe squares</span><span class="ar">X على جنب: أربع مربعات آمنة</span></span></div></div>
+<ul><li><span class="en"><b>X takes a corner:</b> you must take the centre. All seven other replies lose.</span><span class="ar"><b>X خد ركن:</b> لازم تاخد النص. السبع ردود التانيين بيخسّروا.</span></li><li><span class="en"><b>X takes the centre:</b> take any corner. All four edges lose.</span><span class="ar"><b>X خد النص:</b> خد أي ركن. الأربع جناب بيخسّروا.</span></li><li><span class="en"><b>X takes an edge:</b> you have four safe replies: the two corners next to it, the centre, or the edge straight across. The other four lose.</span><span class="ar"><b>X خد جنب:</b> عندك أربع ردود آمنة: الركنين اللي جنبه، أو النص، أو الجنب اللي قصاده على طول. الأربعة التانيين بيخسّروا.</span></li></ul>
+<h2><span class="en">Tips for the moving phase</span><span class="ar">نصايح لمرحلة التحريك</span></h2>
+<ol><li><span class="en"><b>Count before you place your third mark.</b> When the sixth mark lands, the player to move usually has a forced win. Make sure that player is you, or that your opponent has no line ready.</span><span class="ar"><b>احسبها قبل ما تحط علامتك التالتة.</b> لما العلامة السادسة تنزل، اللي عليه الدور غالبًا معاه فوز مضمون. اتأكد إنه انت، أو إن خصمك مفيش عنده خط جاهز.</span></li><li><span class="en"><b>Every move opens a square.</b> The square you leave is free for your opponent. Before you move a mark, check what that empty square gives them.</span><span class="ar"><b>كل حركة بتفضّي مربع.</b> المربع اللي بتسيبه بيبقى فاضي لخصمك. قبل ما تحرّك، شوف المربع ده هيدّيله إيه.</span></li><li><span class="en"><b>Make two threats at once.</b> One threat gets blocked. Two lines that each need one more mark can't both be stopped.</span><span class="ar"><b>اعمل تهديدين مع بعض.</b> تهديد واحد بيتقفل. خطين كل واحد ناقصه علامة مينفعش يتقفلوا الاتنين.</span></li><li><span class="en"><b>Blocking is not enough.</b> A mark that only blocks can be forced to move later. Prefer blocks that also build a line of your own.</span><span class="ar"><b>القفل لوحده مش كفاية.</b> العلامة اللي بتقفل بس ممكن تتجبر تتحرك بعدين. اختار قفل بيبني خط ليك كمان.</span></li><li><span class="en"><b>Watch the stay counters.</b> With a stay limit, you can see which mark your opponent will soon be forced to move. Plan for the hole it will leave.</span><span class="ar"><b>راقب عدّاد البقاء.</b> مع حد البقاء، تقدر تشوف أنهي علامة خصمك هيتجبر يحرّكها قريب. خطط للفراغ اللي هتسيبه.</span></li></ol>
+<h2><span class="en">With the stay limit</span><span class="ar">مع حد البقاء</span></h2>
+<p><span class="en">The stay limit makes the game much bigger. With a limit of 4 there are about 2.5 million positions, about 6.3 million with 5, and about 13.4 million with 6. That is too many to solve on a phone, so on these rules the computer thinks a few moves ahead instead of using a complete table. On Hard it searches up to twelve moves deep. Forced moves also become a weapon: if you know your opponent's oldest mark must move next turn, you can set a trap around the square it will leave.</span><span class="ar">حد البقاء بيكبّر اللعبة جدًا. مع حد ٤ فيه حوالي ٢٫٥ مليون وضع، وحوالي ٦٫٣ مليون مع ٥، وحوالي ١٣٫٤ مليون مع ٦. ده كتير على إنه يتحل على موبايل، فمع القواعد دي الكمبيوتر بيفكر كام حركة لقدام بدل ما يستخدم جدول كامل. في الصعب بيدوّر لحد اتناشر حركة. والحركات الإجبارية بتبقى سلاح: لو عارف إن أقدم علامة لخصمك لازم تتحرك الدور الجاي، تقدر تنصب فخ حوالين المربع اللي هتسيبه.</span></p>
+<div class="card"><p><span class="en"><b>Practice against Hard with the stay limit set to Any.</b> It plays the solver's moves, so every game you don't lose is proof you found the right reply. Wins against it count on the leaderboard, and every game there is replayed to check it was really won.</span><span class="ar"><b>اتمرّن قدام الصعب وحد البقاء على مفتوح.</b> بيلعب حركات الحل الكامل، فكل دور مش بتخسره دليل إنك لقيت الرد الصح. الفوز عليه بيتحسب في لوحة الأبطال، وكل دور هناك بيتعاد عشان نتأكد إنه اتكسب بجد.</span></p></div>
+  </article>
+  <div class="play"><a href="/"><span class="en">Play X n O</span><span class="ar">العب X n O</span></a></div>
+  <nav class="next" aria-label="More"><a href="/how-to-play/"><span><span class="en">How to play</span><span class="ar">إزاي تلعب</span><small><span class="en">The rules, step by step</span><span class="ar">القواعد خطوة بخطوة</span></small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></a><a href="/about/"><span><span class="en">About X n O</span><span class="ar">عن X n O</span><small><span class="en">Who made it, and why</span><span class="ar">مين عملها وليه</span></small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></a><a href="/privacy/"><span><span class="en">Privacy</span><span class="ar">الخصوصية</span><small><span class="en">What the game keeps, and the ads</span><span class="ar">اللعبة بتحفظ إيه، والإعلانات</span></small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></a></nav>
+  <p class="foot">© 2026 Ziad Ashraf &amp; Adham Salah</p>
+</div>
+<script>
+/* back to the game: step back in history when the game is the page before, so it comes back as it was, without loading again */
+document.getElementById("back").addEventListener("click",e=>{try{const r=document.referrer&&new URL(document.referrer);if(r&&r.origin===location.origin&&!/^\/(privacy|how-to-play|strategy|about)/.test(r.pathname)&&history.length>1){e.preventDefault();history.back()}}catch(err){}});
+document.getElementById("lang").addEventListener("click",()=>{const h=document.documentElement,l=h.lang==="ar"?"en":"ar";
+  const go=()=>{h.lang=l;h.dir=l==="ar"?"rtl":"ltr";try{localStorage.setItem("xo.lang",l)}catch(e){}};
+  if(document.startViewTransition&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.startViewTransition(go);else go()});
+</script>
+</body>
+</html>
