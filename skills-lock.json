@@ -1,19 +1,26 @@
 {
-  "version": 2,
   "skills": {
     "design-taste-frontend": {
-      "source": "Leonxlnx/taste-skill",
       "commit": "952435f63acece7d2fcb4b4d3c1786c1c43603e0",
-      "sourceType": "github",
+      "computedHash": "b10eab0a9684cd09cf34c31ef04a3bf530a5f4404422f9c520d42372d670c7fc",
       "skillPath": "skills/taste-skill/SKILL.md",
-      "computedHash": "b10eab0a9684cd09cf34c31ef04a3bf530a5f4404422f9c520d42372d670c7fc"
+      "source": "Leonxlnx/taste-skill",
+      "sourceType": "github"
+    },
+    "sprite-stacking": {
+      "commit": "4293acec55c96c79c74c641f3bde5e8e6d07bf4c",
+      "computedHash": "2d00c508802fb2c65d707269cd66cda7b1ec96bbfe074e0b6b9d9379ebaa6203",
+      "skillPath": "skills/sprite-stacking/SKILL.md",
+      "source": "danielwh2/sprite-stacking",
+      "sourceType": "github"
     },
     "video-shotcraft": {
-      "source": "Vincentwei1021/video-shotcraft",
       "commit": "85ad62df7ab3a72e87b6bfab7dc5591fc0dde518",
-      "sourceType": "github",
+      "computedHash": "e7629a73fe60183c44210e963a412aba1ea77a93d2cf7f97e1b47358a50190ca",
       "skillPath": "SKILL.md",
-      "computedHash": "e7629a73fe60183c44210e963a412aba1ea77a93d2cf7f97e1b47358a50190ca"
+      "source": "Vincentwei1021/video-shotcraft",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }
